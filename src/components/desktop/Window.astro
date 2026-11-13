@@ -1,0 +1,37 @@
+---
+import PixelIcon from "./PixelIcon.astro";
+
+const { id, title, icon = "document", classes = "" } = Astro.props;
+---
+
+<section
+	id={id}
+	class={`window ${classes}`}
+	aria-labelledby={`${id}-title`}
+	data-window
+	data-title={title}
+>
+	<header class="titlebar" data-drag tabindex="0" aria-describedby={`${id}-move-help`}>
+		<span id={`${id}-move-help`} hidden>Arrow keys move; Enter maximizes.</span>
+		<PixelIcon name={icon} />
+		<h2 id={`${id}-title`}>{title}</h2>
+		<div class="window-controls">
+			<button type="button" data-minimize aria-label={`Minimize ${title}`}>−</button
+			><button type="button" data-maximize aria-label={`Maximize ${title}`} aria-pressed="false">
+				□
+			</button><button type="button" data-close aria-label={`Close ${title}`}>×</button>
+		</div>
+	</header>
+	<div class="window-body"><slot /></div>
+	<footer class="window-status">
+		<slot name="status" />
+		<button
+			type="button"
+			class="resize-handle"
+			data-resize
+			aria-label={`Resize ${title} with arrow keys`}
+		>
+			◢
+		</button>
+	</footer>
+</section>

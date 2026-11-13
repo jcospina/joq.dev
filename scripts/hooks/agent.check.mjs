@@ -1,0 +1,173 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import {
+	cpSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	symlinkSync,
+	writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { after, test } from "node:test";
+
+const repo = resolve(import.meta.dirname, "../..");
+const root = mkdtempSync(join(tmpdir(), "joq hooks "));
+after(() => rmSync(root, { recursive: true, force: true }));
+mkdirSync(join(root, "scripts"));
+cpSync(join(repo, "scripts/hooks"), join(root, "scripts/hooks"), { recursive: true });
+cpSync(join(repo, "biome.json"), join(root, "biome.json"));
+cpSync(join(repo, ".gitignore"), join(root, ".gitignore"));
+symlinkSync(join(repo, "node_modules"), join(root, "node_modules"));
+function command(bin, args, options = {}) {
+	return spawnSync(bin, args, { cwd: root, encoding: "utf8", ...options });
+}
+function git(...args) {
+	const result = command("git", args);
+	assert.equal(result.status, 0, result.stderr);
+	return result.stdout;
+}
+git("init", "-q");
+git("config", "user.name", "Hook Test");
+git("config", "user.email", "hooks@example.invalid");
+function hook(tool_input, tool_name = "Write", event = "PostToolUse", cwd = root) {
+	const result = command(process.execPath, [join(root, "scripts/hooks/agent.mjs")], {
+		cwd,
+		input: JSON.stringify({ tool_input, tool_name, hook_event_name: event, cwd }),
+	});
+	assert.equal(result.status, 0, result.stderr);
+	return JSON.parse(result.stdout);
+}
+test("formats Astro and mjs patches, including moves, spaces and nested cwd", () => {
+	mkdirSync(join(root, "nested"));
+	writeFileSync(
+		join(root, "nested/page file.astro"),
+		'---\nconst title="Hello"\n---\n<h1>{title}</h1>',
+	);
+	writeFileSync(join(root, "nested/new.mjs"), "export const value=1");
+	const result = hook(
+		{
+			command:
+				"*** Begin Patch\n*** Update File: old.mjs\n*** Move to: new.mjs\n*** Add File: page file.astro\n*** Delete File: gone.ts\n*** End Patch",
+		},
+		"apply_patch",
+		"PostToolUse",
+		join(root, "nested"),
+	);
+	assert.deepEqual(result, {});
+	assert.match(readFileSync(join(root, "nested/new.mjs"), "utf8"), /value = 1;/);
+	assert.match(readFileSync(join(root, "nested/page file.astro"), "utf8"), /title = "Hello";/);
+});
+test("reports lint failures after formatting", () => {
+	writeFileSync(join(root, "bad.ts"), "debugger;");
+	assert.equal(hook({ file_path: "bad.ts" }).decision, "block");
+});
+test("does not touch ignored files or symlinks outside the repository", () => {
+	mkdirSync(join(root, "dist"));
+	writeFileSync(join(root, "dist/ignored.ts"), "export const x=1");
+	symlinkSync(join(repo, "astro.config.mjs"), join(root, "outside.mjs"));
+	assert.deepEqual(hook({ paths: ["dist/ignored.ts", "outside.mjs", "missing.ts"] }), {});
+	assert.equal(readFileSync(join(root, "dist/ignored.ts"), "utf8"), "export const x=1");
+});
+test("pre-tool policies cover Codex shell input and protected patch paths", () => {
+	for (const cmd of [
+		"git commit --no-verify",
+		"HUSKY=0 git commit",
+		"cd src && pnpm install",
+		"git reset --hard",
+	]) {
+		assert.equal(hook({ cmd }, "Bash", "PreToolUse").hookSpecificOutput.permissionDecision, "deny");
+	}
+	assert.deepEqual(hook({ command: "git switch -c codex/hooks" }, "Bash", "PreToolUse"), {});
+	assert.deepEqual(hook({ file_path: ".env.example" }, "Write", "PreToolUse"), {});
+	assert.equal(
+		hook({ command: "*** Update File: .env.local\n" }, "apply_patch", "PreToolUse")
+			.hookSpecificOutput.permissionDecision,
+		"deny",
+	);
+});
+test("missing local Biome is a visible failure", () => {
+	rmSync(join(root, "node_modules"));
+	try {
+		assert.equal(hook({ file_path: "bad.ts" }).decision, "block");
+	} finally {
+		symlinkSync(join(repo, "node_modules"), join(root, "node_modules"));
+	}
+});
+test("both agent configs register one ordered runner", () => {
+	for (const file of [".claude/settings.json", ".codex/hooks.json"]) {
+		const { hooks } = JSON.parse(readFileSync(join(repo, file), "utf8"));
+		for (const event of ["PreToolUse", "PostToolUse"]) {
+			assert.equal(hooks[event].length, 1);
+			assert.match("apply_patch", new RegExp(hooks[event][0].matcher));
+			assert.equal(hooks[event][0].hooks.length, 1);
+		}
+	}
+});
+test("agent hooks require conventional messages while direct Git commits accept free text", () => {
+	for (const tool of ["Bash", "exec_command", "shell_command"]) {
+		for (const cmd of ['git commit -m "bad message"', "git commit -F message.txt", "git commit"]) {
+			assert.equal(hook({ cmd }, tool, "PreToolUse").hookSpecificOutput.permissionDecision, "deny");
+		}
+		for (const command of [
+			'git commit -m "fix(hooks): validate edits"',
+			"git commit --message='chore: update hooks'",
+		]) {
+			assert.deepEqual(hook({ command }, tool, "PreToolUse"), {});
+		}
+	}
+	assert.equal(command("git", ["config", "--get", "core.hooksPath"]).status, 1);
+	assert.throws(() => readFileSync(join(repo, ".husky/commit-msg")), { code: "ENOENT" });
+	git("add", "biome.json");
+	git("commit", "-qm", "any message I like");
+});
+test("lint-staged formats only staged content and restores unstaged edits", () => {
+	const { "lint-staged": config } = JSON.parse(readFileSync(join(repo, "package.json"), "utf8"));
+	writeFileSync(join(root, "lint-staged.config.json"), JSON.stringify(config));
+	writeFileSync(
+		join(root, "partial.mjs"),
+		"export const staged = 1;\n\nexport const unstaged = 1;\n",
+	);
+	git("add", "partial.mjs");
+	git("commit", "-qm", "test: add partial fixture");
+	writeFileSync(
+		join(root, "partial.mjs"),
+		"export const staged=2;\n\nexport const unstaged = 1;\n",
+	);
+	git("add", "partial.mjs");
+	writeFileSync(
+		join(root, "partial.mjs"),
+		"export const staged=2;\n\nexport const unstaged = 3;\n",
+	);
+	const result = command(
+		process.execPath,
+		[
+			join(repo, "node_modules/lint-staged/bin/lint-staged.js"),
+			"--config",
+			"lint-staged.config.json",
+		],
+		{ env: { ...process.env, PATH: `${join(repo, "node_modules/.bin")}:${process.env.PATH}` } },
+	);
+	assert.equal(result.status, 0, result.stdout + result.stderr);
+	assert.equal(
+		git("show", ":partial.mjs"),
+		"export const staged = 2;\n\nexport const unstaged = 1;\n",
+	);
+	assert.match(readFileSync(join(root, "partial.mjs"), "utf8"), /unstaged = 3/);
+	writeFileSync(join(root, "invalid.ts"), "debugger;\n");
+	git("add", "invalid.ts");
+	assert.notEqual(
+		command(
+			process.execPath,
+			[
+				join(repo, "node_modules/lint-staged/bin/lint-staged.js"),
+				"--config",
+				"lint-staged.config.json",
+			],
+			{ env: { ...process.env, PATH: `${join(repo, "node_modules/.bin")}:${process.env.PATH}` } },
+		).status,
+		0,
+	);
+});

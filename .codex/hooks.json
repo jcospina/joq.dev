@@ -1,0 +1,28 @@
+{
+	"hooks": {
+		"PreToolUse": [
+			{
+				"matcher": "^(Bash|exec_command|shell_command|Write|Edit|MultiEdit|apply_patch)$",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node \"$(git rev-parse --show-toplevel)/scripts/hooks/agent.mjs\"",
+						"timeout": 360
+					}
+				]
+			}
+		],
+		"PostToolUse": [
+			{
+				"matcher": "^(Write|Edit|MultiEdit|apply_patch)$",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node \"$(git rev-parse --show-toplevel)/scripts/hooks/agent.mjs\"",
+						"timeout": 120
+					}
+				]
+			}
+		]
+	}
+}

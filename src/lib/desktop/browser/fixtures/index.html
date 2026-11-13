@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<title>Desktop library fixture</title>
+		<style>
+		body {
+			margin: 0;
+		}
+		[data-surface] {
+			position: relative;
+			width: 100vw;
+			height: calc(100vh - 80px);
+		}
+		[data-window],
+		.window {
+			position: absolute;
+			left: 20px;
+			top: 20px;
+			width: 400px;
+			height: 280px;
+			box-sizing: border-box;
+			border: 1px solid;
+			background: white;
+		}
+		[hidden] {
+			display: none !important;
+		}
+		.maximized {
+			left: 0 !important;
+			top: 0 !important;
+			width: 100% !important;
+			height: 100% !important;
+		}
+		[data-drag] {
+			height: 40px;
+			touch-action: none;
+		}
+		[data-resize] {
+			position: absolute;
+			right: 0;
+			bottom: 0;
+			touch-action: none;
+		}
+		</style>
+	</head>
+	<body>
+		<script type="module" src="/fixture.js"></script>
+	</body>
+</html>

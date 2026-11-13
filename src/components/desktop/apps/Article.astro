@@ -1,0 +1,74 @@
+---
+import type { AppDefinition } from "../../../site/desktop/catalog";
+import { articles } from "../../../site/desktop/catalog";
+import Window from "../Window.astro";
+
+const { app } = Astro.props as { app: AppDefinition };
+---
+
+{articles
+	.filter((article) => app.id === `article-${article.id}`)
+	.map((article) => (
+		<Window
+			id={`article-${article.id}`}
+			title={article.title}
+			icon="document"
+			classes={`article-window article-position-0`}
+		>
+			<div class="reading-tools">
+				<span>Juan Camilo Ospina</span>
+				<div>
+					<button type="button" data-text-size aria-label="Change reading text size">
+						Aa
+					</button>
+					<button type="button" data-reading-theme aria-label="Toggle reading light and dark mode">
+						◐
+					</button>
+				</div>
+			</div>
+			<div class="article-scroll">
+				<nav class="article-outline" aria-label={`${article.title} sections`}>
+					<span class="eyebrow">IN THIS PIECE</span>
+					{article.sections.map((section) => (
+						<a href={`#${article.id}-${section.id}`} data-section={`${article.id}-${section.id}`}>
+							{section.title}
+						</a>
+					))}
+					<small>{article.index === 0 ? "6" : "2"} min read</small>
+				</nav>
+				<article class="article-document">
+					<header>
+						<span class="eyebrow">
+							{article.index === 0 ? "ESSAY" : "FIELD NOTE"} /{" "}
+							{String(article.index + 1).padStart(2, "0")}
+						</span>
+						<h1>{article.title}</h1>
+						<p class="article-dek">{article.description}</p>
+					</header>
+					{article.sections.map((section) => (
+						<section id={`${article.id}-${section.id}`} class="article-section">
+							<div>
+								<h2>{section.title}</h2>
+								{section.paragraphs.map((p) => (
+									<p>{p}</p>
+								))}
+							</div>
+							<aside>
+								<span class="eyebrow">IN THE MARGIN</span>
+								<p>{section.note}</p>
+							</aside>
+						</section>
+					))}
+					<footer class="article-end">
+						Thanks for reading.
+						<a class="pixel-button" href="/" data-close>
+							Back to the desktop ↗
+						</a>
+					</footer>
+				</article>
+			</div>
+			<span slot="status">
+				{article.index === 0 ? "Essay" : "Field note"} · Open another article alongside this one
+			</span>
+		</Window>
+	))}

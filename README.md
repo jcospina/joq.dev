@@ -1,50 +1,44 @@
 # joq.dev
 
-Clean Astro + React starter for the personal site and blog.
-
-## Stack
-
-- Astro + TypeScript for static pages and blog routing
-- React components through `@astrojs/react`
-- Cloudflare Pages for deployment
-- Biome for linting and formatting
-- Vitest + Testing Library for component tests
-- Husky + lint-staged + Claude hooks from the agentic harness template
+Personal desktop website built with Astro and TypeScript. The working app includes window management, About, a blog, browser-local Notes, and the mini-app launcher.
 
 ## Setup
 
-```bash
-npm install
+Use the Node.js version in `.node-version` and npm 12.2.2.
+
+```sh
+npm ci
 npm run dev
 ```
 
-## Scripts
+## Checks
 
-```bash
-npm run dev         # Vite dev server
-npm run build       # Astro type check + production build
-npm run preview     # Preview the built dist output
-npm test            # Component tests
-npm run typecheck   # Astro + test TypeScript checks
-npm run lint        # Biome lint + format check
-npm run lint:fix    # Apply Biome fixes
-npm run ci          # Strict Biome check for CI
+```sh
+npm run ci
+npm run typecheck
+npm test
+npm run build
+node scripts/check-desktop.mjs
+npx playwright install chromium # once after installing dependencies
+npm run test:desktop # library unit and mock-host browser tests
 ```
+
+`npm run preview` serves the production build locally.
+
+## Routes and content
+
+- `/`: desktop with the blog open
+- `/about/`: About
+- `/blog/`: blog (empty until real articles are added)
+- `/notes/`: private scratchpad saved in the visitor’s browser
+- `/apps/`: mini-app launcher
+
+The app catalog and article metadata live in `src/site/desktop/catalog.ts`. No sample articles are published. See [the desktop architecture](docs/web-desktop.md) for implementation and verification details.
 
 ## Cloudflare Pages
 
-Use these settings in Cloudflare Pages:
+Build with `npm run build`, publish `dist`, and use the Node.js version in `.node-version`.
 
-- Build command: `npm run build`
-- Build output directory: `dist`
-- Node version: `22.12.0` from `.node-version`
+## Coding-agent and Git hooks
 
-## Architecture Note
-
-Astro is the default because this is a personal site with a blog. Pages are static by default, and React remains available for components that need React's model.
-
-Sanity is intentionally not wired yet. The repo should stay barebones until the blog content model, post design, preview needs, and Studio location are clear.
-
-The blog routes are:
-
-- `/blog` for the post list
+Claude and Codex share Astro-aware edit checks. Husky runs staged-file checks, type checks and tests before commits. Conventional commit messages are required only by the agent hooks. See [hook setup and verification](docs/hooks.md), including the Codex hook trust step. Run `npm run test:hooks` for hook regression tests or `npm run validate` for the full check suite.

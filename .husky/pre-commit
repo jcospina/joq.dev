@@ -1,1 +1,4 @@
-npm exec lint-staged
+node node_modules/lint-staged/bin/lint-staged.js
+npm run typecheck
+npm test
+npm run test:hooks

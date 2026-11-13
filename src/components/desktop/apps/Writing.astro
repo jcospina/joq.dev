@@ -1,0 +1,28 @@
+---
+import { articles } from "../../../site/desktop/catalog";
+import PixelIcon from "../PixelIcon.astro";
+import Window from "../Window.astro";
+---
+
+<Window id="writing" title="Blog" icon="writing" open classes="writing-window"
+	><div class="writing-intro">
+		<span class="eyebrow">WORDS & WORK IN PROGRESS</span>
+		<h1>A few things<br><em>written down.</em></h1>
+		<p>
+			{articles.length ? "Open a piece. Leave another beside it." : "No articles published yet."}
+		</p>
+	</div>
+	<div class="article-list">
+		{articles.map((article) => (
+			<a href={`/blog/${article.id}/`} data-article={article.id}>
+				<PixelIcon />
+				<div>
+					<span>{article.title}</span>
+					<small>{article.index === 0 ? "Essay · 6 min" : "Field note · 2 min"}</small>
+				</div>
+				<span aria-hidden="true">↗</span>
+			</a>
+		))}
+	</div>
+	<span slot="status">{articles.length} {articles.length === 1 ? "piece" : "pieces"}</span></Window
+>

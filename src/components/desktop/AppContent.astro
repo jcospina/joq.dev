@@ -1,0 +1,14 @@
+---
+import type { AppDefinition } from "../../site/desktop/catalog";
+import About from "./apps/About.astro";
+import Apps from "./apps/Apps.astro";
+import Article from "./apps/Article.astro";
+import Notes from "./apps/Notes.astro";
+import Writing from "./apps/Writing.astro";
+
+const { app } = Astro.props as { app: AppDefinition };
+const views = { about: About, writing: Writing, notes: Notes, apps: Apps, article: Article };
+const View = views[app.view];
+---
+
+<View app={app} />

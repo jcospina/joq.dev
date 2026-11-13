@@ -2,8 +2,8 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
 	test: {
+		exclude: ["**/node_modules/**", "**/dist/**", "**/*.spec.mjs"],
 		environment: "jsdom",
 		globals: true,
-		setupFiles: "./src/test/setup.ts",
 	},
 });

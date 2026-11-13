@@ -1,0 +1,46 @@
+{
+	"dangerousCommands": {
+		"enabled": true,
+		"blockedPatterns": [
+			"\\brm\\s+-(?:rf|fr)\\s+(?:/|~|\\.{1,2})(?:\\s|$)",
+			"\\bgit\\s+reset\\s+--hard\\b",
+			"\\bgit\\s+push\\b[^\\n]*(?:--force\\b|-f\\b)",
+			"\\b(?:curl|wget)\\b[^\\n]*\\|\\s*(?:bash|sh)\\b",
+			"\\bmkfs\\.",
+			"\\bdd\\s+if=.*\\s+of=/dev/"
+		]
+	},
+	"sensitiveFiles": {
+		"enabled": true,
+		"protectedPatterns": [
+			"(^|/)\\.env(\\.(?!example$)[^/]+)?$",
+			"(^|/)(\\.git|node_modules)/",
+			"\\.(pem|key|p12|pfx|secret|credentials)$",
+			"(^|/)(bun\\.lockb?|package-lock\\.json|yarn\\.lock|pnpm-lock\\.yaml)$"
+		]
+	},
+	"conventionalCommits": {
+		"enabled": true,
+		"prefixes": [
+			"feat",
+			"fix",
+			"chore",
+			"docs",
+			"style",
+			"refactor",
+			"perf",
+			"test",
+			"build",
+			"ci",
+			"revert"
+		],
+		"pattern": "^(feat|fix|chore|docs|style|refactor|perf|test|build|ci|revert)(\\(.+\\))?!?:\\s.+",
+		"requireScope": false,
+		"ticketPattern": null
+	},
+	"branchNaming": {
+		"enabled": true,
+		"pattern": "^(codex|feat|fix|chore|docs|style|refactor|perf|test|build|ci|hotfix|release)/[a-z0-9][a-z0-9-]*$",
+		"examples": ["feat/add-login", "fix/header-bug", "chore/update-deps"]
+	}
+}

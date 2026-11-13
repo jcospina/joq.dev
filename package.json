@@ -3,10 +3,10 @@
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
-	"description": "Astro and React starter for joq.dev, deployed as a static Cloudflare Pages site and backed by Sanity CMS.",
-	"packageManager": "npm@11.12.1",
+	"description": "Personal desktop website built with Astro and TypeScript, deployed as a static Cloudflare Pages site.",
+	"packageManager": "npm@12.2.2",
 	"engines": {
-		"node": ">=22.12.0"
+		"node": "^26.13.1"
 	},
 	"scripts": {
 		"dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
@@ -14,36 +14,32 @@
 		"preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview",
 		"test": "vitest run",
 		"test:watch": "vitest",
-		"typecheck": "ASTRO_TELEMETRY_DISABLED=1 astro check && tsc -p tsconfig.test.json --pretty false",
+		"typecheck": "ASTRO_TELEMETRY_DISABLED=1 astro check && tsc -p tsconfig.test.json --pretty false && tsc -p src/lib/desktop/tsconfig.json --pretty false",
 		"lint": "biome check .",
 		"lint:fix": "biome check --write .",
 		"format": "biome format --write .",
 		"ci": "biome ci .",
-		"prepare": "husky"
+		"prepare": "husky",
+		"test:hooks": "node --test scripts/hooks/*.check.mjs",
+		"validate": "npm run ci && npm run typecheck && npm test && npm run test:hooks && npm run build && node scripts/check-desktop.mjs && npm run test:browser",
+		"test:browser": "playwright test",
+		"test:desktop": "vitest run src/lib/desktop && npm run test:browser"
 	},
 	"lint-staged": {
-		"*.{ts,tsx,js,jsx,json,jsonc,css,md}": [
+		"*.{astro,ts,tsx,mts,cts,js,jsx,mjs,cjs,json,jsonc,css,html,md}": [
 			"biome check --write --no-errors-on-unmatched"
 		]
 	},
-	"overrides": {
-		"vite": "^7.2.7"
-	},
 	"devDependencies": {
-		"@astrojs/check": "^0.9.9",
-		"@astrojs/react": "^5.0.5",
-		"@biomejs/biome": "^2.4.15",
-		"@testing-library/jest-dom": "^6.9.1",
-		"@testing-library/react": "^16.3.2",
-		"@types/react": "^19.2.14",
-		"@types/react-dom": "^19.2.3",
-		"astro": "^6.3.2",
+		"@astrojs/check": "^0.9.12",
+		"@biomejs/biome": "^2.6.6",
+		"@playwright/test": "^1.65.0",
+		"astro": "^7.4.11",
 		"husky": "^9.1.7",
-		"jsdom": "^29.1.1",
-		"lint-staged": "^17.0.4",
-		"react": "^19.2.6",
-		"react-dom": "^19.2.6",
+		"jsdom": "^31.0.0",
+		"lint-staged": "^17.6.0",
 		"typescript": "^6.0.3",
-		"vitest": "^4.1.6"
+		"vite": "^8.3.8",
+		"vitest": "^5.1.0"
 	}
 }
