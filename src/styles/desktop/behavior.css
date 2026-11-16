@@ -1,161 +1,142 @@
-/* Interaction/layout contract. Visual decisions belong in appearance.css and tokens.css. */
-.sr-only {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	padding: 0;
-	margin: -1px;
-	overflow: hidden;
-	clip-path: inset(50%);
-	white-space: nowrap;
-	border: 0;
-}
-.desktop-icons > a {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 6px;
-	width: 85px;
-	padding: 6px 3px;
-	text-decoration: none;
-}
-.desktop-icons > a > span {
-	font: 12px var(--ui);
-	background: var(--paper);
-	padding: 2px 6px;
-}
-#launcher {
-	max-height: calc(100dvh - 90px);
-	overflow: auto;
-}
-#launcher > a {
-	display: flex;
-	align-items: center;
-	gap: 15px;
-	padding: 8px;
-	font: 13px var(--ui);
-	text-decoration: none;
-}
-#launcher > a:hover {
-	background: var(--lavender);
-}
-#desktop {
-	height: calc(100dvh - 58px);
-}
-.desktop-icons {
-	max-height: 100%;
-	overflow: auto;
-}
-.window {
-	contain: layout style;
-	min-width: 0;
-}
-.window-status {
-	flex-shrink: 0;
-}
-.resize-handle {
-	min-width: 24px;
-	min-height: 24px;
-}
-.window-controls button {
-	min-width: 26px;
-	min-height: 26px;
-}
-.window:focus-within {
-	outline-offset: 3px;
-}
-#tasks button {
-	flex-shrink: 0;
-}
-.titlebar {
-	scroll-margin: 10px;
-}
-html:not(.desktop-ready),
-html:not(.desktop-ready) body {
+/* biome-ignore-all lint/complexity/noImportantStyles: Accessibility must override inline geometry and animated paint. */
+/* Static documents stay usable until the desktop is enhanced successfully. */
+html:not(.desktop-ready) #experience {
 	height: auto;
-	overflow: auto;
-}
-html:not(.desktop-ready) #desktop {
-	position: relative;
-	height: auto;
+	min-height: 100svh;
 	overflow: visible;
-	padding: 20px;
+}
+html:not(.desktop-ready) .world {
+	min-height: 100svh;
+	overflow: visible;
+}
+html:not(.desktop-ready) .desktop {
+	position: relative;
+	inset: auto;
+	padding: 2rem 1rem;
 }
 html:not(.desktop-ready) .window {
 	position: relative;
 	inset: auto;
-	width: min(1080px, 100%);
+	width: min(100%, 48rem);
 	height: auto;
-	max-height: none;
-	margin: 20px auto;
+	min-height: 24rem;
+	margin: auto;
+	animation: none;
 }
-html:not(.desktop-ready) .window-body,
-html:not(.desktop-ready) .article-scroll {
-	overflow: visible;
-}
-html:not(.desktop-ready) .titlebar,
-html:not(.desktop-ready) .window-status,
-html:not(.desktop-ready) .taskbar,
-html:not(.desktop-ready) .reading-tools,
-html:not(.desktop-ready) .desktop-caption {
+html:not(.desktop-ready)
+	:is(.world-bar, .tide-dock, .desktop-caption, .window-actions, [data-resize], [data-read]) {
 	display: none;
 }
-html:not(.desktop-ready) .desktop-icons {
-	position: relative;
-	inset: auto;
+.static-navigation {
 	display: flex;
 	flex-wrap: wrap;
+	justify-content: center;
+	gap: 1rem;
+	padding: 1rem;
 }
-html:not(.desktop-ready) .article-outline {
-	position: static;
+.static-navigation a {
+	color: inherit;
 }
-@media (max-width: 650px) {
-	.desktop-icons > a {
-		width: 70px;
+#guide {
+	color: var(--paper-day-ink);
+	background: var(--paper-day);
+	border-radius: 12px;
+}
+.tidepool .app-glyph {
+	background-color: currentColor;
+}
+.desktop-ready .tidepool .app-glyph {
+	background-color: transparent;
+}
+.tidepool .window-article {
+	width: min(800px, 95%);
+	height: 80%;
+	left: 3%;
+	top: 5%;
+}
+.article-document {
+	max-width: 70ch;
+	margin: auto;
+	padding: 24px;
+	font-size: var(--reading-size, 18px);
+	line-height: 1.8;
+}
+.article-outline,
+.reading-tools {
+	padding: 16px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+.article-outline a {
+	text-decoration: underline;
+}
+@media (max-width: 380px) {
+	.tide-dock {
+		overflow-x: auto;
+		justify-content: flex-start;
 	}
-	.window[data-window] {
-		max-width: 100%;
-		max-height: 100%;
+	.world .dock-app {
+		width: 64px;
 	}
-	.resize-handle {
-		display: block;
+	.tidepool[data-dock="spine"] .desktop {
+		left: 76px;
+		right: 6px;
+	}
+	.tidepool[data-dock="spine"] .window {
+		min-width: 0;
+	}
+	.tidepool[data-dock="spine"] .about-copy h1 {
+		font-size: 30px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation: none !important;
+		transition: none !important;
+		scroll-behavior: auto !important;
+	}
+}
+@media (forced-colors: active) {
+	.tidepool .app-glyph {
+		background: CanvasText !important;
+		forced-color-adjust: none;
 	}
 }
 @media print {
-	html,
-	body {
+	#experience,
+	.world {
 		height: auto !important;
 		overflow: visible !important;
 	}
-	#desktop {
-		position: static;
-		height: auto;
+	.desktop {
+		position: static !important;
 	}
 	.window {
-		display: none !important;
-	}
-	.window.active {
-		display: block !important;
-		position: static;
-		width: 100% !important;
+		position: static !important;
+		width: auto !important;
 		height: auto !important;
+		box-shadow: none !important;
+		animation: none !important;
+	}
+	.window-content {
 		overflow: visible;
-		contain: none;
-		box-shadow: none;
-		border: 0;
 	}
-	.window-body,
-	.article-scroll {
-		overflow: visible !important;
-	}
-	.taskbar,
-	.desktop-icons,
-	.wallpaper,
+	.world-bar,
+	.tide-dock,
 	.desktop-caption,
-	.titlebar,
-	.window-status,
-	.reading-tools,
-	.article-outline {
+	.window-actions,
+	[data-resize],
+	#guide,
+	.appearance-panel {
 		display: none !important;
+	}
+	.tidepool [data-lit-ink],
+	.tidepool textarea {
+		color: black !important;
+		-webkit-text-fill-color: black !important;
+		background-image: none !important;
 	}
 }

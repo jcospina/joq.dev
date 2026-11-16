@@ -1,13 +1,16 @@
 import { createRegistry } from "../../lib/desktop";
 import { createDesktop, createHTMLLoader } from "../../lib/desktop/browser";
-import type { AppDefinition } from "./catalog";
-import { setupNotes } from "./notes";
+import { mountApp } from "../apps/mount-app";
+import type { AppDefinition } from "../apps/types";
+import { query } from "../dom";
+import { mountIllumination } from "./appearance/illumination";
+import { mountLight } from "./appearance/light";
+import { mountDock } from "./dock";
+import { mountScene } from "./scene";
 
-const query = <T extends HTMLElement = HTMLElement>(
-	selector: string,
-	root: ParentNode = document,
-) => root.querySelector<T>(selector)!;
-const registry = createRegistry(JSON.parse(query("#app-registry").textContent!) as AppDefinition[]);
+const registry = createRegistry(
+	JSON.parse(query("#app-registry").textContent ?? "[]") as AppDefinition[],
+);
 let metadataPath: string | undefined;
 function metadata(app: AppDefinition | undefined) {
 	if (location.pathname === "/") app = undefined;
@@ -24,63 +27,47 @@ function metadata(app: AppDefinition | undefined) {
 	query<HTMLMetaElement>('meta[property="og:url"]').content = url;
 	query("[data-page-schema]").textContent = JSON.stringify({
 		"@context": "https://schema.org",
-		"@type": app?.id.startsWith("article-") ? "Article" : "WebPage",
+		"@type": app?.kind === "article" ? "Article" : "WebPage",
 		headline: app?.title ?? document.title,
+		datePublished: app?.published,
 		description,
 		url,
 		author: { "@type": "Person", name: "Juan Camilo Ospina" },
 	});
 }
 
-const desktop = query("#desktop");
-createDesktop({
-	root: document,
-	desktop,
+const world = query(".world");
+const area = query("#desktop");
+document.documentElement.classList.add("desktop-ready");
+const desktop = createDesktop({
+	root: world,
+	desktop: area,
 	tasks: query("#tasks"),
 	launcher: query("#launcher"),
 	toggle: query<HTMLButtonElement>("#launcher-toggle"),
 	status: query("#desktop-status"),
-	showDesktop: query("#show-desktop"),
+	showDesktop: query("[data-show-scene]"),
 	apps: [...registry.values()],
-	initialPath: desktop.dataset.initialPath,
-	initialWindow: query("[data-window]", desktop),
+	initialPath: area.dataset.initialPath,
+	initialWindow: query("[data-window]", area),
 	windowTemplate: query<HTMLTemplateElement>("#window-template"),
 	history: true,
 	load: createHTMLLoader(document),
 	onActiveChange: (app) => metadata(app ? registry.get(app.path) : undefined),
-	mount(node) {
-		const note = node.querySelector<HTMLTextAreaElement>("[data-note]");
-		const cleanupNotes = note ? setupNotes(note, query("[data-note-state]", node)) : undefined;
-		const reading = (event: MouseEvent) => {
-			const button = (event.target as HTMLElement).closest("button");
-			if (!button) return;
-			if (button.hasAttribute("data-text-size")) {
-				const size = Number(node.dataset.size ?? 18);
-				const next = size >= 24 ? 16 : size + 2;
-				node.dataset.size = String(next);
-				node.style.setProperty("--reading-size", `${next}px`);
-				button.setAttribute("aria-label", `Text size ${next} pixels; change size`);
-			}
-			if (button.hasAttribute("data-reading-theme")) {
-				node.classList.toggle("night");
-				button.setAttribute("aria-pressed", String(node.classList.contains("night")));
-			}
-		};
-		node.addEventListener("click", reading);
-		return () => {
-			cleanupNotes?.();
-			node.removeEventListener("click", reading);
-		};
+	mount: (node, app) => {
+		const resource = registry.get(app.path);
+		if (resource) return mountApp(node, resource);
 	},
 });
-const clock = query<HTMLTimeElement>("#clock");
-function tick() {
-	const now = new Date();
-	clock.dateTime = now.toISOString();
-	clock.textContent = new Intl.DateTimeFormat("en", { hour: "2-digit", minute: "2-digit" }).format(
-		now,
-	);
-}
-tick();
-setInterval(tick, 60_000);
-document.documentElement.classList.add("desktop-ready");
+const cleanups = [
+	mountLight(world),
+	mountIllumination(world),
+	mountDock(world, desktop, [...registry.values()]),
+	mountScene(world, desktop),
+];
+window.addEventListener("pagehide", (event) => {
+	// A bfcache document resumes with its original listeners and state.
+	if (event.persisted) return;
+	for (const cleanup of cleanups) cleanup();
+	desktop.destroy();
+});

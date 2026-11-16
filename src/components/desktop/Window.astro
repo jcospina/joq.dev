@@ -1,7 +1,14 @@
 ---
-import PixelIcon from "./PixelIcon.astro";
+import Icon from "./Icon.astro";
 
-const { id, title, icon = "document", classes = "" } = Astro.props;
+interface Props {
+	id: string;
+	title: string;
+	icon?: string;
+	classes?: string;
+	content?: boolean;
+}
+const { id, title, icon = "document", classes = "", content = true } = Astro.props;
 ---
 
 <section
@@ -9,29 +16,23 @@ const { id, title, icon = "document", classes = "" } = Astro.props;
 	class={`window ${classes}`}
 	aria-labelledby={`${id}-title`}
 	data-window
+	data-app-content={content ? "" : undefined}
 	data-title={title}
 >
-	<header class="titlebar" data-drag tabindex="0" aria-describedby={`${id}-move-help`}>
-		<span id={`${id}-move-help`} hidden>Arrow keys move; Enter maximizes.</span>
-		<PixelIcon name={icon} />
+	<header data-drag tabindex="0" aria-describedby={`${id}-move-help`}>
+		<span id={`${id}-move-help`} hidden>Arrow keys move; Enter maximizes.</span><Icon name={icon} />
 		<h2 id={`${id}-title`}>{title}</h2>
-		<div class="window-controls">
-			<button type="button" data-minimize aria-label={`Minimize ${title}`}>−</button
-			><button type="button" data-maximize aria-label={`Maximize ${title}`} aria-pressed="false">
-				□
-			</button><button type="button" data-close aria-label={`Close ${title}`}>×</button>
+		<div class="window-actions">
+			<button type="button" data-minimize aria-label={`Minimize ${title}`}>
+				<Icon name="minus" />
+			</button>
+			<button type="button" data-maximize aria-label={`Maximize ${title}`} aria-pressed="false">
+				<Icon name="arrows-out-simple" />
+			</button>
+			<button type="button" data-close aria-label={`Close ${title}`}><Icon name="x" /></button>
 		</div>
 	</header>
-	<div class="window-body"><slot /></div>
-	<footer class="window-status">
-		<slot name="status" />
-		<button
-			type="button"
-			class="resize-handle"
-			data-resize
-			aria-label={`Resize ${title} with arrow keys`}
-		>
-			◢
-		</button>
-	</footer>
+	<div class="window-content"><slot /></div>
+	<footer class="window-status"><slot name="status" /><span>joq.dev</span></footer>
+	<button type="button" data-resize aria-label={`Resize ${title} with arrow keys`}>⌟</button>
 </section>

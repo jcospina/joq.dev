@@ -1,0 +1,10 @@
+export function mount(node: HTMLElement) {
+	const button = node.querySelector<HTMLButtonElement>("[data-increment]");
+	const output = node.querySelector<HTMLOutputElement>("[data-count]");
+	if (!button || !output) throw new Error("Missing fixture controls");
+	const increment = () => {
+		output.value = String(Number(output.value) + 1);
+	};
+	button.addEventListener("click", increment);
+	return () => button.removeEventListener("click", increment);
+}

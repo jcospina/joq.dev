@@ -1,0 +1,54 @@
+/// <reference types="node" />
+import process from "node:process";
+import { expect, test } from "@playwright/test";
+
+test.describe("publishing integration", () => {
+	test.skip(
+		!process.env.PUBLISHING_FIXTURES,
+		"Run npm run test:publishing to install temporary fixtures",
+	);
+	test("a discovered application and published article work through the desktop", async ({
+		page,
+	}) => {
+		const errors: string[] = [];
+		page.on("pageerror", (error) => errors.push(error.message));
+		await page.goto("/blog/");
+		await page.getByRole("link", { name: "Publishing integration fixture" }).click();
+		const article = page.locator(".window-article");
+		await expect(article).toBeVisible();
+		await expect(article).toHaveAttribute("data-client-state", "ready");
+		await expect(article.locator(".margin-note")).toHaveCount(2);
+		await expect(article.locator(".article-body blockquote")).toHaveCount(1);
+		await page.getByRole("button", { name: "Change reading text size" }).click();
+		await expect(article).toHaveAttribute("data-size", "20");
+		const outline = article.locator(".article-outline a");
+		await outline.last().click();
+		await expect(page).toHaveURL(/#a-repeated-heading-1$/);
+		await page.reload();
+		await expect(page.locator(".article-body h2").last()).toBeInViewport();
+		await page.locator('[data-app="publishing-test-app"]').click();
+		await page.getByRole("button", { name: "Increment" }).click();
+		await expect(page.locator("[data-count]")).toHaveText("1");
+		await page.locator("[data-app-content]:has([data-count]) [data-close]").click();
+		await page.locator('[data-app="publishing-test-app"]').click();
+		await expect(page.locator("[data-count]")).toHaveText("0");
+		expect(errors).toEqual([]);
+	});
+	test("article content, notes and anchors work without JavaScript", async ({ browser }) => {
+		const context = await browser.newContext({
+			javaScriptEnabled: false,
+			viewport: { width: 390, height: 844 },
+		});
+		const page = await context.newPage();
+		await page.goto("http://127.0.0.1:14323/blog/publishing-test-article/");
+		await expect(page.locator("h1")).toHaveText("Publishing integration fixture");
+		await expect(page.locator(".margin-note strong")).toHaveText("rich margin note");
+		await page.locator(".article-outline a").last().click();
+		await expect(page.locator(".article-body h2").last()).toBeInViewport();
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+			true,
+		);
+		await page.screenshot({ path: "test-results/article-mobile.png", fullPage: true });
+		await context.close();
+	});
+});

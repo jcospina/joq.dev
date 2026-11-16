@@ -1,0 +1,131 @@
+---
+import AppContent from "../components/apps/AppContent.astro";
+import Appearance from "../components/desktop/Appearance.astro";
+import Dock from "../components/desktop/Dock.astro";
+import Icon from "../components/desktop/Icon.astro";
+import MenuBar from "../components/desktop/MenuBar.astro";
+import Window from "../components/desktop/Window.astro";
+import { apps, registry } from "../site/apps/catalog";
+import { paletteAt } from "../site/desktop/appearance/palette";
+import "../styles/desktop/index.css";
+
+interface Props {
+	path?: string;
+}
+
+const { path = "/" } = Astro.props;
+const app = registry.get(path === "/" ? "/about/" : path);
+if (!app) throw new Error(`Unknown desktop route: ${path}`);
+const title = path === "/" ? "Juan’s desktop — joq.dev" : `${app.title} — joq.dev`;
+const canonical = new URL(path, "https://joq.dev");
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width,initial-scale=1">
+		<title>{title}</title>
+		<meta name="description" content={app.description}>
+		<link rel="canonical" href={canonical}>
+		<meta property="og:title" content={title}>
+		<meta property="og:description" content={app.description}>
+		<meta property="og:url" content={canonical}>
+		<script
+			type="application/ld+json"
+			data-page-schema
+			set:html={JSON.stringify({
+				"@context": "https://schema.org",
+				"@type": app.kind === "article" ? "Article" : "WebPage",
+				headline: app.title,
+				datePublished: app.published,
+				description: app.description,
+				url: canonical,
+				author: { "@type": "Person", name: "Juan Camilo Ospina" },
+			}).replace(/</g, "\\u003c")}
+		/>
+	</head>
+	<body>
+		<a class="skip" href="#desktop">Skip to content</a>
+		<p id="desktop-help" class="sr-only">
+			Use Applications or the taskbar to switch windows. F6 cycles windows; Shift F6 cycles
+			backwards. Arrow keys on a title bar move its window; Enter maximizes. Arrow keys on the
+			resize handle resize. Escape closes menus.
+		</p>
+		<main id="experience" tabindex="-1">
+			<section
+				class="world tidepool"
+				data-dock="pebble"
+				aria-label="Personal desktop"
+				style={Object.entries(paletteAt(0))
+					.map(([key, value]) => `--${key}:${value}`)
+					.join(";")}
+			>
+				<MenuBar /><Appearance />
+				<aside id="guide" aria-label="Desktop field guide" hidden>
+					<h2>Make yourself at home.</h2>
+					<p>Open Writing, keep a browser-local note, or take five minutes to focus in Play.</p>
+					<p>
+						Use the light slider to move from daylight to night. Appearance offers five dock layouts
+						and remembers your choice.
+					</p>
+					<p>
+						F6 switches windows. Arrow keys on a window title move it; Enter maximizes. Arrow keys
+						on the resize corner resize it. Quiet mode focuses the current window.
+					</p>
+					<p>
+						Reset scene closes your windows and resets the light and timers. Your note is preserved.
+						The reading sample is a demonstration, not a published article.
+					</p>
+				</aside>
+				<div
+					id="desktop"
+					class="desktop"
+					tabindex="-1"
+					aria-describedby="desktop-help"
+					data-initial-path={app.path}
+				>
+					<div class="desktop-caption">
+						<b>Follow your curiosity.</b>Something good might be around the corner.
+					</div>
+					<AppContent app={app} />
+				</div>
+				<nav id="launcher" class="launcher" aria-label="Applications" hidden>
+					{apps
+						.filter((app) => app.launcher)
+						.map((app) => (
+							<a href={app.path} data-app>
+								<Icon name={app.icon} />
+								<span>{app.title}</span>
+							</a>
+						))}
+				</nav>
+				<Dock />
+				<nav id="tasks" class="tasks" hidden aria-label="Open windows"></nav>
+				<div role="status" class="sr-only" id="desktop-status"></div>
+			</section>
+		</main>
+		<noscript
+			><nav class="static-navigation" aria-label="Applications">
+				{apps.filter((app) => app.launcher).map((app) => <a href={app.path}>{app.title}</a>)}
+			</nav>
+			<p class="static-navigation">
+				Enable JavaScript to use window controls, the timer, and local notes.
+			</p></noscript
+		>
+		<template id="window-template"
+			><Window content={false} id="pending" title="Loading" classes="window-writing"
+				><p role="status">Loading…</p></Window
+			></template
+		>
+
+		<script
+			id="app-registry"
+			type="application/json"
+			set:html={JSON.stringify(apps).replace(/</g, "\\u003c")}
+		/>
+		<script>
+		import "../site/desktop/client";
+		</script>
+	</body>
+</html>

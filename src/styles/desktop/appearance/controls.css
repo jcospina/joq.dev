@@ -1,0 +1,58 @@
+fieldset.light-console {
+	border: 0;
+	padding: 0;
+	min-width: 0;
+}
+.tidepool .light-console {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	margin-left: auto;
+}
+.light-console .app-glyph {
+	width: 17px;
+	height: 17px;
+}
+#daylight {
+	appearance: none;
+	width: 100px;
+	height: 30px;
+	background: transparent;
+	cursor: ew-resize;
+	margin: 0;
+}
+#daylight::-webkit-slider-runnable-track {
+	height: 4px;
+	border-radius: 9px;
+	background: linear-gradient(90deg, var(--slider-day), var(--slider-dusk), var(--slider-night));
+}
+#daylight::-moz-range-track {
+	height: 4px;
+	border-radius: 9px;
+	background: linear-gradient(90deg, var(--slider-day), var(--slider-dusk), var(--slider-night));
+}
+#daylight::-webkit-slider-thumb {
+	appearance: none;
+	width: 15px;
+	height: 15px;
+	margin-top: -5.5px;
+	border: 2px solid var(--paper);
+	border-radius: 50%;
+	background: var(--ink);
+	box-shadow: 0 1px 5px var(--shadow-thumb);
+}
+#daylight::-moz-range-thumb {
+	width: 11px;
+	height: 11px;
+	border: 2px solid var(--paper);
+	border-radius: 50%;
+	background: var(--ink);
+}
+.world textarea::placeholder {
+	color: var(--ink);
+	opacity: 0.65;
+}
+.tidepool .window-content {
+	scrollbar-width: thin;
+	scrollbar-color: var(--line) transparent;
+}

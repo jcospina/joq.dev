@@ -1,0 +1,59 @@
+---
+import Icon from "./Icon.astro";
+---
+
+<header class="world-bar">
+	<a class="wordmark" href="/" aria-label="joq.dev home">joq<span>~</span></a>
+	<button
+		type="button"
+		id="launcher-toggle"
+		data-launcher
+		aria-label="Open applications"
+		aria-controls="launcher"
+		aria-expanded="false"
+	>
+		Applications <Icon name="caret-down" />
+	</button>
+	<details class="view-menu">
+		<summary>View</summary>
+		<div class="menu-panel">
+			<button type="button" data-show-scene>Clear desktop</button
+			><button type="button" data-quiet aria-pressed="false">Quiet mode</button>
+			<button type="button" data-reset>Reset scene</button
+			><button type="button" id="guide-toggle" aria-expanded="false" aria-controls="guide">
+				Field guide
+			</button>
+		</div>
+	</details>
+	<span class="active-app-name" data-active-name>Desktop</span>
+	<fieldset class="light-console">
+		<legend class="sr-only">Appearance</legend>
+		<button type="button" data-light-to="0" aria-label="Switch to light mode" title="Light mode">
+			<Icon name="sun" />
+		</button>
+		<input
+			id="daylight"
+			type="range"
+			min="0"
+			max="100"
+			step="0.1"
+			value="0"
+			aria-label="Light to dark appearance"
+		>
+		<button type="button" data-light-to="100" aria-label="Switch to dark mode" title="Dark mode">
+			<Icon name="moon" />
+		</button>
+		<output for="daylight" class="sr-only" data-light-label></output>
+	</fieldset>
+	<time id="clock" title="Current time in Bogotá"></time>
+	<button
+		type="button"
+		class="appearance-toggle"
+		data-appearance
+		aria-label="Dock appearance"
+		aria-expanded="false"
+		aria-controls="appearance-panel"
+	>
+		<Icon name="sliders-horizontal" /><span>Appearance</span>
+	</button>
+</header>

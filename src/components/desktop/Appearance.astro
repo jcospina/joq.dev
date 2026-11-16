@@ -1,0 +1,26 @@
+---
+import { variants } from "../../site/desktop/appearance/docks";
+import Icon from "./Icon.astro";
+---
+
+<aside class="appearance-panel" id="appearance-panel" aria-label="Dock appearance" hidden>
+	<div class="appearance-heading">
+		<span>DOCK APPEARANCE</span
+		><button type="button" data-close-appearance aria-label="Close appearance">
+			<Icon name="x" />
+		</button>
+	</div>
+	<nav aria-label="Choose dock layout">
+		{variants.map((v, i) => (
+			<button type="button" data-variant={v.id} aria-pressed="false" title={v.name}>
+				<span>0{i + 1}</span>
+				{v.name}
+			</button>
+		))}
+	</nav>
+	<div class="appearance-copy">
+		<h2 data-layout-title>{variants[0].tag}</h2>
+		<p data-layout-description></p>
+		<small data-layout-behavior></small>
+	</div>
+</aside>

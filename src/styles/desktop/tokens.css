@@ -1,12 +1,28 @@
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Literata:ital,wght@0,400;0,500;0,600;1,400&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap");
+/* Animated material colors come from site/desktop/appearance/palette.ts.
+   Astro emits daylight tokens before paint; the appearance controller updates them. */
 :root {
-	--ink: #342b50;
-	--paper: #fbefd7;
-	--lavender: #b3a2d4;
-	--pink: #df9bb5;
-	--mint: #acd2bc;
-	--yellow: #eed080;
-	--edge: #58416e;
-	--display: "Literata", Georgia, serif;
-	--ui: "Outfit", sans-serif;
+	font-family: "Hanken Grotesk", sans-serif;
+	font-synthesis: none;
+	color: var(--page-ink);
+	background: var(--page-ground);
+	--page-ink: #19263e;
+	--page-ground: #b6d8e8;
+	--page-paper: #f0f5fa;
+	--shadow-strong: #1015214d;
+	--shadow-window: #3446781f;
+	--shadow-active: #07102030;
+	--shadow-menu: #14285825;
+	--shadow-panel: #1428580c;
+	--shadow-dock: #00000020;
+	--shadow-thumb: #12285b44;
+	--body: "Hanken Grotesk", sans-serif;
+	--focus: #253fc4;
+	--selection-background: #253fc4;
+	--selection-ink: #fff;
+	--caret: #8666d9;
+	--danger: #e66b77;
+	--slider-day: #e1d7be;
+	--slider-dusk: #aaa9cf;
+	--slider-night: #344678;
 }

@@ -1,0 +1,29 @@
+---
+import { apps } from "../../site/apps/catalog";
+import Icon from "./Icon.astro";
+
+const launchers = apps.filter((app) => app.launcher);
+---
+
+<nav class="tide-dock" aria-label="Taskbar">
+	{[launchers.slice(0, 2), launchers.slice(2)].map((group) => (
+		<div class="dock-group">
+			{group.map((app) => (
+				<button
+					type="button"
+					class="dock-app"
+					data-app={app.id}
+					data-open={app.path}
+					aria-label={`Open ${app.title}`}
+				>
+					<span class="icon-tile">
+						<Icon name={app.icon} />
+					</span>
+					<span class="dock-label">{app.title}</span>
+					<span class="dock-state">Not open</span>
+				</button>
+			))}
+		</div>
+	))}
+	<span class="dock-count" aria-hidden="true"><b data-open-count>01</b><small>OPEN</small></span>
+</nav>

@@ -1,0 +1,8 @@
+---
+import Window from "../../../components/desktop/Window.astro";
+---
+
+<Window id="publishing-test-app" title="Discovered app">
+	<h1>Discovered app</h1>
+	<button type="button" data-increment>Increment</button><output data-count>0</output>
+</Window>

@@ -1,0 +1,723 @@
+/* biome-ignore-all lint/style/noDescendingSpecificity: Dock variants share targets; state rules intentionally precede layout overrides. */
+#experience {
+	height: 100svh;
+	min-height: 540px;
+}
+.tidepool .world-bar {
+	position: relative;
+	z-index: 45;
+	height: 52px;
+	padding: 0 24px;
+	gap: 20px;
+}
+.tidepool .wordmark {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	font-size: 26px;
+	letter-spacing: -2px;
+	margin-right: 4px;
+}
+.wordmark span {
+	font-weight: 400;
+	font-size: 26px;
+}
+.tidepool .world-bar button {
+	background: transparent;
+	border: 0;
+	border-radius: 7px;
+	padding: 8px 0;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--ink);
+	font-size: 12px;
+	white-space: nowrap;
+}
+.world-bar button .app-glyph {
+	width: 15px;
+	height: 15px;
+}
+.tidepool .world-bar button:hover,
+.view-menu summary:hover {
+	opacity: 0.65;
+}
+.world-bar time {
+	margin-left: 0;
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+.tidepool .world-bar .active-app-name {
+	font-weight: 600;
+	font-size: 12px;
+}
+.view-menu {
+	position: relative;
+	font-size: 12px;
+}
+.view-menu summary {
+	cursor: pointer;
+	list-style: none;
+	padding: 12px 0;
+}
+.view-menu summary::-webkit-details-marker {
+	display: none;
+}
+.menu-panel {
+	position: absolute;
+	left: -12px;
+	top: 42px;
+	width: 190px;
+	padding: 8px;
+	border-radius: 14px;
+	background: var(--paper);
+	box-shadow: 0 12px 40px var(--shadow-menu);
+	border: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
+}
+.tidepool .menu-panel button {
+	padding: 11px 12px;
+	width: 100%;
+	text-align: left;
+}
+.tidepool .menu-panel button:hover {
+	background: var(--well);
+	opacity: 1;
+}
+.tidepool .launcher {
+	top: 58px;
+	bottom: auto;
+	left: 70px;
+	border: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
+	border-radius: 16px;
+}
+.tidepool .launcher a {
+	border-radius: 9px;
+}
+.tidepool .desktop {
+	inset: 74px 40px 130px 110px;
+	pointer-events: none;
+}
+.tidepool .desktop .window {
+	pointer-events: auto;
+}
+.tidepool .window-about {
+	left: 5%;
+	top: 13%;
+	width: 510px;
+	height: 385px;
+}
+.tidepool .window-writing {
+	left: 57%;
+	top: 48%;
+	width: 330px;
+	height: 285px;
+}
+.tidepool .window {
+	border-color: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.tidepool .window [data-drag] {
+	border-color: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.tidepool .about-copy h1 {
+	font-size: 60px;
+}
+.tidepool .desktop-caption {
+	left: 6%;
+	bottom: 2%;
+}
+.appearance-panel {
+	position: absolute;
+	z-index: 35;
+	right: 30px;
+	top: 76px;
+	width: 340px;
+	padding: 18px;
+	border: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
+	backdrop-filter: blur(24px);
+	box-shadow: 0 12px 30px var(--shadow-panel);
+}
+.appearance-heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font-size: 8px;
+	letter-spacing: 1.8px;
+	margin-bottom: 13px;
+}
+.world .appearance-heading button {
+	border: 0;
+	background: transparent;
+	padding: 3px;
+	display: flex;
+}
+.appearance-heading .app-glyph {
+	width: 16px;
+	height: 16px;
+}
+.appearance-panel nav {
+	display: grid;
+	grid-template-columns: repeat(5, 1fr);
+	gap: 3px;
+}
+.world .appearance-panel nav button {
+	border: 0;
+	border-radius: 9px;
+	background: transparent;
+	padding: 9px 0;
+	font-size: 9px;
+}
+.appearance-panel nav button span {
+	display: block;
+	font-size: 16px;
+	margin-bottom: 6px;
+}
+.world .appearance-panel nav button[aria-pressed="true"] {
+	background: var(--ink);
+	color: var(--paper);
+}
+.world .appearance-panel nav button:hover {
+	box-shadow: inset 0 0 0 1px var(--line);
+}
+.appearance-copy {
+	border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+	margin-top: 14px;
+	padding-top: 13px;
+}
+.appearance-copy h2 {
+	font-size: 17px;
+	font-weight: 500;
+	letter-spacing: -0.5px;
+	margin: 0 0 7px;
+}
+.appearance-copy p {
+	font-size: 12px;
+	line-height: 1.5;
+	margin: 0 0 12px;
+	opacity: 0.75;
+}
+.world .appearance-copy small {
+	font-size: 9px;
+	letter-spacing: 0;
+	opacity: 0.65;
+}
+.tide-dock {
+	position: absolute;
+	z-index: 40;
+	bottom: 26px;
+	left: 50%;
+	transform: translateX(-50%);
+	display: flex;
+	align-items: stretch;
+	gap: 0;
+	padding: 7px;
+	background: var(--paper);
+	border: 1px solid var(--line);
+	border-radius: 16px;
+	box-shadow: 0 12px 32px var(--shadow-dock);
+}
+.dock-group {
+	display: flex;
+	gap: 5px;
+}
+.dock-group + .dock-group {
+	margin-left: 6px;
+	padding-left: 6px;
+	border-left: 1px solid var(--line);
+}
+.world .dock-app {
+	position: relative;
+	display: grid;
+	grid-template-columns: 34px 1fr;
+	grid-template-rows: 1fr 1fr;
+	align-items: center;
+	column-gap: 9px;
+	width: 138px;
+	min-height: 62px;
+	padding: 10px 14px;
+	border: 1px solid transparent;
+	border-radius: 9px;
+	background: transparent;
+	color: var(--ink);
+	text-align: left;
+	transition:
+		transform 0.18s,
+		box-shadow 0.18s;
+}
+.icon-tile {
+	grid-row: 1 / 3;
+	display: grid;
+	place-items: center;
+	color: var(--muted);
+}
+.dock-app .app-glyph {
+	width: 29px;
+	height: 29px;
+}
+.dock-label {
+	align-self: end;
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+.dock-state {
+	align-self: start;
+	padding-top: 3px;
+	font-size: 10px;
+	color: var(--muted);
+	white-space: nowrap;
+}
+.world .dock-app.is-open {
+	border-color: var(--line);
+}
+.world .dock-app.is-active {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: var(--accent-ink);
+}
+.dock-app.is-active .icon-tile,
+.dock-app.is-active .dock-state {
+	color: var(--accent-ink);
+}
+.world .dock-app.is-minimized {
+	border-style: dashed;
+}
+.dock-app.is-open:not(.is-active) .icon-tile {
+	color: var(--ink);
+}
+.world .dock-app:hover {
+	box-shadow: inset 0 0 0 1px var(--ink);
+}
+.dock-count {
+	display: none;
+}
+[data-dock="pebble"] .dock-app.is-active::after {
+	content: "";
+	position: absolute;
+	top: -8px;
+	left: 20px;
+	right: 20px;
+	height: 3px;
+	background: var(--accent);
+}
+[data-dock="archipelago"] .tide-dock {
+	padding: 0 0 10px;
+	background: none;
+	box-shadow: none;
+	border: 0;
+	border-bottom: 1px solid var(--line);
+	border-radius: 0;
+	gap: 9px;
+}
+[data-dock="archipelago"] .dock-group {
+	gap: 9px;
+}
+[data-dock="archipelago"] .dock-group + .dock-group {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+[data-dock="archipelago"] .dock-app {
+	width: 126px;
+	min-height: 86px;
+	grid-template-columns: 1fr;
+	grid-template-rows: 32px 18px 16px;
+	text-align: left;
+	padding: 12px 15px;
+	background: var(--paper);
+	border: 1px solid var(--line);
+	border-radius: 12px 12px 3px 3px;
+}
+[data-dock="archipelago"] .icon-tile {
+	grid-row: auto;
+	justify-content: start;
+}
+[data-dock="archipelago"] .dock-app.is-active {
+	transform: translateY(-9px);
+	background: var(--accent);
+	border-color: var(--accent);
+	box-shadow: 0 8px 0 color-mix(in srgb, var(--accent) 25%, transparent);
+}
+[data-dock="archipelago"] .dock-app.is-minimized {
+	border-style: dashed;
+}
+[data-dock="ribbon"] .tide-dock {
+	border-radius: 0;
+	border: 0;
+	border-top: 1px solid var(--line);
+	border-bottom: 1px solid var(--line);
+	padding: 0 18px;
+	background: var(--paper);
+	box-shadow: none;
+}
+[data-dock="ribbon"] .dock-group + .dock-group {
+	border: 0;
+	padding: 0;
+	margin: 0;
+}
+[data-dock="ribbon"] .dock-app {
+	width: 151px;
+	min-height: 78px;
+	border: 0;
+	border-radius: 0;
+	padding: 15px 12px;
+	grid-template-columns: 23px 1fr;
+}
+[data-dock="ribbon"] .dock-app .app-glyph {
+	width: 21px;
+	height: 21px;
+}
+[data-dock="ribbon"] .dock-label {
+	font-size: 16px;
+	letter-spacing: -0.4px;
+}
+[data-dock="ribbon"] .dock-app.is-active {
+	background: transparent;
+	color: var(--accent);
+	box-shadow: inset 0 -3px var(--accent);
+}
+[data-dock="ribbon"] .dock-app.is-active :is(.icon-tile, .dock-state) {
+	color: var(--accent);
+}
+[data-dock="ribbon"] .dock-app.is-minimized {
+	text-decoration: underline dashed;
+	text-underline-offset: 5px;
+}
+[data-dock="spine"] .tide-dock {
+	left: 18px;
+	top: 50%;
+	bottom: auto;
+	transform: translateY(-50%);
+	flex-direction: column;
+	padding: 5px;
+	border-radius: 12px;
+}
+[data-dock="spine"] .dock-group {
+	flex-direction: column;
+	gap: 3px;
+}
+[data-dock="spine"] .dock-group + .dock-group {
+	border-left: 0;
+	border-top: 1px solid var(--line);
+	margin: 8px 0 0;
+	padding: 8px 0 0;
+}
+[data-dock="spine"] .dock-app {
+	width: 128px;
+	min-height: 64px;
+	border-radius: 6px;
+	border: 0;
+	grid-template-columns: 24px 1fr;
+	padding: 10px;
+}
+[data-dock="spine"] .dock-app .app-glyph {
+	width: 23px;
+	height: 23px;
+}
+[data-dock="spine"] .dock-app.is-active {
+	background: var(--well);
+	color: var(--ink);
+	box-shadow: inset 3px 0 var(--accent);
+}
+[data-dock="spine"] .dock-app.is-active :is(.icon-tile, .dock-state) {
+	color: var(--accent);
+}
+[data-dock="spine"] .desktop {
+	left: 170px;
+}
+[data-dock="cove"] .tide-dock {
+	border-radius: 18px;
+	padding: 0;
+	overflow: hidden;
+}
+[data-dock="cove"] .dock-group {
+	gap: 0;
+}
+[data-dock="cove"] .dock-group + .dock-group {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+[data-dock="cove"] .dock-app {
+	width: 98px;
+	min-height: 94px;
+	grid-template-columns: 1fr;
+	grid-template-rows: 36px 20px 16px;
+	padding: 10px;
+	text-align: center;
+	border: 0;
+	border-right: 1px solid var(--line);
+	border-radius: 0;
+}
+[data-dock="cove"] .icon-tile {
+	grid-row: auto;
+}
+[data-dock="cove"] .dock-count {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	width: 62px;
+	font-size: 22px;
+	font-weight: 500;
+	background: var(--well);
+}
+[data-dock="cove"] .dock-count::after {
+	content: "OPEN";
+	font-size: 8px;
+	letter-spacing: 1px;
+	margin-top: 4px;
+	color: var(--muted);
+}
+.quiet .world-bar {
+	opacity: 1;
+}
+#guide {
+	top: 60px;
+	background: var(--paper, var(--page-paper));
+}
+
+.tidepool .window {
+	border-radius: 16px;
+}
+.tidepool .window-writing {
+	border-radius: 16px;
+}
+.tidepool .window-actions {
+	gap: 4px;
+}
+.tidepool .window-actions button,
+.tidepool .window-actions button:hover {
+	width: 28px;
+	height: 28px;
+	border: 0;
+	border-radius: 0;
+	color: var(--muted);
+}
+.tidepool .window-actions button:hover {
+	color: var(--ink);
+}
+.tidepool .window-actions button[data-close]:hover {
+	color: var(--danger);
+}
+.tidepool .window-actions .app-glyph {
+	width: 15px;
+	height: 15px;
+}
+.tidepool .window-status {
+	opacity: 1;
+	color: var(--muted);
+}
+.tidepool .about-copy .action {
+	color: var(--accent-ink);
+}
+.tidepool .world-bar {
+	background: var(--paper);
+}
+.tidepool .world-bar .active-app-name {
+	color: var(--muted);
+	opacity: 1;
+}
+.appearance-copy p,
+.world .appearance-copy small {
+	color: var(--muted);
+	opacity: 1;
+}
+.appearance-panel {
+	background: var(--paper);
+	border-radius: 12px;
+}
+.tidepool .desktop-caption {
+	color: var(--ink);
+	background: none;
+}
+.tidepool .world-bar .light-console button {
+	padding: 6px;
+	min-width: 28px;
+	min-height: 28px;
+	justify-content: center;
+	color: var(--muted);
+}
+.tidepool .world-bar .light-console button[aria-pressed="true"] {
+	color: var(--ink);
+}
+.sr-only {
+	top: 0;
+	left: 0;
+}
+@media (max-width: 1000px) {
+	.tidepool .world-bar {
+		padding: 0 16px;
+		gap: 14px;
+	}
+	.tidepool .world-bar .active-app-name {
+		display: none;
+	}
+	.tidepool .desktop {
+		inset: 72px 22px 145px 40px;
+	}
+	.tidepool .window-about {
+		width: 430px;
+		top: 12%;
+		height: 380px;
+	}
+	.tidepool .window-writing {
+		left: 42%;
+		top: 46%;
+		width: 310px;
+	}
+	.appearance-panel {
+		width: 300px;
+		right: 20px;
+	}
+	[data-dock="spine"] .desktop {
+		left: 170px;
+	}
+}
+@media (max-width: 700px) {
+	.tidepool .world-bar {
+		height: 52px;
+		gap: 8px;
+		padding: 0 10px;
+	}
+	.tidepool .world-bar strong {
+		font-size: 23px;
+	}
+	.tidepool .world-bar button {
+		font-size: 11px;
+	}
+	.tidepool .world-bar time,
+	.appearance-toggle span {
+		display: none;
+	}
+	#daylight {
+		width: 55px;
+	}
+	.tidepool .light-console {
+		gap: 0;
+	}
+	.tidepool .desktop {
+		inset: 70px 14px 150px;
+	}
+	.tidepool .window-about {
+		left: 0;
+		top: 18px;
+		width: 100%;
+		height: 365px;
+	}
+	.tidepool .window-writing {
+		left: 0;
+		top: 35px;
+		width: 100%;
+	}
+	.tidepool .about-copy h1 {
+		font-size: clamp(40px, 9vw, 60px);
+	}
+	.tidepool .about-copy .action {
+		position: static;
+		margin-top: 0;
+	}
+	.tidepool .about-copy {
+		padding: 22px 25px;
+	}
+	.appearance-panel {
+		top: 64px;
+		right: 12px;
+		width: min(340px, calc(100% - 24px));
+	}
+	.tide-dock {
+		max-width: calc(100% - 20px);
+		bottom: 20px;
+		padding: 5px;
+	}
+	.dock-group {
+		gap: 2px;
+	}
+	.dock-group + .dock-group {
+		padding-left: 3px;
+		margin-left: 3px;
+	}
+	.world .dock-app {
+		width: 76px;
+		min-height: 84px;
+		grid-template-columns: 1fr;
+		grid-template-rows: 30px 18px 15px;
+		gap: 0;
+		text-align: center;
+		padding: 7px 3px;
+	}
+	.icon-tile {
+		grid-row: auto;
+	}
+	.dock-app .app-glyph {
+		width: 24px;
+		height: 24px;
+	}
+	.dock-label {
+		font-size: 11px;
+	}
+	.dock-state {
+		font-size: 9px;
+	}
+	[data-dock="archipelago"] .tide-dock,
+	[data-dock="archipelago"] .dock-group {
+		gap: 5px;
+	}
+	[data-dock="archipelago"] .dock-app {
+		width: 78px;
+		padding: 9px 7px;
+	}
+	[data-dock="ribbon"] .tide-dock {
+		padding: 0 5px;
+	}
+	[data-dock="ribbon"] .dock-app {
+		width: 80px;
+		grid-template-columns: 1fr;
+		padding: 10px 5px;
+	}
+	[data-dock="ribbon"] .dock-label {
+		font-size: 13px;
+	}
+	[data-dock="spine"] .tide-dock {
+		left: 6px;
+	}
+	[data-dock="spine"] .dock-app {
+		width: 59px;
+		grid-template-columns: 1fr;
+		padding: 7px 2px;
+		min-height: 79px;
+	}
+	[data-dock="spine"] .desktop {
+		left: 82px;
+	}
+	[data-dock="spine"] .window {
+		min-width: 240px;
+	}
+	[data-dock="spine"] .about-copy {
+		padding: 20px 15px;
+	}
+	[data-dock="spine"] .about-copy h1 {
+		font-size: 37px;
+		letter-spacing: -2px;
+	}
+	[data-dock="cove"] .dock-app {
+		width: 76px;
+	}
+	[data-dock="cove"] .dock-count {
+		width: 35px;
+		font-size: 18px;
+	}
+	[data-dock="cove"] .dock-count::after {
+		font-size: 7px;
+		letter-spacing: 0;
+	}
+}
+
+@media (max-width: 380px) {
+	.tidepool .light-console {
+		flex-shrink: 0;
+	}
+	#daylight {
+		width: 40px;
+	}
+}

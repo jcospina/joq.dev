@@ -1,0 +1,27 @@
+---
+interface Props {
+	name?: string;
+}
+const { name = "document" } = Astro.props;
+const assets = import.meta.glob<string>("../../assets/icons/*.svg", {
+	query: "?url&no-inline",
+	import: "default",
+	eager: true,
+});
+const names: Record<string, string> = {
+	about: "user-circle",
+	writing: "book-open-text",
+	notes: "note-pencil",
+	play: "timer",
+	apps: "squares-four",
+	document: "book-open-text",
+};
+const url = assets[`../../assets/icons/${names[name] ?? name}.svg`];
+if (!url) throw new Error(`Unknown icon: ${name}`);
+---
+
+<span
+	class="app-glyph"
+	aria-hidden="true"
+	style={`--icon-mask:url('${url.replaceAll("'", "%27")}')`}
+></span>

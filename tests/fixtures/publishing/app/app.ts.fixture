@@ -1,0 +1,13 @@
+import type { AppModule } from "../types";
+export default {
+	resources: [
+		{
+			id: "publishing-test-app",
+			path: "/publishing-test-app/",
+			title: "Discovered app",
+			description: "Temporary verification app",
+			icon: "sun",
+			launcher: true,
+		},
+	],
+} satisfies AppModule;

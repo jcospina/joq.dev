@@ -1,0 +1,100 @@
+// Native text and controls remain the single source of truth. Each material and
+// glyph samples one shared radial light field in viewport coordinates.
+export function mountIllumination(world: HTMLElement) {
+	const abort = new AbortController();
+	let queued = false,
+		frame = 0,
+		alive = true,
+		animateUntil = 0;
+	const targets =
+		"[data-lit-ink],.app-glyph,.window,.world-bar,.appearance-panel,.launcher,.tide-dock,.menu-panel,.action,.reading button,.timer-actions button,.dock-app,.appearance-panel nav button,.notes-content textarea,.dock-count,.menu-panel button,.desktop-caption,.launcher a";
+	const geometry = () => {
+		cancelAnimationFrame(frame);
+		frame = 0;
+		if (!alive) return;
+		const area = world.getBoundingClientRect();
+		const x = area.left - 60,
+			y = area.top - 60;
+		const t = Number(world.style.getPropertyValue("--light-progress")) || 0;
+		const radius = t * (Math.hypot(area.width + 60, area.height + 60) + 4);
+		const data = [...world.querySelectorAll<HTMLElement>(targets)].map(
+			(el) => [el, el.getBoundingClientRect()] as const,
+		);
+		// One physical pixel of coverage smoothing, independent of display density.
+		world.style.setProperty("--light-edge", `${0.5 / (window.devicePixelRatio || 1)}px`);
+		world.style.setProperty("--night-radius", `${radius}px`);
+		for (const [el, r] of data) {
+			el.style.setProperty("--lit-x", `${x - r.left}px`);
+			el.style.setProperty("--lit-y", `${y - r.top}px`);
+		}
+		if (performance.now() < animateUntil) frame = requestAnimationFrame(geometry);
+	};
+	const schedule = () => {
+		if (!frame) frame = requestAnimationFrame(geometry);
+	};
+	const observer = new MutationObserver(() => {
+		if (!queued) {
+			queued = true;
+			queueMicrotask(() => {
+				queued = false;
+				if (alive) wrap();
+			});
+		}
+	});
+	const wrap = () => {
+		observer.disconnect();
+		const walker = document.createTreeWalker(world, NodeFilter.SHOW_TEXT),
+			nodes: Text[] = [];
+		while (walker.nextNode()) {
+			const node = walker.currentNode as Text;
+			if (
+				!node.textContent?.trim() ||
+				node.parentElement?.closest("[data-lit-ink],svg,textarea,script,style,output,.sr-only")
+			)
+				continue;
+			nodes.push(node);
+		}
+		for (const node of nodes) {
+			const span = document.createElement("span");
+			span.dataset.litInk = "";
+			node.replaceWith(span);
+			span.append(node);
+		}
+		observer.observe(world, { subtree: true, childList: true, characterData: true });
+		schedule();
+	};
+	const resize = new ResizeObserver(schedule);
+	resize.observe(world);
+	world.addEventListener("illuminationchange", geometry, { signal: abort.signal });
+	world.addEventListener("pointermove", schedule, { signal: abort.signal });
+	world.addEventListener("keydown", schedule, { signal: abort.signal });
+	world.addEventListener("click", schedule, { signal: abort.signal });
+	world.addEventListener("scroll", schedule, { signal: abort.signal, capture: true });
+	world.addEventListener(
+		"transitionrun",
+		() => {
+			animateUntil = performance.now() + 350;
+			schedule();
+		},
+		{ signal: abort.signal },
+	);
+	world.addEventListener(
+		"animationstart",
+		() => {
+			animateUntil = performance.now() + 800;
+			schedule();
+		},
+		{ signal: abort.signal },
+	);
+	window.addEventListener("resize", schedule, { signal: abort.signal });
+	animateUntil = performance.now() + 800;
+	wrap();
+	geometry();
+	return () => {
+		alive = false;
+		observer.disconnect();
+		resize.disconnect();
+		abort.abort();
+		cancelAnimationFrame(frame);
+	};
+}

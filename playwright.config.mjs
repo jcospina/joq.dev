@@ -2,7 +2,7 @@ import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
 	testDir: "./src/lib/desktop/browser",
-	testMatch: "**/*.spec.mjs",
+	testMatch: "**/*.spec.ts",
 	forbidOnly: !!process.env.CI,
 	workers: 1,
 	use: {

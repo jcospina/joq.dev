@@ -12,6 +12,8 @@
 		"dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
 		"build": "ASTRO_TELEMETRY_DISABLED=1 astro check && ASTRO_TELEMETRY_DISABLED=1 astro build",
 		"preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview",
+		"deploy": "npm run build && wrangler pages deploy dist --project-name joq-dev --branch main",
+		"deploy:preview": "npm run build && wrangler pages deploy dist --project-name joq-dev --branch preview",
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"typecheck": "ASTRO_TELEMETRY_DISABLED=1 astro check && tsc -p tsconfig.test.json --pretty false && tsc -p src/lib/desktop/tsconfig.json --pretty false",
@@ -21,9 +23,11 @@
 		"ci": "biome ci .",
 		"prepare": "husky",
 		"test:hooks": "node --test scripts/hooks/*.check.mjs",
-		"validate": "npm run ci && npm run typecheck && npm test && npm run test:hooks && npm run build && node scripts/check-desktop.mjs && npm run test:browser",
+		"validate": "npm run ci && npm run typecheck && npm test && npm run test:hooks && npm run build && node scripts/check-desktop.mjs && npm run test:browser && playwright test --config playwright.site.config.ts && npm run test:publishing",
 		"test:browser": "playwright test",
-		"test:desktop": "vitest run src/lib/desktop && npm run test:browser"
+		"test:desktop": "vitest run src/lib/desktop && npm run test:browser",
+		"test:site": "npm run build && playwright test --config playwright.site.config.ts",
+		"test:publishing": "node scripts/check-publishing.mjs"
 	},
 	"lint-staged": {
 		"*.{astro,ts,tsx,mts,cts,js,jsx,mjs,cjs,json,jsonc,css,html,md}": [
@@ -32,14 +36,18 @@
 	},
 	"devDependencies": {
 		"@astrojs/check": "^0.9.12",
+		"@astrojs/markdown-satteri": "^0.4.9",
 		"@biomejs/biome": "^2.6.6",
 		"@playwright/test": "^1.65.0",
+		"@types/node": "^26.6.6",
 		"astro": "^7.4.11",
 		"husky": "^9.1.7",
 		"jsdom": "^31.0.0",
 		"lint-staged": "^17.6.0",
+		"satteri": "^0.11.7",
 		"typescript": "^6.0.3",
 		"vite": "^8.3.8",
-		"vitest": "^5.1.0"
+		"vitest": "^5.1.0",
+		"wrangler": "^4.163.0"
 	}
 }
