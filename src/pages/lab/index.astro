@@ -1,0 +1,37 @@
+---
+import Window from "../../components/desktop/Window.astro";
+import DesktopLayout from "../../layouts/DesktopLayout.astro";
+
+const lab = {
+	id: "design-lab",
+	path: "/lab/",
+	title: "Design lab",
+	icon: "sliders-horizontal",
+	description: "A workspace for desktop design experiments.",
+	view: "lab",
+};
+---
+
+<DesktopLayout workspaceApp={lab}>
+	<meta slot="head" name="robots" content="noindex,nofollow">
+	<Window
+		slot="initial-window"
+		id={lab.id}
+		title={lab.title}
+		icon={lab.icon}
+		classes="window-design-lab"
+	>
+		<p>No active experiment.</p>
+	</Window>
+</DesktopLayout>
+
+<style>
+:global(.window-design-lab) {
+	top: 12px;
+	left: 12px;
+	width: min(320px, calc(100% - 24px));
+}
+p {
+	margin: 16px;
+}
+</style>

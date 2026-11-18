@@ -1,20 +1,21 @@
 ---
-import AppContent from "../components/apps/AppContent.astro";
-import Appearance from "../components/desktop/Appearance.astro";
+import AppView from "../apps/AppView.astro";
+import { apps, registry } from "../apps/catalog";
+import type { AppDefinition } from "../apps/types";
 import Dock from "../components/desktop/Dock.astro";
 import Icon from "../components/desktop/Icon.astro";
 import MenuBar from "../components/desktop/MenuBar.astro";
 import Window from "../components/desktop/Window.astro";
-import { apps, registry } from "../site/apps/catalog";
 import { paletteAt } from "../site/desktop/appearance/palette";
 import "../styles/desktop/index.css";
 
 interface Props {
 	path?: string;
+	workspaceApp?: AppDefinition;
 }
 
-const { path = "/" } = Astro.props;
-const app = registry.get(path === "/" ? "/about/" : path);
+const { workspaceApp, path = workspaceApp?.path ?? "/" } = Astro.props;
+const app = workspaceApp ?? registry.get(path === "/" ? "/about/" : path);
 if (!app) throw new Error(`Unknown desktop route: ${path}`);
 const title = path === "/" ? "Juan’s desktop — joq.dev" : `${app.title} — joq.dev`;
 const canonical = new URL(path, "https://joq.dev");
@@ -44,6 +45,15 @@ const canonical = new URL(path, "https://joq.dev");
 				author: { "@type": "Person", name: "Juan Camilo Ospina" },
 			}).replace(/</g, "\\u003c")}
 		/>
+		<slot name="head" />
+		<script is:inline>
+		// Use desktop geometry on the first paint. A saved entry owns its window visibility.
+		document.documentElement.dataset.desktopStart = history.state?.desktop ? "restore" : "fresh";
+		document.addEventListener(
+			"DOMContentLoaded",
+			() => delete document.documentElement.dataset.desktopStart,
+		);
+		</script>
 	</head>
 	<body>
 		<a class="skip" href="#desktop">Skip to content</a>
@@ -55,40 +65,24 @@ const canonical = new URL(path, "https://joq.dev");
 		<main id="experience" tabindex="-1">
 			<section
 				class="world tidepool"
-				data-dock="pebble"
 				aria-label="Personal desktop"
 				style={Object.entries(paletteAt(0))
 					.map(([key, value]) => `--${key}:${value}`)
 					.join(";")}
 			>
-				<MenuBar /><Appearance />
-				<aside id="guide" aria-label="Desktop field guide" hidden>
-					<h2>Make yourself at home.</h2>
-					<p>Open Writing, keep a browser-local note, or take five minutes to focus in Play.</p>
-					<p>
-						Use the light slider to move from daylight to night. Appearance offers five dock layouts
-						and remembers your choice.
-					</p>
-					<p>
-						F6 switches windows. Arrow keys on a window title move it; Enter maximizes. Arrow keys
-						on the resize corner resize it. Quiet mode focuses the current window.
-					</p>
-					<p>
-						Reset scene closes your windows and resets the light and timers. Your note is preserved.
-						The reading sample is a demonstration, not a published article.
-					</p>
-				</aside>
+				<slot name="wallpaper">
+					<canvas class="desktop-wallpaper" aria-hidden="true"></canvas>
+				</slot>
+				<MenuBar><slot name="desktop-actions" /></MenuBar>
 				<div
 					id="desktop"
 					class="desktop"
 					tabindex="-1"
 					aria-describedby="desktop-help"
 					data-initial-path={app.path}
+					data-workspace={workspaceApp ? "" : undefined}
 				>
-					<div class="desktop-caption">
-						<b>Follow your curiosity.</b>Something good might be around the corner.
-					</div>
-					<AppContent app={app} />
+					<slot name="initial-window">{!workspaceApp && <AppView app={app} />}</slot>
 				</div>
 				<nav id="launcher" class="launcher" aria-label="Applications" hidden>
 					{apps
@@ -122,7 +116,10 @@ const canonical = new URL(path, "https://joq.dev");
 		<script
 			id="app-registry"
 			type="application/json"
-			set:html={JSON.stringify(apps).replace(/</g, "\\u003c")}
+			set:html={JSON.stringify(workspaceApp ? [...apps, workspaceApp] : apps).replace(
+				/</g,
+				"\\u003c",
+			)}
 		/>
 		<script>
 		import "../site/desktop/client";

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+	<title>Book</title>
+	<defs>
+		<mask id="cut">
+			<g fill="white">
+				<path d="M2 3h6a5 5 0 0 1 4 2 5 5 0 0 1 4-2h6v17h-6a5 5 0 0 0-4 2 5 5 0 0 0-4-2H2z" />
+				<path fill="black" d="M11 6h2v13h-2z" />
+			</g>
+		</mask>
+	</defs>
+	<path fill="black" mask="url(#cut)" d="M0 0h24v24H0z" />
+</svg>

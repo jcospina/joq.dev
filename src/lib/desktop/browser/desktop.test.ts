@@ -4,7 +4,7 @@ import { createDesktop, createHTMLLoader } from "./index";
 const frame = () => {
 	const node = document.createElement("section");
 	node.innerHTML =
-		'<header data-drag tabindex="0"><h2 id="title">App</h2><button data-minimize>Minimize</button><button data-maximize>Maximize</button><button data-close>Close</button></header><button data-resize>Resize</button>';
+		'<header data-drag tabindex="0"><h2 id="title">App</h2><button data-maximize>Maximize</button><button data-close>Close</button></header><button data-resize>Resize</button>';
 	node.dataset.window = "";
 	node.setAttribute("aria-labelledby", "title");
 	return node;
@@ -50,7 +50,7 @@ const settle = async () => {
 };
 
 describe("reusable browser desktop", () => {
-	it("loads custom content, reuses resources, restores minimized windows and releases app effects on close", async () => {
+	it("loads custom content, reuses resources and releases app effects on close", async () => {
 		const cleanup = vi.fn();
 		const mount = vi.fn(() => cleanup);
 		const { api, desktop, load } = fixture({ mount });
@@ -59,12 +59,7 @@ describe("reusable browser desktop", () => {
 		api.open("/a/");
 		expect(load).toHaveBeenCalledTimes(1);
 		expect(mount).toHaveBeenCalledTimes(1);
-		const id = api.getState().active!;
-		desktop.querySelector<HTMLButtonElement>("[data-minimize]")!.click();
-		expect(desktop.firstElementChild?.hasAttribute("hidden")).toBe(true);
-		api.open("/a/");
 		expect(desktop.firstElementChild?.hasAttribute("hidden")).toBe(false);
-		expect(api.getState().active).toBe(id);
 		desktop.querySelector<HTMLButtonElement>("[data-close]")!.click();
 		expect(cleanup).toHaveBeenCalledTimes(1);
 		expect(desktop.children).toHaveLength(0);
@@ -190,6 +185,41 @@ describe("reusable browser desktop", () => {
 		window.dispatchEvent(new PopStateEvent("popstate", { state: snapshot }));
 		await settle();
 		expect(api.getState().windows.map((w) => w.path)).toEqual(["/a/"]);
+	});
+	it("restores pending windows silently while a user-opened window still animates", async () => {
+		vi.useFakeTimers();
+		const snapshot = {
+			windows: [{ id: "window-1", path: "/a/", maximized: false }],
+			sequence: 1,
+			active: "window-1",
+		};
+		history.replaceState({ desktop: snapshot }, "", "/a/");
+		const restoredContent = Promise.withResolvers<HTMLElement>();
+		const animateWindow = vi.fn();
+		const template = document.createElement("template");
+		template.content.append(frame());
+		const { api } = fixture({
+			history: true,
+			windowTemplate: template,
+			load: (app) => (app.path === "/a/" ? restoredContent.promise : Promise.resolve(frame())),
+			animateWindow,
+		});
+		await vi.advanceTimersByTimeAsync(150);
+		expect(animateWindow).not.toHaveBeenCalled();
+		api.open("/b/");
+		await settle();
+		expect(animateWindow).toHaveBeenCalledTimes(1);
+		expect(animateWindow.mock.calls[0][1]).toBe("open");
+		restoredContent.resolve(frame());
+		await settle();
+		expect(animateWindow).toHaveBeenCalledTimes(1);
+
+		api.dispatch({ type: "close", id: "window-1" });
+		animateWindow.mockClear();
+		window.dispatchEvent(new PopStateEvent("popstate", { state: { desktop: snapshot } }));
+		await settle();
+		expect(api.getState().windows).toMatchObject(snapshot.windows);
+		expect(animateWindow).not.toHaveBeenCalled();
 	});
 	it("supports keyboard geometry, maximizing and focus fallback", async () => {
 		const { api, desktop } = fixture();

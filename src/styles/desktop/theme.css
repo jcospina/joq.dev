@@ -1,0 +1,67 @@
+@import url("https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap");
+/* Animated material colors come from site/desktop/appearance/palette.ts.
+   Astro emits daylight tokens before paint; the appearance controller updates them. */
+:root {
+	font-family: var(--body);
+	font-synthesis: none;
+	color: var(--page-ink);
+	background: var(--page-ground);
+	--page-ink: #203d57;
+	--page-ground: #d5dee5;
+	--shadow-window: #3446781f;
+	--shadow-menu: #14285825;
+	--shadow-thumb: #12285b44;
+	--body: "Hanken Grotesk", sans-serif;
+	--focus: #285b8d;
+	--selection-ink: #fff;
+	--danger: #e66b77;
+}
+
+.tidepool {
+	--glass-day-opacity: var(--material-window-opacity);
+	--glass-night-opacity: var(--material-window-opacity);
+	--glass-blur: var(--ag-blur);
+	--glass-saturation: 1.5;
+	--glass-day-tint: var(--paper-day);
+	--glass-night-tint: var(--paper-night);
+	--edge-color: color-mix(in srgb, var(--ink) 16%, var(--paper));
+	--depth-color: color-mix(in srgb, var(--shadow-window) 75%, transparent);
+	--motion-feedback-duration: var(--motion-feedback);
+	--motion-ease: var(--motion-curve);
+	--ag-amber-300: #efbd6f;
+	--ag-amber-800: #75451c;
+	--ag-carbon-950: #171f21;
+	--ag-space-1: 4px;
+	--ag-space-2: 8px;
+	--ag-space-3: 12px;
+	--ag-space-4: 16px;
+	--ag-space-6: 24px;
+	--ag-space-8: 32px;
+	--ag-radius-pane: 18px;
+	--ag-radius-control: 30px;
+	--ag-blur: 30px;
+	--ag-ease: cubic-bezier(0.16, 1, 0.3, 1);
+	--ag-feedback: 220ms;
+	--material-window-opacity: 50%;
+	--material-chrome-opacity: 84%;
+	--elevation-cove:
+		inset 0 0.9px 2.7px -0.3px #15263031, inset 0 0.3px 0.6px #14222d30, 0 1px 1px #ffffff54;
+	--material-window-day: color-mix(
+		in srgb,
+		var(--glass-day-tint) var(--glass-day-opacity),
+		transparent
+	);
+	--material-window-night: color-mix(
+		in srgb,
+		var(--glass-night-tint) var(--glass-night-opacity),
+		transparent
+	);
+	--material-reading-day: var(--paper-day);
+	--material-reading-night: var(--paper-night);
+	--elevation-window: 0 20px 60px #0005;
+	--motion-feedback: var(--ag-feedback);
+	--motion-curve: var(--ag-ease);
+	--selection-background: var(--ag-amber-300);
+	--selection-ink: var(--ag-carbon-950);
+	--caret: var(--ag-amber-800);
+}

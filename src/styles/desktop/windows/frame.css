@@ -1,0 +1,105 @@
+.tidepool {
+	--window-radius: var(--ag-radius-pane);
+	--window-shadow: var(--elevation-window);
+	--window-active-shadow: var(--elevation-window);
+	--window-header-height: 49px;
+	--window-header-padding: 18px;
+	--window-header-gap: 10px;
+	--window-title-font: 500 12px / 1.4 var(--body);
+	--window-title-tracking: 0;
+	--window-icon-size: 21px;
+	--content-gutter: var(--ag-space-3);
+	--content-radius: var(--ag-space-4);
+	--content-day-surface: transparent;
+	--content-night-surface: transparent;
+	--content-shadow: var(--elevation-cove);
+	--content-top-gutter: 2px;
+}
+.window {
+	position: absolute;
+	display: flex;
+	flex-direction: column;
+	min-width: min(280px, 100%);
+	min-height: 200px;
+	isolation: isolate;
+	border-radius: var(--window-radius);
+	box-shadow: var(--window-shadow);
+}
+.window.active {
+	box-shadow: var(--window-active-shadow);
+}
+/* Maximizing temporarily supersedes the window manager's saved inline rectangle. */
+.window.maximized {
+	inset: 0 !important;
+	width: 100% !important;
+	height: 100% !important;
+}
+.window > * {
+	position: relative;
+	z-index: 1;
+}
+.window [data-drag] {
+	display: flex;
+	align-items: center;
+	flex-shrink: 0;
+	cursor: grab;
+	touch-action: none;
+	user-select: none;
+	border-bottom: 1px solid transparent;
+	min-height: var(--window-header-height);
+	padding-inline: var(--window-header-padding);
+	gap: var(--window-header-gap);
+}
+.window [data-drag]:active {
+	cursor: grabbing;
+}
+.window [data-drag] h2 {
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+	font: var(--window-title-font);
+	letter-spacing: var(--window-title-tracking);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.window header > .app-glyph {
+	width: var(--window-icon-size);
+	height: var(--window-icon-size);
+}
+.window-content {
+	overflow: auto;
+	flex: 1;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	scrollbar-color: var(--line) transparent;
+	--day-surface: var(--content-day-surface);
+	--night-surface: var(--content-night-surface);
+	margin: var(--content-top-gutter) var(--content-gutter) var(--content-gutter);
+	border-radius: var(--content-radius);
+	box-shadow: var(--content-shadow);
+}
+.window-content:has(.reading:not([hidden])),
+.window-article .window-content,
+.window-specimen .window-content {
+	--day-surface: var(--material-reading-day);
+	--night-surface: var(--material-reading-night);
+}
+@media (max-width: 700px) {
+	.tidepool {
+		--window-header-padding: 12px;
+	}
+}
+.tidepool .window::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	pointer-events: none;
+	background: radial-gradient(
+		circle at var(--sheen-x, 50%) var(--sheen-y, 35%),
+		#ffe3ad08,
+		transparent 64%
+	);
+	z-index: 0;
+}

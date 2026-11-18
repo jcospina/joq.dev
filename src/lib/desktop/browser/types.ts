@@ -1,4 +1,6 @@
 import type { AppDefinition } from "../core/registry";
+export type WindowChange = "open" | "close" | { from: DOMRect };
+
 export interface DesktopOptions {
 	/** Event boundary: pass a wrapper containing the shell controls and windows. */
 	root: HTMLElement | Document;
@@ -7,7 +9,6 @@ export interface DesktopOptions {
 	launcher: HTMLElement;
 	toggle: HTMLButtonElement;
 	status: HTMLElement;
-	showDesktop?: HTMLElement;
 	apps: readonly AppDefinition[];
 	initialPath?: string;
 	initialWindow?: HTMLElement | null;
@@ -16,6 +17,8 @@ export interface DesktopOptions {
 	load(app: AppDefinition, signal: AbortSignal): Promise<HTMLElement>;
 	/** Attach app behavior; returned cleanup runs on replacement, close, and destroy. */
 	mount?(node: HTMLElement, app: AppDefinition): void | (() => void);
+	/** Optional presentation hook. Exit animations run on inert windows. */
+	animateWindow?(node: HTMLElement, change: WindowChange): Animation | undefined;
 	onActiveChange?(app: AppDefinition | undefined): void;
 	/** Opt in only when this desktop owns the page URL. Defaults to false. */
 	history?: boolean;

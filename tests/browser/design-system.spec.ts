@@ -1,0 +1,112 @@
+import { expect, test } from "@playwright/test";
+
+test("Afterglow is the default without study assets", async ({ page }) => {
+	const requests: string[] = [];
+	page.on("request", (request) => requests.push(request.url()));
+	await page.setViewportSize({ width: 1280, height: 720 });
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	const session = await page.context().newCDPSession(page);
+	await session.send("Emulation.setEmulatedMedia", {
+		features: [
+			{ name: "prefers-reduced-motion", value: "reduce" },
+			{ name: "prefers-reduced-transparency", value: "no-preference" },
+		],
+	});
+	await page.goto("/?study=21");
+	await expect(page.locator("html")).toHaveClass("desktop-ready");
+	await expect(page.locator("[data-desktop-variant],#desktop-study-controls")).toHaveCount(0);
+	await expect(page.locator(".window-about")).toHaveCSS("border-radius", "18px");
+	await expect(page.locator(".window-about [data-drag]")).toHaveCSS("min-height", "49px");
+	await expect(page.locator(".window-about .window-content")).toHaveCSS("margin", "2px 12px 12px");
+	for (const selector of [".world-bar", ".tide-dock"]) {
+		await expect(page.locator(selector)).toHaveCSS("backdrop-filter", "blur(30px) saturate(1.25)");
+	}
+	await page.locator('[data-app="writing"]').click();
+	await page.locator('[data-app="notes"]').click();
+	await page.mouse.move(900, 100);
+	await page.screenshot({ path: "test-results/production.png" });
+	expect(requests.some((url) => url.includes("desktop-lab"))).toBe(false);
+	for (const label of await page.locator(".dock-label").all()) {
+		expect(
+			await label.evaluate((el) => {
+				const text = el.querySelector("[data-lit-ink]")?.getBoundingClientRect();
+				const target = el.closest("button")?.getBoundingClientRect();
+				return !!text && !!target && text.left >= target.left && text.right <= target.right;
+			}),
+		).toBe(true);
+	}
+});
+
+test("design tokens update live and light remains aligned with inset content", async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	const session = await page.context().newCDPSession(page);
+	await session.send("Emulation.setEmulatedMedia", {
+		features: [
+			{ name: "prefers-reduced-motion", value: "reduce" },
+			{ name: "prefers-reduced-transparency", value: "no-preference" },
+		],
+	});
+	await page.goto("/");
+	await expect(page.locator("html")).toHaveClass("desktop-ready");
+	await page.locator(".tidepool").evaluate((el) => {
+		const world = el as HTMLElement;
+		for (const [name, value] of Object.entries({
+			"glass-blur": "12px",
+			"glass-day-opacity": "85%",
+			"window-radius": "24px",
+			"window-header-height": "72px",
+			"content-gutter": "23px",
+			"task-height": "64px",
+			"icon-about": "none",
+		}))
+			world.style.setProperty(`--${name}`, value);
+	});
+	await expect(page.locator(".window-about")).toHaveCSS("border-radius", "24px");
+	await expect(page.locator(".window-about")).toHaveCSS(
+		"backdrop-filter",
+		"blur(12px) saturate(1.5)",
+	);
+	await expect(page.locator(".dock-app").first()).toHaveCSS("height", "64px");
+	await expect(page.locator('[data-app="about"] > .app-glyph')).toHaveCSS("mask-image", "none");
+	await page.locator("#daylight").fill("54");
+	await expect
+		.poll(() =>
+			page.locator(".window-about .window-content").evaluate((el) => {
+				const worldElement = document.querySelector(".world");
+				if (!worldElement) throw new Error("Missing desktop");
+				const rect = el.getBoundingClientRect(),
+					world = worldElement.getBoundingClientRect(),
+					s = getComputedStyle(el);
+				return (
+					Math.abs(parseFloat(s.getPropertyValue("--lit-y")) - (world.top - 60 - rect.top)) +
+					Math.abs(parseFloat(s.getPropertyValue("--lit-x")) - (world.left - 60 - rect.left))
+				);
+			}),
+		)
+		.toBeLessThan(1);
+	await expect(page.locator("#daylight")).toHaveValue("54");
+	await page.screenshot({ path: "test-results/configurable-light.png" });
+	await page.locator(".window-about [data-maximize]").click();
+	await expect(page.locator(".window-about")).toHaveClass(/maximized/);
+	await page.locator(".window-about [data-maximize]").click();
+	await expect(page.locator(".window-about")).not.toHaveClass(/maximized/);
+});
+
+test("tablet window geometry follows the theme and long titles leave controls reachable", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 900, height: 700 });
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto("/");
+	const win = page.locator(".window-about");
+	await expect(win).toHaveCSS("width", "470px");
+	await page.setViewportSize({ width: 320, height: 700 });
+	await win.locator("h2").evaluate((heading) => {
+		heading.textContent =
+			"What I learned from building a headless desktop with Astro and TypeScript";
+	});
+	const close = win.getByRole("button", { name: "Close About me" });
+	await expect(close).toBeInViewport({ ratio: 1 });
+	await close.click();
+	await expect(win).toHaveCount(0);
+});

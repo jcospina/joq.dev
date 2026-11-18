@@ -9,10 +9,10 @@ const assets = import.meta.glob<string>("../../assets/icons/*.svg", {
 	eager: true,
 });
 const names: Record<string, string> = {
-	about: "user-circle",
-	writing: "book-open-text",
-	notes: "note-pencil",
-	play: "timer",
+	about: "portrait-solid",
+	writing: "book-solid",
+	notes: "slips-solid",
+	play: "play-solid",
 	apps: "squares-four",
 	document: "book-open-text",
 };
@@ -23,5 +23,5 @@ if (!url) throw new Error(`Unknown icon: ${name}`);
 <span
 	class="app-glyph"
 	aria-hidden="true"
-	style={`--icon-mask:url('${url.replaceAll("'", "%27")}')`}
+	style={`--icon-mask:var(--icon-${name},url('${url.replaceAll("'", "%27")}'))`}
 ></span>

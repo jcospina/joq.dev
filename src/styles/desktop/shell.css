@@ -1,0 +1,134 @@
+* {
+	box-sizing: border-box;
+}
+body {
+	margin: 0;
+}
+button,
+a,
+input,
+textarea {
+	-webkit-tap-highlight-color: transparent;
+}
+button,
+input,
+textarea {
+	font: inherit;
+}
+button,
+a {
+	touch-action: manipulation;
+}
+button {
+	cursor: pointer;
+}
+button,
+a {
+	color: inherit;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+	outline: 3px solid var(--focus);
+	outline-offset: 4px;
+}
+button:disabled {
+	cursor: default;
+	opacity: 0.5;
+}
+[hidden] {
+	/* biome-ignore lint/complexity/noImportantStyles: Native hidden state overrides component display rules. */
+	display: none !important;
+}
+#experience {
+	position: relative;
+	height: 100dvh;
+	overflow: hidden;
+	isolation: isolate;
+}
+.sr-only,
+.skip:not(:focus) {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+.skip:focus {
+	position: fixed;
+	top: 4px;
+	left: 4px;
+	z-index: 100;
+	padding: 16px;
+	background: var(--selection-ink);
+	color: var(--page-ink);
+}
+.world {
+	height: 100%;
+	position: relative;
+	overflow: hidden;
+	color: var(--ink);
+	background: var(--ground);
+	font-family: var(--body);
+	--focus: var(--accent);
+}
+.world button {
+	border: 1px solid var(--line);
+	background: var(--paper);
+}
+.world a {
+	text-decoration: none;
+}
+.world small,
+.meta {
+	font-size: 10px;
+	letter-spacing: 1px;
+}
+.desktop {
+	position: absolute;
+	inset: var(--topbar-height) 0 0;
+	z-index: 1;
+	pointer-events: none;
+	isolation: isolate;
+}
+.desktop .window {
+	pointer-events: auto;
+}
+.action {
+	display: inline-flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 25px;
+	padding: 11px 18px;
+	font-size: 12px;
+	font-weight: 600;
+	border: 1px solid var(--line);
+	background: var(--highlight);
+}
+.desktop-caption {
+	position: absolute;
+	left: 1%;
+	bottom: 0;
+	padding: 8px 12px;
+	line-height: 1.7;
+	font-size: 11px;
+	pointer-events: none;
+	border-radius: 8px;
+	--day-surface: var(--ground-day);
+	--night-surface: var(--ground-night);
+	--day-ink: var(--ground-day-ink);
+	--night-ink: var(--ground-night-ink);
+}
+.desktop-caption b {
+	display: block;
+	font-size: 14px;
+	font-weight: 400;
+}
+@media (max-height: 800px), (max-width: 800px) {
+	.desktop-caption {
+		display: none;
+	}
+}

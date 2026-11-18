@@ -1,4 +1,4 @@
-import { apps } from "../site/apps/catalog";
+import { apps } from "../apps/catalog";
 export function GET() {
 	const paths = ["/", ...apps.map((app) => app.path)];
 	return new Response(

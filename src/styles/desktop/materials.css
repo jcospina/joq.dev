@@ -1,0 +1,162 @@
+.tidepool {
+	--light-edge: 0.5px;
+	--night-radius: -2px;
+	--lit-x: 0px;
+	--lit-y: 0px;
+	--day-surface: var(--paper-day);
+	--night-surface: var(--paper-night);
+	--day-ink: var(--paper-day-ink);
+	--night-ink: var(--paper-night-ink);
+	--day-muted: var(--paper-day-muted);
+	--night-muted: var(--paper-night-muted);
+}
+.tidepool * {
+	text-shadow: none;
+	background-origin: border-box;
+	background-repeat: no-repeat;
+}
+.tidepool [data-lit-ink] {
+	display: inline-block;
+	max-width: 100%;
+	background-image: radial-gradient(
+		circle at var(--lit-x) var(--lit-y),
+		var(--night-ink) calc(var(--night-radius) - var(--light-edge)),
+		var(--day-ink) calc(var(--night-radius) + var(--light-edge))
+	);
+	background-attachment: scroll;
+	background-size: 100% 100%;
+	background-repeat: no-repeat;
+	background-clip: text;
+	-webkit-background-clip: text;
+	color: transparent;
+	-webkit-text-fill-color: transparent;
+}
+/* Native glyphs (especially italic endings) can overhang their advance box.
+   Extend the gradient's paint bounds, not the text's layout width. The light
+   controller samples the padded element, preserving the shared light field. */
+.tidepool :is(.dock-label, h1, h2, h3) [data-lit-ink] {
+	padding: 0.16em 0.22em;
+	margin: -0.16em -0.22em;
+	max-width: none;
+	overflow: visible;
+}
+.tidepool :is(.window, .world-bar, .tide-dock) {
+	background-color: transparent;
+	backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+	--day-surface: var(--material-window-day);
+	--night-surface: var(--material-window-night);
+}
+.tidepool :is(.world-bar, .tide-dock) {
+	--glass-saturation: 1.25;
+	--day-surface: color-mix(
+		in srgb,
+		var(--glass-day-tint) var(--material-chrome-opacity),
+		transparent
+	);
+	--night-surface: color-mix(
+		in srgb,
+		var(--glass-night-tint) var(--material-chrome-opacity),
+		transparent
+	);
+}
+.tidepool
+	:is(
+		.window,
+		.world-bar,
+		.launcher,
+		.tide-dock,
+		.dock-app,
+		.window-content,
+		.desktop-caption,
+		.action,
+		.reading button,
+		.timer-actions button,
+		.launcher a:hover,
+		.specimen button
+	) {
+	background-image: radial-gradient(
+		circle at var(--lit-x) var(--lit-y),
+		var(--night-surface) calc(var(--night-radius) - var(--light-edge)),
+		var(--day-surface) calc(var(--night-radius) + var(--light-edge))
+	);
+}
+.tidepool .active-app-name {
+	--day-ink: var(--day-muted);
+	--night-ink: var(--night-muted);
+}
+.tidepool .about-copy .action {
+	--day-surface: var(--accent-day);
+	--night-surface: var(--accent-night);
+	--day-ink: var(--accent-day-ink);
+	--night-ink: var(--accent-night-ink);
+}
+.tidepool :is(.writing-content .action, .reading button, .timer-actions button, .specimen button) {
+	--day-surface: var(--paper-day);
+	--night-surface: var(--paper-night);
+}
+.tidepool .launcher a:hover {
+	--day-surface: var(--highlight-day);
+	--night-surface: var(--highlight-night);
+}
+.tidepool .app-glyph {
+	display: inline-block;
+	flex-shrink: 0;
+	filter: none;
+	stroke: none;
+	background-image: radial-gradient(
+		circle at var(--lit-x) var(--lit-y),
+		var(--night-ink) calc(var(--night-radius) - var(--light-edge)),
+		var(--day-ink) calc(var(--night-radius) + var(--light-edge))
+	);
+	background-attachment: scroll;
+	background-size: 100% 100%;
+	background-repeat: no-repeat;
+	mask-image: var(--icon-mask);
+	mask-size: contain;
+	mask-repeat: no-repeat;
+	mask-position: center;
+}
+.tidepool .notes-content textarea {
+	--day-surface: var(--well-day);
+	--night-surface: var(--well-night);
+	--day-ink: var(--well-day-ink);
+	--night-ink: var(--well-night-ink);
+	color: transparent;
+	-webkit-text-fill-color: transparent;
+	background-image:
+		radial-gradient(
+			circle at var(--lit-x) var(--lit-y),
+			var(--night-ink) calc(var(--night-radius) - var(--light-edge)),
+			var(--day-ink) calc(var(--night-radius) + var(--light-edge))
+		),
+		radial-gradient(
+			circle at var(--lit-x) var(--lit-y),
+			var(--night-surface) calc(var(--night-radius) - var(--light-edge)),
+			var(--day-surface) calc(var(--night-radius) + var(--light-edge))
+		);
+	background-clip: text, padding-box;
+	-webkit-background-clip: text, padding-box;
+	background-attachment: scroll, scroll;
+	background-size:
+		100% 100%,
+		100% 100%;
+	caret-color: var(--caret);
+}
+.tidepool textarea::placeholder {
+	color: inherit;
+	opacity: 1;
+}
+.tidepool ::selection {
+	background: var(--selection-background);
+	color: var(--selection-ink);
+	-webkit-text-fill-color: var(--selection-ink);
+}
+@media (prefers-reduced-transparency: reduce) {
+	.tidepool {
+		--material-chrome-opacity: 100%;
+		--material-window-opacity: 100%;
+		--glass-day-opacity: 100%;
+		--glass-night-opacity: 100%;
+		--glass-blur: 0px;
+	}
+}

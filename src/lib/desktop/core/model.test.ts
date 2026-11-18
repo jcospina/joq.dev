@@ -14,14 +14,9 @@ describe("headless desktop", () => {
 		expect(state.windows).toHaveLength(1000);
 		expect(new Set(state.windows.map((w) => w.id)).size).toBe(1000);
 	});
-	it("restores minimized windows and selects a visible fallback on close", () => {
+	it("focuses the frontmost remaining window on close", () => {
 		let state = reduce(emptyState(), { type: "open", path: "/a/" });
 		state = reduce(state, { type: "open", path: "/b/" });
-		state = reduce(state, { type: "minimize", id: "window-2" });
-		expect(state.active).toBe("window-1");
-		state = reduce(state, { type: "open", path: "/b/" });
-		expect(state.active).toBe("window-2");
-		expect(state.windows.at(-1)?.minimized).toBe(false);
 		state = reduce(state, { type: "close", id: "window-2" });
 		expect(state.active).toBe("window-1");
 		state = reduce(state, { type: "close", id: "window-1" });

@@ -4,6 +4,7 @@ import { createRegistry } from "../core/registry";
 import { namespace } from "./dom";
 import { paintRect, rect } from "./geometry";
 import { startGesture } from "./gestures";
+import { createTransitions } from "./transitions";
 import type { DesktopOptions } from "./types";
 
 let instanceSequence = 0;
@@ -33,6 +34,7 @@ export function createDesktop({ initialWindow: initial = null, ...options }: Des
 	const gestureCleanups = new Set<() => void>();
 	let destroyed = false;
 	const useHistory = options.history === true;
+	const transitions = createTransitions(options.animateWindow);
 	const nodes = new Map<string, HTMLElement>();
 	const taskNodes = new Map<string, HTMLButtonElement>();
 	const pending = new Map<string, AbortController>();
@@ -41,7 +43,6 @@ export function createDesktop({ initialWindow: initial = null, ...options }: Des
 		registry.has(path),
 	);
 	let state = restored ?? emptyState();
-	let restoring = false;
 	let navigation = 0;
 	const initialPath = options.initialPath;
 	if (!restored && initialPath && registry.has(initialPath))
@@ -52,7 +53,11 @@ export function createDesktop({ initialWindow: initial = null, ...options }: Des
 	function mount(win: DesktopWindow, node: HTMLElement) {
 		cleanups.get(win.id)?.();
 		cleanups.delete(win.id);
-		nodes.get(win.id)?.remove();
+		const previous = nodes.get(win.id);
+		if (previous) {
+			transitions.finish(previous);
+			previous.remove();
+		}
 		namespace(node, win.id, win.path, domPrefix);
 		nodes.set(win.id, node);
 		desktop.append(node);
@@ -76,7 +81,6 @@ export function createDesktop({ initialWindow: initial = null, ...options }: Des
 		options.onActiveChange?.(app || undefined);
 	}
 	function save(push = false) {
-		if (restoring) return;
 		const win = state.windows.find((w) => w.id === state.active);
 		const path = win?.path ?? "/";
 		if (useHistory) {
@@ -86,7 +90,7 @@ export function createDesktop({ initialWindow: initial = null, ...options }: Des
 		}
 		metadata();
 	}
-	function render() {
+	function render(withMotion = false) {
 		// Read layout once, before any writes; focusing does not repaint unchanged geometry.
 		const width = desktop.clientWidth,
 			height = desktop.clientHeight;
@@ -95,8 +99,8 @@ export function createDesktop({ initialWindow: initial = null, ...options }: Des
 			if (!live.has(id)) {
 				cleanups.get(id)?.();
 				cleanups.delete(id);
-				node.remove();
 				nodes.delete(id);
+				transitions.remove(node, withMotion);
 			}
 		for (const [id, task] of taskNodes)
 			if (!live.has(id)) {
@@ -113,7 +117,11 @@ export function createDesktop({ initialWindow: initial = null, ...options }: Des
 			const active = win.id === state.active;
 			const previous = node && painted.get(node);
 			if (node) {
-				if (!previous || previous.win.minimized !== win.minimized) node.hidden = win.minimized;
+				const resizing = previous && previous.win.maximized !== win.maximized;
+				const from =
+					withMotion && options.animateWindow && resizing
+						? node.getBoundingClientRect()
+						: undefined;
 				if (!previous || previous.active !== active) node.classList.toggle("active", active);
 				if (!previous || previous.win.maximized !== win.maximized) {
 					node.classList.toggle("maximized", win.maximized);
@@ -125,6 +133,8 @@ export function createDesktop({ initialWindow: initial = null, ...options }: Des
 					(!previous || previous.win.rect !== win.rect || previous.win.maximized !== win.maximized)
 				)
 					paintRect(node, clampRect(win.rect, width, height));
+				if (!previous) transitions.show(node, withMotion);
+				else if (from) transitions.resize(node, from);
 				painted.set(node, { win, active, z: index + 1 });
 			}
 			let task = taskNodes.get(win.id);
@@ -150,8 +160,6 @@ export function createDesktop({ initialWindow: initial = null, ...options }: Des
 				task.classList.toggle("active", active);
 				task.setAttribute("aria-pressed", String(active));
 			}
-			if (newTask || !previous || previous.win.minimized !== win.minimized)
-				task.classList.toggle("minimized", win.minimized);
 		});
 	}
 	function dispatch(action: Action, push = true, focus = false) {
@@ -159,7 +167,7 @@ export function createDesktop({ initialWindow: initial = null, ...options }: Des
 		const next = reduce(state, action);
 		if (next === state) return;
 		state = next;
-		render();
+		render(true);
 		save(push);
 		if (focus) focusActive();
 	}
@@ -179,12 +187,18 @@ export function createDesktop({ initialWindow: initial = null, ...options }: Des
 			),
 		});
 	}
-	async function load(win: DesktopWindow) {
+	async function load(win: DesktopWindow, withMotion = false) {
 		if (destroyed || nodes.has(win.id) || pending.has(win.id)) return;
 		const controller = new AbortController();
 		pending.set(win.id, controller);
 		const app = registry.get(win.path)!;
 		status.textContent = `Opening ${app.title}`;
+		function present(node: HTMLElement) {
+			const opening = withMotion && !nodes.has(win.id);
+			mount(win, node);
+			initializeGeometry(win.id, node);
+			render(opening);
+		}
 		// Fast loads should mount once, without a flash of temporary window chrome.
 		const loadingTimer = setTimeout(() => {
 			const current = state.windows.find((w) => w.id === win.id);
@@ -198,11 +212,11 @@ export function createDesktop({ initialWindow: initial = null, ...options }: Des
 				"aria-label",
 				`${app.title}. Arrow keys move; Enter maximizes.`,
 			);
-			for (const action of ["close", "minimize", "maximize"])
-				query(`[data-${action}]`, placeholder).setAttribute("aria-label", `${action} ${app.title}`);
-			mount(current, placeholder);
-			initializeGeometry(current.id, placeholder);
-			render();
+			for (const action of ["close", "maximize"])
+				placeholder
+					.querySelector(`[data-${action}]`)
+					?.setAttribute("aria-label", `${action} ${app.title}`);
+			present(placeholder);
 			if (state.active === win.id) focusActive();
 		}, 150);
 		const cancelLoading = () => clearTimeout(loadingTimer);
@@ -211,9 +225,7 @@ export function createDesktop({ initialWindow: initial = null, ...options }: Des
 			const node = await options.load(app, controller.signal);
 			if (controller.signal.aborted || !state.windows.some((w) => w.id === win.id)) return;
 			clearTimeout(loadingTimer);
-			mount(win, node);
-			initializeGeometry(win.id, nodes.get(win.id)!);
-			render();
+			present(node);
 			save();
 			if (state.active === win.id) {
 				focusActive();
@@ -253,9 +265,7 @@ export function createDesktop({ initialWindow: initial = null, ...options }: Des
 			maximize.dataset.maximize = "";
 			maximize.hidden = true;
 			node.append(heading, message, retry, link, close, maximize);
-			mount(win, node);
-			initializeGeometry(win.id, node);
-			render();
+			present(node);
 			focusActive();
 			status.textContent = `Could not open ${app.title}`;
 		} finally {
@@ -270,7 +280,7 @@ export function createDesktop({ initialWindow: initial = null, ...options }: Des
 		dispatch({ type: "open", path });
 		const win = state.windows.find((w) => w.id === state.active)!;
 		if (nodes.has(win.id)) focusActive();
-		else void load(win);
+		else void load(win, true);
 	}
 	function closeLauncher(restore = false) {
 		if (!launcher.hidden) {
@@ -341,8 +351,8 @@ export function createDesktop({ initialWindow: initial = null, ...options }: Des
 			return;
 		}
 		if (button.dataset.task) {
-			const task = button.dataset.task;
-			dispatch({ type: state.active === task ? "minimize" : "focus", id: task }, true, true);
+			dispatch({ type: "focus", id: button.dataset.task });
+			focusActive();
 			return;
 		}
 		if (button === toggle) {
@@ -351,12 +361,8 @@ export function createDesktop({ initialWindow: initial = null, ...options }: Des
 			if (!launcher.hidden) query("a", launcher).focus();
 			return;
 		}
-		if (button === options.showDesktop) {
-			dispatch({ type: "show-desktop" }, true, true);
-			return;
-		}
 		if (!id || !node) return;
-		for (const type of ["close", "minimize", "maximize"] as const)
+		for (const type of ["close", "maximize"] as const)
 			if (button.hasAttribute(`data-${type}`)) {
 				event.preventDefault();
 				dispatch({ type, id }, true, true);
@@ -369,15 +375,16 @@ export function createDesktop({ initialWindow: initial = null, ...options }: Des
 			dispatch({ type: "focus", id: node.dataset.instance });
 	});
 	onRoot("keydown", (event) => {
+		delete desktop.dataset.pointerFocus;
 		if (event.key === "Escape" && !launcher.hidden) {
 			closeLauncher(true);
 			return;
 		}
 		if (event.key === "F6") {
 			event.preventDefault();
-			const visible = [...state.windows]
-				.filter((w) => !w.minimized)
-				.sort((a, b) => Number(a.id.slice(7)) - Number(b.id.slice(7)));
+			const visible = [...state.windows].sort(
+				(a, b) => Number(a.id.slice(7)) - Number(b.id.slice(7)),
+			);
 			if (!visible.length) {
 				toggle.focus();
 				return;
@@ -426,6 +433,8 @@ export function createDesktop({ initialWindow: initial = null, ...options }: Des
 		);
 	});
 	onRoot("pointerdown", (event) => {
+		// Explicit focus after preventDefault can retain the browser's keyboard modality.
+		desktop.dataset.pointerFocus = "";
 		const target = event.target as HTMLElement;
 		if (!launcher.contains(target) && !toggle.contains(target)) closeLauncher();
 		const node = target.closest<HTMLElement>("[data-instance]");
@@ -440,6 +449,7 @@ export function createDesktop({ initialWindow: initial = null, ...options }: Des
 		)
 			return;
 		event.preventDefault();
+		transitions.finish(node);
 		handle.focus();
 		handle.setPointerCapture(event.pointerId);
 		const end = startGesture(
@@ -461,22 +471,20 @@ export function createDesktop({ initialWindow: initial = null, ...options }: Des
 	onWindow("popstate", async (event) => {
 		if (!useHistory) return;
 		const ticket = ++navigation;
+		transitions.finishAll();
 		for (const [id, controller] of pending) {
 			controller.abort();
 			nodes.get(id)?.remove();
 			nodes.delete(id);
 		}
 		pending.clear();
-		restoring = true;
 		const snapshot = readSnapshot(event.state?.desktop, (path) => registry.has(path));
 		state = snapshot ?? emptyState();
 		if (!snapshot && registry.has(location.pathname))
 			state = reduce(state, { type: "open", path: location.pathname });
 		render();
-		restoring = false;
-		await Promise.all(state.windows.map(load));
+		await Promise.all(state.windows.map((win) => load(win)));
 		if (destroyed || ticket !== navigation) return;
-		restoring = false;
 		metadata();
 		focusActive();
 		followHash();
@@ -525,6 +533,7 @@ export function createDesktop({ initialWindow: initial = null, ...options }: Des
 			destroyed = true;
 			navigation++;
 			lifetime.abort();
+			transitions.finishAll();
 			cancelAnimationFrame(resizeFrame);
 			for (const end of gestureCleanups) end();
 			for (const controller of pending.values()) controller.abort();

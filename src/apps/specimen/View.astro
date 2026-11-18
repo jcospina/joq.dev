@@ -1,0 +1,171 @@
+---
+import Window from "../../components/desktop/Window.astro";
+import {
+	centeredRetreat,
+	day,
+	lightConfig,
+	night,
+	springLift,
+} from "../../site/desktop/appearance/design-config";
+
+const colors = [
+	...Object.entries(day).map(([role, hex]) => [`Day ${role}`, hex]),
+	["Day ink", lightConfig.ink.day],
+	["Day muted ink", lightConfig.ink.dayMuted],
+	["Night accent", night.accent],
+	["Night ground", night.ground],
+	["Night ink", lightConfig.ink.night],
+];
+const tokens = [
+	[
+		"Primitives",
+		"--ag-amber-300 · #efbd6f",
+		"--ag-blur · 30px",
+		"--ag-space-1…8 · 4 / 8 / 12 / 16 / 24 / 32px",
+		"--ag-radius-pane · 18px; control · 30px",
+	],
+	[
+		"Semantic roles",
+		"--accent-day / --accent-night → primary action",
+		"--material-window-day/night → palette + 50% opacity",
+		"--material-reading-day/night → opaque paper",
+		"--paper-day-ink / --paper-night-ink → window text",
+	],
+	[
+		"Components",
+		"--window-radius → --ag-radius-pane",
+		"--glass-blur → --ag-blur",
+		"--window-shadow → --elevation-window",
+		"--content-shadow → --elevation-cove",
+		"--material-reading-day → opaque reading surface",
+	],
+];
+---
+
+<Window
+	id="specimen"
+	title="Afterglow specimen"
+	icon="sliders-horizontal"
+	classes="window-specimen"
+>
+	<article class="specimen">
+		<small>AFTERGLOW · PRODUCTION SPECIMEN</small>
+		<h1>A little light.<br>A little room.</h1>
+		<p>
+			Cool White is the daylight palette. Move the theme slider through daylight, golden hour,
+			sunset, twilight, and night. Open Writing, Notes, and Play beside this window to inspect the
+			same components in use.
+		</p>
+		<p>
+			<a href="/about/" data-app>Open About ↗</a>
+			· <a href="/blog/" data-app>Open Writing ↗</a> · <a href="/notes/" data-app>Open Notes ↗</a> ·
+			<a href="/play/" data-app>Open Play ↗</a>
+		</p>
+		<h2>Foundations</h2>
+		<p>
+			Hanken Grotesk throughout. Major-third scale (1.25): 12, 15, 19, 24, 30, 38, 48, 60px; utility
+			labels use 9–12px. Reading uses 18px / 1.8 and a 65–70ch measure. Layout rests on a 4px base
+			with 8px grouping. The window content sits inside a 12px rim.
+		</p>
+		<div class="specimen-grid">
+			{colors.map(([label, hex]) => (
+				<section class="specimen-block">
+					<b>{label}</b>
+					<div class="swatch" style={`background:${hex}`}></div>
+					<code>{hex}</code>
+				</section>
+			))}
+		</div>
+		<h2>Window material</h2>
+		<p>
+			The 30% coved edge follows the content around 16px corners. Its inner shadow falls 0.9px and
+			softens over 2.7px. A 1px highlight traces the lower lip.
+		</p>
+		<p>
+			The window uses 30px backdrop blur, 150% saturation and 50% tint in daylight and at night. A
+			circular sheen follows the pointer. Articles and long reading samples sit on opaque paper.
+		</p>
+		<h2>Three tiers of tokens</h2>
+		<div class="specimen-grid">
+			{tokens.map(([name, ...lines]) => (
+				<section class="specimen-block">
+					<h3>{name}</h3>
+					{lines.map((line) => (
+						<p>
+							<code>{line}</code>
+						</p>
+					))}
+				</section>
+			))}
+		</div>
+		<h2>Atoms → molecules → organisms</h2>
+		<p>
+			Atoms: text, palette, glyph, focus ring, button, field. Molecules: labeled field, window
+			controls, app destination. Organisms: title bar, window, dock, appearance console. Templates:
+			introduction, writing index, reading view. Pages: the real desktop routes and this living
+			specimen.
+		</p>
+		<div class="specimen-grid">
+			<section class="specimen-block">
+				<h3>Controls & states</h3>
+				<p>
+					<button type="button" data-specimen-feedback>Try feedback</button>
+					<button type="button" disabled>Unavailable</button>
+				</p>
+				<label>Note title<br><input placeholder="A little space"></label>
+				<p>
+					<label
+						>Required title<br>
+						<input aria-invalid="true" aria-describedby="specimen-error" value=""></label
+					>
+				</p>
+				<p id="specimen-error">Enter a title to continue. This is an error-state specimen.</p>
+				<output data-specimen-status>Ready to try.</output>
+			</section>
+			<section class="specimen-block">
+				<h3>Empty & error</h3>
+				<p>No articles published yet. There’s always something taking shape.</p>
+				<p role="note">We couldn’t open this page. Try again, or return to your desktop.</p>
+				<p>
+					Voice: first person, concrete actions, short labels, honest empty states. No invented
+					articles or projects. Imagery: the existing pixel studio artwork, used for content rather
+					than decoration.
+				</p>
+			</section>
+		</div>
+		<h2>Motion & access</h2>
+		<p>
+			Spring Lift opens and restores windows over {springLift.duration}ms. Each window starts
+			{springLift.startY}px below its resting position at {springLift.startScale * 100}% scale,
+			overshoots by {-springLift.peakY}px, then settles. Soft Buoyancy lifts controls 4px to 103% on
+			hover and presses them down 3px to 90% over 350ms. Centered Retreat fades a closing window to
+			{centeredRetreat.scale * 100}% scale over {centeredRetreat.duration}ms with quadratic easing.
+			Two amber rings drift over 16 seconds; the pointer catches a faint highlight on glass. The
+			pause button beside the light slider stops the rings. Reduced motion disables animation and
+			pointer sheen; reduced transparency makes panes opaque. All desktop actions retain keyboard
+			support.
+		</p>
+		<h2>Long-form reading</h2>
+		{Array.from({ length: 8 }, (_, i) => (
+			<section>
+				<h3>{i + 1}. A little space for a good idea.</h3>
+				<p>
+					This is a reading stress specimen, not a published article. A personal website can be a
+					place to return to. Somewhere for unfinished thoughts, small discoveries, and the things
+					that are worth a closer look. The text stays on a stable reading surface while the desktop
+					light changes around it.
+				</p>
+			</section>
+		))}
+		<h2>Dense list</h2>
+		<ol>
+			{Array.from({ length: 16 }, (_, i) => (
+				<li>
+					Reading specimen {i + 1} — an intentionally long line to check wrapping, spacing, and
+					scrolling inside a narrow window.
+				</li>
+			))}
+		</ol>
+		<p><a href="/lab/" target="_top">Open the design lab ↗</a></p>
+	</article>
+</Window>

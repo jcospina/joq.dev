@@ -1,6 +1,6 @@
 ---
+import { apps } from "../apps/catalog";
 import DesktopLayout from "../layouts/DesktopLayout.astro";
-import { apps } from "../site/apps/catalog";
 export function getStaticPaths() {
 	return apps.map((app) => ({
 		params: { desktop: app.path.slice(1, -1) },

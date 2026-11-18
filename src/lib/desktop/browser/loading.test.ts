@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest";
 import { createDesktop, createHTMLLoader } from "./index";
 
 it("loads on demand, releases closed content, and handles failed loads with a retry", async () => {
-	const frame = `<section data-window id="app" aria-labelledby="app-title"><header data-drag tabindex="0"><h2 id="app-title">App</h2><button data-minimize>Minimize</button><button data-maximize>Maximize</button><button data-close>Close</button></header><div class="window-body"><h1>Content</h1></div><button data-resize>Resize</button></section>`;
+	const frame = `<section data-window id="app" aria-labelledby="app-title"><header data-drag tabindex="0"><h2 id="app-title">App</h2><button data-maximize>Maximize</button><button data-close>Close</button></header><div class="window-body"><h1>Content</h1></div><button data-resize>Resize</button></section>`;
 	document.head.innerHTML =
 		'<title>Desktop</title><meta name="description"><meta property="og:title"><meta property="og:description"><meta property="og:url"><link rel="canonical"><script data-page-schema type="application/ld+json"></script>';
 	document.body.innerHTML = `<main id="desktop" data-initial-path="/a/">${frame}<a href="/b/" id="open-b">B</a></main><nav id="tasks"></nav><nav id="launcher" hidden></nav><button id="launcher-toggle"></button><div id="desktop-status"></div><time id="clock"></time><template id="window-template">${frame}</template><script id="app-registry" type="application/json">${JSON.stringify(["a", "b"].map((id) => ({ id, path: `/${id}/`, title: id, description: id, icon: "apps", view: "apps" })))}</script>`;

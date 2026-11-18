@@ -1,0 +1,56 @@
+.tidepool {
+	--control-size: 28px;
+	--control-radius: 50%;
+	--control-gap: 5px;
+	--control-icon-size: 13px;
+	--control-surface: transparent;
+	--control-hover-surface: color-mix(in srgb, var(--paper) 40%, transparent);
+	--control-shadow: inset 0 0 0 1px #b4ae9855;
+	--control-pressed-shadow: inset 0 2px 3px var(--depth-color);
+}
+.window-actions {
+	display: flex;
+	flex: none;
+	margin-left: auto;
+	gap: var(--control-gap);
+}
+.tidepool .window-actions button {
+	width: var(--control-size);
+	height: var(--control-size);
+	border: 0;
+	border-radius: var(--control-radius);
+	padding: 0;
+	display: grid;
+	place-items: center;
+	background: var(--control-surface);
+	box-shadow: var(--control-shadow);
+	color: var(--muted);
+}
+.tidepool .window-actions button:hover {
+	background: var(--control-hover-surface);
+	color: var(--ink);
+}
+.tidepool .window-actions button[data-close]:hover {
+	color: var(--danger);
+}
+.tidepool .window-actions button:active {
+	box-shadow: var(--control-pressed-shadow);
+}
+.window-actions .app-glyph {
+	width: var(--control-icon-size);
+	height: var(--control-icon-size);
+}
+[data-pointer-focus] .window :is([data-drag], [data-resize]):focus {
+	outline: none;
+}
+.window [data-resize] {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	width: 25px;
+	height: 25px;
+	border: 0;
+	background: transparent;
+	cursor: nwse-resize;
+	touch-action: none;
+}

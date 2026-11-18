@@ -1,3 +1,4 @@
+import { lightConfig } from "./design-config";
 // Native text and controls remain the single source of truth. Each material and
 // glyph samples one shared radial light field in viewport coordinates.
 export function mountIllumination(world: HTMLElement) {
@@ -6,17 +7,22 @@ export function mountIllumination(world: HTMLElement) {
 		frame = 0,
 		alive = true,
 		animateUntil = 0;
+	const observedSurfaces = new Set<Element>();
+	world.style.setProperty("--light-origin", `${-lightConfig.originOffset}px`);
 	const targets =
-		"[data-lit-ink],.app-glyph,.window,.world-bar,.appearance-panel,.launcher,.tide-dock,.menu-panel,.action,.reading button,.timer-actions button,.dock-app,.appearance-panel nav button,.notes-content textarea,.dock-count,.menu-panel button,.desktop-caption,.launcher a";
+		"[data-lit-ink],.app-glyph,.window,.window-content,.world-bar,.launcher,.tide-dock,.action,.reading button,.timer-actions button,.dock-app,.notes-content textarea,.desktop-caption,.launcher a,.specimen button";
 	const geometry = () => {
 		cancelAnimationFrame(frame);
 		frame = 0;
 		if (!alive) return;
 		const area = world.getBoundingClientRect();
-		const x = area.left - 60,
-			y = area.top - 60;
+		const x = area.left - lightConfig.originOffset,
+			y = area.top - lightConfig.originOffset;
 		const t = Number(world.style.getPropertyValue("--light-progress")) || 0;
-		const radius = t * (Math.hypot(area.width + 60, area.height + 60) + 4);
+		const radius =
+			t *
+			(Math.hypot(area.width + lightConfig.originOffset, area.height + lightConfig.originOffset) +
+				lightConfig.boundaryOverscan);
 		const data = [...world.querySelectorAll<HTMLElement>(targets)].map(
 			(el) => [el, el.getBoundingClientRect()] as const,
 		);
@@ -60,6 +66,18 @@ export function mountIllumination(world: HTMLElement) {
 			node.replaceWith(span);
 			span.append(node);
 		}
+		for (const surface of observedSurfaces) {
+			if (!world.contains(surface)) {
+				resize.unobserve(surface);
+				observedSurfaces.delete(surface);
+			}
+		}
+		for (const surface of world.querySelectorAll(".window,.window-content,[data-drag]")) {
+			if (!observedSurfaces.has(surface)) {
+				resize.observe(surface);
+				observedSurfaces.add(surface);
+			}
+		}
 		observer.observe(world, { subtree: true, childList: true, characterData: true });
 		schedule();
 	};
@@ -70,21 +88,17 @@ export function mountIllumination(world: HTMLElement) {
 	world.addEventListener("keydown", schedule, { signal: abort.signal });
 	world.addEventListener("click", schedule, { signal: abort.signal });
 	world.addEventListener("scroll", schedule, { signal: abort.signal, capture: true });
+	const trackMotion = (duration: number) => {
+		animateUntil = Math.max(animateUntil, performance.now() + duration);
+		schedule();
+	};
+	world.addEventListener("transitionrun", () => trackMotion(350), { signal: abort.signal });
 	world.addEventListener(
-		"transitionrun",
-		() => {
-			animateUntil = performance.now() + 350;
-			schedule();
+		"windowmotion",
+		(event) => trackMotion((event as CustomEvent<number>).detail),
+		{
+			signal: abort.signal,
 		},
-		{ signal: abort.signal },
-	);
-	world.addEventListener(
-		"animationstart",
-		() => {
-			animateUntil = performance.now() + 800;
-			schedule();
-		},
-		{ signal: abort.signal },
 	);
 	window.addEventListener("resize", schedule, { signal: abort.signal });
 	animateUntil = performance.now() + 800;
@@ -94,6 +108,7 @@ export function mountIllumination(world: HTMLElement) {
 		alive = false;
 		observer.disconnect();
 		resize.disconnect();
+		observedSurfaces.clear();
 		abort.abort();
 		cancelAnimationFrame(frame);
 	};

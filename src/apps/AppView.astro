@@ -1,0 +1,14 @@
+---
+import type { AstroComponentFactory } from "astro/runtime/server/index.js";
+import type { AppDefinition } from "./types";
+
+const views = import.meta.glob<AstroComponentFactory>("./*/View.astro", {
+	eager: true,
+	import: "default",
+});
+const { app } = Astro.props as { app: AppDefinition };
+const View = views[`./${app.view}/View.astro`];
+if (!View) throw new Error(`Missing view: ${app.view}`);
+---
+
+<View app={app} />

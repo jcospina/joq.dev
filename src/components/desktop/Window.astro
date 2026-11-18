@@ -23,9 +23,6 @@ const { id, title, icon = "document", classes = "", content = true } = Astro.pro
 		<span id={`${id}-move-help`} hidden>Arrow keys move; Enter maximizes.</span><Icon name={icon} />
 		<h2 id={`${id}-title`}>{title}</h2>
 		<div class="window-actions">
-			<button type="button" data-minimize aria-label={`Minimize ${title}`}>
-				<Icon name="minus" />
-			</button>
 			<button type="button" data-maximize aria-label={`Maximize ${title}`} aria-pressed="false">
 				<Icon name="arrows-out-simple" />
 			</button>
@@ -33,6 +30,5 @@ const { id, title, icon = "document", classes = "", content = true } = Astro.pro
 		</div>
 	</header>
 	<div class="window-content"><slot /></div>
-	<footer class="window-status"><slot name="status" /><span>joq.dev</span></footer>
-	<button type="button" data-resize aria-label={`Resize ${title} with arrow keys`}>⌟</button>
+	<button type="button" data-resize aria-label={`Resize ${title} with arrow keys`}></button>
 </section>

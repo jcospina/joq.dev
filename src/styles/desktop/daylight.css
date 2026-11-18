@@ -1,0 +1,94 @@
+.tidepool {
+	--slider-width: 100px;
+	--slider-height: 30px;
+	--slider-track-height: 4px;
+	--slider-track-radius: 9px;
+	--slider-thumb-size: 15px;
+	--slider-thumb-border: 2px solid var(--paper);
+	--slider-thumb-shadow: 0 1px 5px var(--shadow-thumb);
+	--slider-day: var(--sky-day);
+	--slider-dusk: #908064;
+	--slider-night: var(--ag-carbon-950);
+}
+fieldset.light-console {
+	border: 0;
+	padding: 0;
+	min-width: 0;
+}
+.tidepool .light-console {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	margin-left: auto;
+}
+.light-console .app-glyph {
+	width: 17px;
+	height: 17px;
+}
+#daylight {
+	appearance: none;
+	width: var(--slider-width);
+	height: var(--slider-height);
+	background: transparent;
+	cursor: ew-resize;
+	margin: 0;
+}
+#daylight::-webkit-slider-runnable-track {
+	height: var(--slider-track-height);
+	border-radius: var(--slider-track-radius);
+	background: linear-gradient(90deg, var(--slider-day), var(--slider-dusk), var(--slider-night));
+}
+#daylight::-moz-range-track {
+	height: var(--slider-track-height);
+	border-radius: var(--slider-track-radius);
+	background: linear-gradient(90deg, var(--slider-day), var(--slider-dusk), var(--slider-night));
+}
+#daylight::-webkit-slider-thumb {
+	appearance: none;
+	width: var(--slider-thumb-size);
+	height: var(--slider-thumb-size);
+	margin-top: calc((var(--slider-track-height) - var(--slider-thumb-size)) / 2);
+	border: var(--slider-thumb-border);
+	border-radius: 50%;
+	background: var(--ink);
+	box-shadow: var(--slider-thumb-shadow);
+}
+#daylight::-moz-range-thumb {
+	width: var(--slider-thumb-size);
+	height: var(--slider-thumb-size);
+	border: var(--slider-thumb-border);
+	border-radius: 50%;
+	background: var(--ink);
+}
+.tidepool .world-bar .light-console button {
+	padding: 6px;
+	min-width: 28px;
+	min-height: 28px;
+	justify-content: center;
+	color: var(--muted);
+}
+.tidepool .world-bar .light-console button[aria-pressed="true"] {
+	color: var(--ink);
+}
+[data-motion-toggle] span::before {
+	content: "Ⅱ";
+}
+[data-motion="paused"] [data-motion-toggle] span::before {
+	content: "▶";
+}
+@media (max-width: 700px) {
+	.tidepool {
+		--slider-width: 55px;
+	}
+	.tidepool .light-console {
+		gap: 0;
+	}
+}
+@media (max-width: 380px) {
+	.tidepool {
+		--slider-width: 40px;
+	}
+	.tidepool .light-console {
+		flex-shrink: 0;
+	}
+}

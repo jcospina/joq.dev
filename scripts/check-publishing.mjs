@@ -6,7 +6,7 @@ import { JSDOM } from "jsdom";
 const destinations = [
 	"src/content/articles/publishing-test-article.md",
 	"src/content/articles/publishing-test-draft.md",
-	"src/site/apps/publishing-test-app",
+	"src/apps/publishing-test-app",
 ];
 for (const path of destinations)
 	assert.ok(!existsSync(path), `Reserved fixture path already exists: ${path}`);

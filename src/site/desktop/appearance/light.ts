@@ -1,4 +1,5 @@
 import { query } from "../../dom";
+import { lightConfig } from "./design-config";
 import { paletteAt } from "./palette";
 export function mountLight(world: HTMLElement) {
 	const input = query<HTMLInputElement>("#daylight", world);
@@ -60,7 +61,7 @@ export function mountLight(world: HTMLElement) {
 					return;
 				}
 				const tick = (now: number) => {
-					const p = Math.min(1, (now - start) / 650);
+					const p = Math.min(1, (now - start) / Math.max(1, lightConfig.transitionMs));
 					paint(from + (to - from) * (p * p * (3 - 2 * p)));
 					if (p < 1) frame = requestAnimationFrame(tick);
 					else remember();

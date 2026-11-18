@@ -13,17 +13,13 @@ async function open(page: Page, index = 0) {
 	await page.evaluate((index) => window.fixture.api.open(`/mock-${index}/`), index);
 	await expect(page.locator("[data-instance].active h2")).toHaveText("Mock resource");
 }
-async function action(page: Page, type: "close" | "show-desktop") {
-	await page.evaluate((type) => {
+async function closeActive(page: Page) {
+	await page.evaluate(() => {
 		const api = window.fixture.api;
-		if (type === "show-desktop") {
-			api.dispatch({ type });
-		} else {
-			const id = api.getState().active;
-			if (id === null) throw new Error("Expected an active window");
-			api.dispatch({ type, id });
-		}
-	}, type);
+		const id = api.getState().active;
+		if (id === null) throw new Error("Expected an active window");
+		api.dispatch({ type: "close", id });
+	});
 }
 test.beforeEach(async ({ page }) => {
 	await page.goto("/");
@@ -107,12 +103,10 @@ test("pointer resizing commits geometry and keyboard controls move and resize", 
 	expect((await state(page)).windows[0]?.rect?.width).toBe(before.width + 75);
 });
 
-test("minimize, restore, maximize and show-desktop preserve reachable windows", async ({
+test("selecting the active task keeps it visible and maximizing preserves reachable geometry", async ({
 	page,
 }) => {
 	await open(page);
-	await page.locator("[data-minimize]").click();
-	await expect(page.locator("[data-instance]")).toBeHidden();
 	await page.locator("[data-task]").click();
 	await expect(page.locator("[data-instance]")).toBeVisible();
 	expect(await page.evaluate(() => window.fixture.stats.loads)).toBe(1);
@@ -125,11 +119,6 @@ test("minimize, restore, maximize and show-desktop preserve reachable windows", 
 			return b !== null && b.x >= 0 && b.y >= 0 && b.x + b.width <= 320 && b.y + b.height <= 400;
 		})
 		.toBe(true);
-	await open(page, 1);
-	await action(page, "show-desktop");
-	await expect(page.locator("[data-instance]:visible")).toHaveCount(0);
-	await action(page, "show-desktop");
-	await expect(page.locator("[data-instance]:visible")).toHaveCount(2);
 });
 
 test("failed mock loads can retry and cancelled loads never resurrect windows", async ({
@@ -143,12 +132,12 @@ test("failed mock loads can retry and cancelled loads never resurrect windows", 
 	await page.evaluate(() => window.fixture.setMode("normal"));
 	await page.getByRole("button", { name: "Retry", exact: true }).click();
 	await expect(page.locator("[data-instance] h2")).toHaveText("Mock resource");
-	await action(page, "close");
+	await closeActive(page);
 	await page.evaluate(() => {
 		window.fixture.setMode("pending");
 		window.fixture.api.open("/mock-1/");
 	});
-	await action(page, "close");
+	await closeActive(page);
 	await page.evaluate(async () => {
 		window.fixture.release();
 		await new Promise(requestAnimationFrame);

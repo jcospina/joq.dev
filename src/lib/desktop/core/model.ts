@@ -8,7 +8,6 @@ export interface Rect {
 export interface DesktopWindow {
 	id: string;
 	path: string;
-	minimized: boolean;
 	maximized: boolean;
 	rect?: Rect;
 }
@@ -16,13 +15,11 @@ export interface DesktopState {
 	windows: DesktopWindow[];
 	active: string | null;
 	sequence: number;
-	desktopHidden?: string[];
 }
 export type Action =
 	| { type: "open"; path: string }
-	| { type: "focus" | "close" | "minimize" | "maximize"; id: string }
-	| { type: "geometry"; id: string; rect: Rect }
-	| { type: "show-desktop" };
+	| { type: "focus" | "close" | "maximize"; id: string }
+	| { type: "geometry"; id: string; rect: Rect };
 export const emptyState = (): DesktopState => ({ windows: [], active: null, sequence: 0 });
 export function reduce(state: DesktopState, action: Action): DesktopState {
 	let windows = state.windows;
@@ -34,37 +31,21 @@ export function reduce(state: DesktopState, action: Action): DesktopState {
 		const win: DesktopWindow = {
 			id: `window-${++sequence}`,
 			path: action.path,
-			minimized: false,
 			maximized: false,
 		};
 		return { windows: [...windows, win], active: win.id, sequence };
-	}
-	if (action.type === "show-desktop") {
-		const visible = windows.filter((w) => !w.minimized);
-		if (visible.length)
-			return {
-				...state,
-				windows: windows.map((w) => ({ ...w, minimized: true })),
-				active: null,
-				desktopHidden: visible.map((w) => w.id),
-			};
-		const restore = new Set(state.desktopHidden ?? []);
-		windows = windows.map((w) => (restore.has(w.id) ? { ...w, minimized: false } : w));
-		return { windows, active: windows.findLast((w) => !w.minimized)?.id ?? null, sequence };
 	}
 	const win = windows.find((w) => w.id === action.id);
 	if (!win) return state;
 	switch (action.type) {
 		case "focus":
-			if (active === win.id && !win.minimized) return state;
-			windows = [...windows.filter((w) => w !== win), { ...win, minimized: false }];
+			if (active === win.id) return state;
+			windows = [...windows.filter((w) => w !== win), win];
 			active = win.id;
 			break;
 		case "close":
 			windows = windows.filter((w) => w !== win);
-			break;
-		case "minimize":
-			windows = windows.map((w) => (w === win ? { ...w, minimized: true } : w));
+			if (active === win.id) active = windows.at(-1)?.id ?? null;
 			break;
 		case "maximize":
 			windows = windows.map((w) => (w === win ? { ...w, maximized: !w.maximized } : w));
@@ -73,8 +54,6 @@ export function reduce(state: DesktopState, action: Action): DesktopState {
 			windows = windows.map((w) => (w === win ? { ...w, rect: action.rect } : w));
 			break;
 	}
-	if (!windows.some((w) => w.id === active && !w.minimized))
-		active = windows.findLast((w) => !w.minimized)?.id ?? null;
 	return { ...state, windows, active, sequence };
 }
 export function clampRect(rect: Rect, width: number, height: number): Rect {

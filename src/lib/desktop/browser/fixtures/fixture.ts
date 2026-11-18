@@ -5,7 +5,7 @@ function frame() {
 	const node = document.createElement("section");
 	node.dataset.window = "";
 	node.innerHTML =
-		'<header data-drag tabindex="0"><h2>Mock resource</h2></header><button data-minimize>Minimize</button><button data-maximize>Maximize</button><button data-close>Close</button><button data-resize>Resize</button>';
+		'<header data-drag tabindex="0"><h2>Mock resource</h2></header><button data-maximize>Maximize</button><button data-close>Close</button><button data-resize>Resize</button>';
 	return node;
 }
 function requiredElement<K extends keyof HTMLElementTagNameMap>(root: HTMLElement, tag: K) {

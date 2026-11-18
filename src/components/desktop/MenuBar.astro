@@ -14,17 +14,7 @@ import Icon from "./Icon.astro";
 	>
 		Applications <Icon name="caret-down" />
 	</button>
-	<details class="view-menu">
-		<summary>View</summary>
-		<div class="menu-panel">
-			<button type="button" data-show-scene>Clear desktop</button
-			><button type="button" data-quiet aria-pressed="false">Quiet mode</button>
-			<button type="button" data-reset>Reset scene</button
-			><button type="button" id="guide-toggle" aria-expanded="false" aria-controls="guide">
-				Field guide
-			</button>
-		</div>
-	</details>
+	<slot />
 	<span class="active-app-name" data-active-name>Desktop</span>
 	<fieldset class="light-console">
 		<legend class="sr-only">Appearance</legend>
@@ -43,17 +33,15 @@ import Icon from "./Icon.astro";
 		<button type="button" data-light-to="100" aria-label="Switch to dark mode" title="Dark mode">
 			<Icon name="moon" />
 		</button>
+		<button
+			type="button"
+			data-motion-toggle
+			aria-label="Pause ambient motion"
+			title="Pause ambient motion"
+		>
+			<span aria-hidden="true"></span>
+		</button>
 		<output for="daylight" class="sr-only" data-light-label></output>
 	</fieldset>
 	<time id="clock" title="Current time in Bogotá"></time>
-	<button
-		type="button"
-		class="appearance-toggle"
-		data-appearance
-		aria-label="Dock appearance"
-		aria-expanded="false"
-		aria-controls="appearance-panel"
-	>
-		<Icon name="sliders-horizontal" /><span>Appearance</span>
-	</button>
 </header>

@@ -4,10 +4,10 @@ import { emptyState, reduce } from "./model";
 
 const hasPath = (path: string) => path === "/a/" || path === "/b/";
 describe("workspace history", () => {
-	it("round trips multiple windows and minimized states", () => {
+	it("round trips multiple windows and their geometry settings", () => {
 		let state = reduce(emptyState(), { type: "open", path: "/a/" });
 		state = reduce(state, { type: "open", path: "/b/" });
-		state = reduce(state, { type: "minimize", id: "window-1" });
+		state = reduce(state, { type: "maximize", id: "window-1" });
 		expect(readSnapshot(JSON.parse(JSON.stringify(state)), hasPath)).toEqual(state);
 	});
 	it("ignores malformed or stale deployment snapshots", () => {
@@ -31,14 +31,19 @@ describe("workspace history", () => {
 		])
 			expect(readSnapshot(invalid, hasPath)).toBeUndefined();
 	});
-	it("show desktop restores only windows that it hid", () => {
-		let state = reduce(emptyState(), { type: "open", path: "/a/" });
-		state = reduce(state, { type: "open", path: "/b/" });
-		state = reduce(state, { type: "minimize", id: "window-1" });
-		state = reduce(state, { type: "show-desktop" });
-		expect(state.active).toBeNull();
-		state = reduce(state, { type: "show-desktop" });
-		expect(state.active).toBe("window-2");
-		expect(state.windows.find((w) => w.id === "window-1")?.minimized).toBe(true);
+	it("opens legacy minimized windows and keeps the focused window in front", () => {
+		const legacy = {
+			sequence: 2,
+			active: "window-1",
+			windows: [
+				{ id: "window-1", path: "/a/", maximized: false, minimized: false },
+				{ id: "window-2", path: "/b/", maximized: true, minimized: true },
+			],
+		};
+		const restored = readSnapshot(legacy, hasPath);
+		expect(restored?.windows.map((win) => win.id)).toEqual(["window-2", "window-1"]);
+		expect(restored?.windows[0]).not.toHaveProperty("minimized");
+		expect(restored?.active).toBe("window-1");
+		expect(readSnapshot({ ...legacy, active: null }, hasPath)?.active).toBe("window-2");
 	});
 });

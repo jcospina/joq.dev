@@ -19,7 +19,6 @@ export function readSnapshot(
 			paths.has(win.path) ||
 			Number(win.id.slice(7)) > state.sequence ||
 			!hasPath(win.path) ||
-			typeof win.minimized !== "boolean" ||
 			typeof win.maximized !== "boolean"
 		)
 			return;
@@ -33,16 +32,20 @@ export function readSnapshot(
 		ids.add(win.id);
 		paths.add(win.path);
 	}
-	if (
-		state.active !== null &&
-		!state.windows.some((win) => win.id === state.active && !win.minimized)
-	)
-		return;
-	if (
-		state.desktopHidden &&
-		(!Array.isArray(state.desktopHidden) ||
-			!state.desktopHidden.every((id) => typeof id === "string"))
-	)
-		return;
-	return state;
+	if (state.active !== null && !ids.has(state.active)) return;
+	// Copy current fields so older entries restore all their windows as open.
+	const windows = state.windows.map(({ id, path, maximized, rect }) => ({
+		id,
+		path,
+		maximized,
+		rect,
+	}));
+	const activeIndex = windows.findIndex((win) => win.id === state.active);
+	if (activeIndex >= 0 && activeIndex < windows.length - 1)
+		windows.push(...windows.splice(activeIndex, 1));
+	return {
+		windows,
+		active: state.active ?? state.windows.at(-1)?.id ?? null,
+		sequence: state.sequence,
+	};
 }

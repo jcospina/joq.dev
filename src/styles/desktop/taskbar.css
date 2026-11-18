@@ -1,0 +1,110 @@
+.tidepool {
+	--taskbar-padding: 9px;
+	--taskbar-gap: 8px;
+	--taskbar-radius: 28px;
+	--taskbar-shadow:
+		inset 0 1px 2px #fff6, inset 1px 0 1px #fff2, inset 0 -1px 1px #efbd6f44,
+		var(--elevation-window);
+	--task-height: 54px;
+	--task-padding: 12px 20px;
+	--task-gap: 10px;
+	--task-radius: 20px;
+	--task-label-font: 500 13px / 1.4 var(--body);
+	--task-icon-size: 22px;
+	--task-shadow: inset 0 0 0 1px #b4ae9833;
+	--task-hover-shadow: inset 0 1px 1px #fff6, 0 7px 16px #0003;
+	--task-pressed-shadow:
+		inset 0 3px 6px color-mix(in srgb, var(--ink) 17%, transparent), inset 0 -1px 1px #ffffff70;
+}
+.tidepool .tide-dock {
+	position: absolute;
+	z-index: 40;
+	inset: auto auto 22px 50%;
+	transform: translateX(-50%);
+	width: min(650px, 94%);
+	display: flex;
+	padding: var(--taskbar-padding);
+	border: 0;
+	border-radius: var(--taskbar-radius);
+	box-shadow: var(--taskbar-shadow);
+}
+.dock-destinations {
+	display: flex;
+	width: 100%;
+	gap: var(--taskbar-gap);
+	align-items: stretch;
+}
+.tidepool .dock-app {
+	--day-surface: transparent;
+	--night-surface: transparent;
+	--day-ink: var(--paper-day-ink);
+	--night-ink: var(--paper-night-ink);
+	width: 0;
+	min-width: 0;
+	flex: 1 1 0%;
+	height: var(--task-height);
+	min-height: var(--task-height);
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+	gap: var(--task-gap);
+	padding: var(--task-padding);
+	border: 0;
+	border-radius: var(--task-radius);
+	isolation: isolate;
+	overflow: visible;
+	background-color: transparent;
+	color: var(--ink);
+	box-shadow: var(--task-shadow);
+	cursor: pointer;
+}
+.tidepool .dock-app:hover {
+	box-shadow: var(--task-hover-shadow);
+}
+.tidepool .dock-app:active {
+	box-shadow: var(--task-pressed-shadow);
+}
+.tidepool .dock-label {
+	position: relative;
+	z-index: 1;
+	font: var(--task-label-font);
+	letter-spacing: 0;
+	text-transform: none;
+	white-space: nowrap;
+	overflow: visible;
+	flex-shrink: 0;
+}
+.tidepool .dock-app > .app-glyph {
+	position: relative;
+	z-index: 1;
+	width: var(--task-icon-size);
+	height: var(--task-icon-size);
+	flex-shrink: 0;
+}
+@media (max-width: 1150px) {
+	.tidepool {
+		--task-gap: 7px;
+	}
+}
+@media (max-width: 700px) {
+	.tidepool {
+		--taskbar-gap: 6px;
+		--task-padding: 8px 4px;
+		--task-label-font: 500 12px / 1.35 var(--body);
+	}
+	.tidepool .dock-app > .app-glyph {
+		display: none;
+	}
+}
+@media (max-width: 520px) {
+	.tidepool {
+		--task-padding: 10px 5px;
+		--task-height: 48px;
+		--taskbar-padding: 7px;
+	}
+	.tidepool .tide-dock {
+		bottom: 14px;
+		width: 96%;
+	}
+}

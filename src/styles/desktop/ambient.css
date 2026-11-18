@@ -1,0 +1,23 @@
+.world:has(> .desktop-wallpaper) {
+	/* The sunset travels with the glass's light boundary and narrows at either endpoint. */
+	--twilight-span: calc(65vmax * var(--sun-warmth));
+	background-image: radial-gradient(
+		circle at var(--light-origin) var(--light-origin),
+		var(--ground-night) calc(var(--night-radius) - var(--twilight-span)),
+		var(--wallpaper-sunset) var(--night-radius),
+		var(--wallpaper-gold) calc(var(--night-radius) + 0.45 * var(--twilight-span)),
+		var(--ground-day) calc(var(--night-radius) + var(--twilight-span))
+	);
+}
+.desktop-wallpaper {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	/* Past sunset, turn the dark day inks into highlights against the night sky. */
+	--strand-night: max(0, (var(--light-progress, 0) - 0.6) * 2.5);
+	filter: sepia(var(--sun-warmth, 0)) invert(calc(0.94 * var(--strand-night)));
+	opacity: calc(1 - 0.84 * var(--light-progress, 0) + 0.84 * var(--strand-night));
+}
