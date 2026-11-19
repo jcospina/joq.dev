@@ -4,6 +4,8 @@ export function query<T extends HTMLElement = HTMLElement>(
 	root: ParentNode = document,
 ): T {
 	const node = root.querySelector<T>(selector);
-	if (!node) throw new Error(`Missing site element: ${selector}`);
+	if (!node) {
+		throw new Error(`Missing site element: ${selector}`);
+	}
 	return node;
 }

@@ -9,9 +9,7 @@ test("real desktop slider, overlapping apps and specimen share the locked materi
 	await page.goto("/");
 	await expect(page.locator("html")).toHaveClass("desktop-ready");
 	await page.locator('[data-app="writing"]').click();
-	await page.locator('[data-app="notes"]').click();
-	await page.locator('[data-app="play"]').click();
-	await expect(page.locator("[data-window]")).toHaveCount(4);
+	await expect(page.locator("[data-window]")).toHaveCount(2);
 	for (const v of [0, 10, 25, 40, 50, 60, 75, 90, 100]) {
 		await page.locator("#daylight").fill(String(v));
 		await expect(page.locator("#daylight")).toHaveValue(String(v));
@@ -22,9 +20,13 @@ test("real desktop slider, overlapping apps and specimen share the locked materi
 		await expect
 			.poll(() =>
 				page.locator(".window-about").evaluate((el) => {
-					const world = document.querySelector(".world")!.getBoundingClientRect(),
-						r = el.getBoundingClientRect(),
-						s = getComputedStyle(el);
+					const surface = document.querySelector(".world");
+					if (!surface) {
+						throw new Error("Desktop surface is missing");
+					}
+					const world = surface.getBoundingClientRect();
+					const r = el.getBoundingClientRect();
+					const s = getComputedStyle(el);
 					return (
 						Math.abs(parseFloat(s.getPropertyValue("--lit-x")) - (world.left - 60 - r.left)) +
 						Math.abs(parseFloat(s.getPropertyValue("--lit-y")) - (world.top - 60 - r.top))
@@ -56,31 +58,18 @@ test("real desktop slider, overlapping apps and specimen share the locked materi
 	expect(errors).toEqual([]);
 });
 
-test("motion pauses and follows reduced-motion preference", async ({ page }) => {
-	await page.emulateMedia({ reducedMotion: "no-preference" });
-	await page.goto("/");
-	await expect(page.locator(".world")).toHaveAttribute("data-motion", "on");
-	await page.locator("[data-motion-toggle]").click();
-	await expect(page.locator(".world")).toHaveAttribute("data-motion", "paused");
-	// The ambient switch freezes the pointer-driven sheen on the glass.
-	const sheen = () =>
-		page
-			.locator(".world")
-			.evaluate((el) => el.getAttribute("style")?.match(/--sheen-x:[^;]+/)?.[0]);
-	const pausedSheen = await sheen();
-	await page.mouse.move(830, 190);
-	expect(await sheen()).toBe(pausedSheen);
-	await page.locator("[data-motion-toggle]").click();
-	await page.mouse.move(920, 250);
-	await expect.poll(sheen).not.toBe(pausedSheen);
-	await page.locator("[data-motion-toggle]").click();
-	await page.reload();
-	await expect(page.locator(".world")).toHaveAttribute("data-motion", "paused");
+test("pointer sheen follows the system motion preference", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
-	await expect(page.locator("[data-motion-toggle]")).toBeDisabled();
-	expect(
-		await page.locator(".world").evaluate((el) => getComputedStyle(el, "::before").animationName),
-	).toBe("none");
+	await page.goto("/");
+	await expect(page.locator("html")).toHaveClass("desktop-ready");
+	const world = page.locator(".world");
+	const sheen = () => world.evaluate((el: HTMLElement) => el.style.getPropertyValue("--sheen-x"));
+	await page.mouse.move(830, 190);
+	await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+	expect(await sheen()).toBe("");
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await page.mouse.move(920, 250);
+	await expect.poll(sheen).not.toBe("");
 });
 
 test("mobile keeps slider, dock and long reading usable at both endpoints", async ({ page }) => {
@@ -98,7 +87,9 @@ test("mobile keeps slider, dock and long reading usable at both endpoints", asyn
 	await expect(page.locator("[data-reading-sample]")).toBeVisible();
 	await page.locator(".window-writing [data-maximize]").click();
 	await expect(page.locator(".window-writing")).toHaveClass(/maximized/);
-	for (const button of await page.locator(".dock-app").all()) await expect(button).toBeInViewport();
+	for (const button of await page.locator(".dock-app").all()) {
+		await expect(button).toBeInViewport();
+	}
 });
 
 test("closing a window makes it inert during its retreat animation", async ({ page }) => {
@@ -125,7 +116,7 @@ test("Soft Buoyancy uses the locked hover and press distances and respects reduc
 }) => {
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.goto("/");
-	const control = page.locator('[data-app="notes"]');
+	const control = page.locator('[data-app="writing"]');
 	await control.hover();
 	await expect(control).toHaveCSS("translate", "0px -4px");
 	await expect(control).toHaveCSS("scale", "1.03");

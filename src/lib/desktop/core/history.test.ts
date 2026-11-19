@@ -28,8 +28,9 @@ describe("workspace history", () => {
 				...state,
 				windows: [{ ...state.windows[0], rect: { x: NaN, y: 0, width: 300, height: 200 } }],
 			},
-		])
+		]) {
 			expect(readSnapshot(invalid, hasPath)).toBeUndefined();
+		}
 	});
 	it("opens legacy minimized windows and keeps the focused window in front", () => {
 		const legacy = {

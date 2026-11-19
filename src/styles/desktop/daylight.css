@@ -70,12 +70,6 @@ fieldset.light-console {
 .tidepool .world-bar .light-console button[aria-pressed="true"] {
 	color: var(--ink);
 }
-[data-motion-toggle] span::before {
-	content: "Ⅱ";
-}
-[data-motion="paused"] [data-motion-toggle] span::before {
-	content: "▶";
-}
 @media (max-width: 700px) {
 	.tidepool {
 		--slider-width: 55px;

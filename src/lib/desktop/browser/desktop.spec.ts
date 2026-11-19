@@ -17,7 +17,9 @@ async function closeActive(page: Page) {
 	await page.evaluate(() => {
 		const api = window.fixture.api;
 		const id = api.getState().active;
-		if (id === null) throw new Error("Expected an active window");
+		if (id === null) {
+			throw new Error("Expected an active window");
+		}
 		api.dispatch({ type: "close", id });
 	});
 }
@@ -52,16 +54,20 @@ test("dragging paints a transform, commits once on release, and clears cancellat
 	const handle = page.locator("[data-instance].active [data-drag]");
 	const node = page.locator("[data-instance].active");
 	const box = await handle.boundingBox();
-	if (!box) throw new Error("Expected visible drag handle");
+	if (!box) {
+		throw new Error("Expected visible drag handle");
+	}
 	const before = (await state(page)).windows[0]?.rect;
-	if (!before) throw new Error("Expected window geometry");
+	if (!before) {
+		throw new Error("Expected window geometry");
+	}
 	await page.mouse.move(box.x + 100, box.y + 20);
 	await page.mouse.down();
 	await page.mouse.move(box.x + 150, box.y + 40);
 	await expect(node).toHaveCSS("transform", "matrix(1, 0, 0, 1, 50, 20)");
-	expect((await state(page)).windows[0].rect).toEqual(before);
+	expect((await state(page)).windows[0]?.rect).toEqual(before);
 	await page.mouse.up();
-	expect((await state(page)).windows[0].rect).toEqual({
+	expect((await state(page)).windows[0]?.rect).toEqual({
 		...before,
 		x: before.x + 50,
 		y: before.y + 20,
@@ -69,7 +75,9 @@ test("dragging paints a transform, commits once on release, and clears cancellat
 	await expect(node).toHaveCSS("transform", "none");
 	expect(await node.evaluate((n: HTMLElement) => n.style.willChange)).toBe("");
 	const moved = await handle.boundingBox();
-	if (!moved) throw new Error("Expected visible drag handle after moving");
+	if (!moved) {
+		throw new Error("Expected visible drag handle after moving");
+	}
 	await page.mouse.move(moved.x + 100, moved.y + 20);
 	await page.mouse.down();
 	await page.mouse.move(moved.x + 120, moved.y + 30);
@@ -85,14 +93,18 @@ test("pointer resizing commits geometry and keyboard controls move and resize", 
 	await open(page);
 	const resize = page.locator("[data-instance].active [data-resize]");
 	const box = await resize.boundingBox();
-	if (!box) throw new Error("Expected visible resize handle");
+	if (!box) {
+		throw new Error("Expected visible resize handle");
+	}
 	const before = (await state(page)).windows[0]?.rect;
-	if (!before) throw new Error("Expected window geometry");
+	if (!before) {
+		throw new Error("Expected window geometry");
+	}
 	await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
 	await page.mouse.down();
 	await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2 + 40);
 	await page.mouse.up();
-	expect((await state(page)).windows[0].rect).toEqual({
+	expect((await state(page)).windows[0]?.rect).toEqual({
 		...before,
 		width: before.width + 60,
 		height: before.height + 40,
@@ -168,12 +180,16 @@ test("repeated 20-window lifecycles release mounted effects and detached window 
 }) => {
 	for (let cycle = 0; cycle < 3; cycle++) {
 		await page.evaluate(() => {
-			for (let i = 0; i < 20; i++) window.fixture.api.open(`/mock-${i}/`);
+			for (let i = 0; i < 20; i++) {
+				window.fixture.api.open(`/mock-${i}/`);
+			}
 		});
 		await expect(page.locator("[data-instance]")).toHaveCount(20);
 		await page.evaluate(() => {
 			const api = window.fixture.api;
-			for (const win of api.getState().windows) api.dispatch({ type: "close", id: win.id });
+			for (const win of api.getState().windows) {
+				api.dispatch({ type: "close", id: win.id });
+			}
 		});
 		await expect(page.locator("[data-instance], [data-task]")).toHaveCount(0);
 	}
@@ -184,12 +200,7 @@ test("repeated 20-window lifecycles release mounted effects and detached window 
 	});
 	// Detached layout trees can survive until the next rendering update. Measure
 	// after that boundary, keeping the zero-retained-window assertion unchanged.
-	await page.evaluate(
-		() =>
-			new Promise<void>((resolve) => {
-				requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-			}),
-	);
+	await page.evaluate(afterPaint);
 	const cdp = await page.context().newCDPSession(page);
 	await cdp.send("HeapProfiler.collectGarbage");
 	const detached = await cdp.send("DOM.getDetachedDomNodes");
@@ -206,3 +217,10 @@ test("repeated 20-window lifecycles release mounted effects and detached window 
 	await expect(page.locator("[data-instance], [data-task]")).toHaveCount(0);
 	expect(await page.evaluate(() => window.fixture.stats.cleanups)).toBe(61);
 });
+
+function afterPaint() {
+	return new Promise<void>((resolve) => {
+		const afterFirstFrame = () => requestAnimationFrame(() => resolve());
+		requestAnimationFrame(afterFirstFrame);
+	});
+}

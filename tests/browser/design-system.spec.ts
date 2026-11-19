@@ -22,11 +22,10 @@ test("Afterglow is the default without study assets", async ({ page }) => {
 		await expect(page.locator(selector)).toHaveCSS("backdrop-filter", "blur(30px) saturate(1.25)");
 	}
 	await page.locator('[data-app="writing"]').click();
-	await page.locator('[data-app="notes"]').click();
 	await page.mouse.move(900, 100);
 	await page.screenshot({ path: "test-results/production.png" });
 	expect(requests.some((url) => url.includes("desktop-lab"))).toBe(false);
-	for (const label of await page.locator(".dock-label").all()) {
+	for (const label of await page.locator(".dock-label:visible").all()) {
 		expect(
 			await label.evaluate((el) => {
 				const text = el.querySelector("[data-lit-ink]")?.getBoundingClientRect();
@@ -58,8 +57,9 @@ test("design tokens update live and light remains aligned with inset content", a
 			"content-gutter": "23px",
 			"task-height": "64px",
 			"icon-about": "none",
-		}))
+		})) {
 			world.style.setProperty(`--${name}`, value);
+		}
 	});
 	await expect(page.locator(".window-about")).toHaveCSS("border-radius", "24px");
 	await expect(page.locator(".window-about")).toHaveCSS(
@@ -73,7 +73,9 @@ test("design tokens update live and light remains aligned with inset content", a
 		.poll(() =>
 			page.locator(".window-about .window-content").evaluate((el) => {
 				const worldElement = document.querySelector(".world");
-				if (!worldElement) throw new Error("Missing desktop");
+				if (!worldElement) {
+					throw new Error("Missing desktop");
+				}
 				const rect = el.getBoundingClientRect(),
 					world = worldElement.getBoundingClientRect(),
 					s = getComputedStyle(el);
@@ -86,10 +88,15 @@ test("design tokens update live and light remains aligned with inset content", a
 		.toBeLessThan(1);
 	await expect(page.locator("#daylight")).toHaveValue("54");
 	await page.screenshot({ path: "test-results/configurable-light.png" });
-	await page.locator(".window-about [data-maximize]").click();
-	await expect(page.locator(".window-about")).toHaveClass(/maximized/);
-	await page.locator(".window-about [data-maximize]").click();
-	await expect(page.locator(".window-about")).not.toHaveClass(/maximized/);
+	const win = page.locator(".window-about");
+	const maximize = win.locator("[data-maximize]");
+	await maximize.click();
+	await expect(win).toHaveCSS("border-radius", "0px");
+	await expect(win).toHaveCSS("border-width", "0px");
+	await expect(win).toHaveCSS("box-shadow", "none");
+	expect(await win.boundingBox()).toEqual(await page.locator(".desktop").boundingBox());
+	await maximize.click();
+	await expect(win).toHaveCSS("border-radius", "24px");
 });
 
 test("tablet window geometry follows the theme and long titles leave controls reachable", async ({

@@ -5,7 +5,9 @@ import { createRegistry } from "./registry";
 describe("headless desktop", () => {
 	it("supports arbitrary windows and reuses each resource window", () => {
 		let state = emptyState();
-		for (let i = 0; i < 1000; i++) state = reduce(state, { type: "open", path: `/app-${i}/` });
+		for (let i = 0; i < 1000; i++) {
+			state = reduce(state, { type: "open", path: `/app-${i}/` });
+		}
 		expect(state.windows).toHaveLength(1000);
 		state = reduce(state, { type: "open", path: "/app-0/" });
 		expect(state.windows).toHaveLength(1000);
@@ -31,8 +33,9 @@ describe("headless desktop", () => {
 		});
 		state = reduce(state, { type: "maximize", id: "window-1" });
 		state = reduce(state, { type: "maximize", id: "window-1" });
-		expect(state.windows[0].rect).toEqual({ x: 10, y: 20, width: 400, height: 300 });
-		expect(original.windows[0].rect).toBeUndefined();
+		expect(state.windows[0]?.rect).toEqual({ x: 10, y: 20, width: 400, height: 300 });
+		expect(original.windows).toHaveLength(1);
+		expect(original.windows[0]?.rect).toBeUndefined();
 	});
 	it("keeps the whole window reachable in small viewports", () => {
 		expect(clampRect({ x: 900, y: 800, width: 700, height: 600 }, 320, 200)).toEqual({

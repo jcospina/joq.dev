@@ -18,14 +18,20 @@ const easeOutQuad = "cubic-bezier(0.333333,0.666667,0.666667,1)";
 export function mountWindowMotion(world: HTMLElement) {
 	const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 	const finish = () => {
-		if (reduced.matches)
-			for (const animation of world.getAnimations({ subtree: true }))
-				if (animation.id === "desktop-window") animation.finish();
+		if (reduced.matches) {
+			for (const animation of world.getAnimations({ subtree: true })) {
+				if (animation.id === "desktop-window") {
+					animation.finish();
+				}
+			}
+		}
 	};
 	reduced.addEventListener("change", finish);
 
 	function animateWindow(node: HTMLElement, change: WindowChange) {
-		if (reduced.matches) return;
+		if (reduced.matches) {
+			return;
+		}
 		let frames = openFrames;
 		let duration: number = springLift.duration;
 		let easing: string = springLift.easing;
@@ -39,7 +45,9 @@ export function mountWindowMotion(world: HTMLElement) {
 		} else if (typeof change === "object") {
 			const { from } = change;
 			const to = node.getBoundingClientRect();
-			if (!to.width || !to.height) return;
+			if (!to.width || !to.height) {
+				return;
+			}
 			frames = [
 				{
 					transformOrigin: "top left",

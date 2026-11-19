@@ -35,10 +35,19 @@ git("config", "user.email", "hooks@example.invalid");
 function hook(tool_input, tool_name = "Write", event = "PostToolUse", cwd = root) {
 	const result = command(process.execPath, [join(root, "scripts/hooks/agent.mjs")], {
 		cwd,
-		input: JSON.stringify({ tool_input, tool_name, hook_event_name: event, cwd }),
+		input: JSON.stringify({
+			tool_input,
+			tool_name,
+			hook_event_name: event,
+			cwd,
+			session_id: "hook-regression",
+		}),
 	});
 	assert.equal(result.status, 0, result.stderr);
-	return JSON.parse(result.stdout);
+	/** @type {unknown} */
+	const output = JSON.parse(result.stdout);
+	assert.ok(output && typeof output === "object");
+	return { ...output };
 }
 test("formats Astro and mjs patches, including moves, spaces and nested cwd", () => {
 	mkdirSync(join(root, "nested"));
@@ -64,6 +73,27 @@ test("reports lint failures after formatting", () => {
 	writeFileSync(join(root, "bad.ts"), "debugger;");
 	assert.equal(hook({ file_path: "bad.ts" }).decision, "block");
 });
+test("checks shell writes at Stop and keeps the baseline through retries", () => {
+	const preexisting = join(root, "existing.mjs");
+	const changed = join(root, "shell-written.mjs");
+	writeFileSync(preexisting, "debugger;");
+	assert.deepEqual(hook({}, "", "UserPromptSubmit"), {});
+	assert.deepEqual(hook({}, "", "Stop"), {});
+	assert.deepEqual(hook({}, "", "UserPromptSubmit"), {});
+	writeFileSync(changed, "export const value=1");
+	const firstCheck = hook({}, "", "Stop");
+	assert.equal(firstCheck.decision, "block");
+	assert.match(firstCheck.reason, /shell-written/);
+	assert.doesNotMatch(firstCheck.reason, /existing/);
+	assert.equal(readFileSync(changed, "utf8"), "export const value=1");
+	assert.deepEqual(hook({}, "", "UserPromptSubmit"), {});
+	assert.equal(hook({}, "", "Stop").decision, "block");
+	writeFileSync(changed, "export const value = 1;\n");
+	assert.deepEqual(hook({}, "", "Stop"), {});
+	rmSync(preexisting);
+	rmSync(changed);
+});
+
 test("does not touch ignored files or symlinks outside the repository", () => {
 	mkdirSync(join(root, "dist"));
 	writeFileSync(join(root, "dist/ignored.ts"), "export const x=1");
@@ -103,6 +133,9 @@ test("both agent configs register one ordered runner", () => {
 			assert.equal(hooks[event].length, 1);
 			assert.match("apply_patch", new RegExp(hooks[event][0].matcher));
 			assert.equal(hooks[event][0].hooks.length, 1);
+		}
+		for (const event of ["UserPromptSubmit", "Stop"]) {
+			assert.equal(hooks[event][0].hooks[0].command, hooks.PostToolUse[0].hooks[0].command);
 		}
 	}
 });

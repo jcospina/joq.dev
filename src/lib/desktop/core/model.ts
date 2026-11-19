@@ -27,25 +27,29 @@ export function reduce(state: DesktopState, action: Action): DesktopState {
 	let active = state.active;
 	if (action.type === "open") {
 		const existing = windows.find((w) => w.path === action.path);
-		if (existing) return reduce(state, { type: "focus", id: existing.id });
-		const win: DesktopWindow = {
-			id: `window-${++sequence}`,
-			path: action.path,
-			maximized: false,
-		};
+		if (existing) {
+			return reduce(state, { type: "focus", id: existing.id });
+		}
+		const win: DesktopWindow = { id: `window-${++sequence}`, path: action.path, maximized: false };
 		return { windows: [...windows, win], active: win.id, sequence };
 	}
 	const win = windows.find((w) => w.id === action.id);
-	if (!win) return state;
+	if (!win) {
+		return state;
+	}
 	switch (action.type) {
 		case "focus":
-			if (active === win.id) return state;
+			if (active === win.id) {
+				return state;
+			}
 			windows = [...windows.filter((w) => w !== win), win];
 			active = win.id;
 			break;
 		case "close":
 			windows = windows.filter((w) => w !== win);
-			if (active === win.id) active = windows.at(-1)?.id ?? null;
+			if (active === win.id) {
+				active = windows.at(-1)?.id ?? null;
+			}
 			break;
 		case "maximize":
 			windows = windows.map((w) => (w === win ? { ...w, maximized: !w.maximized } : w));

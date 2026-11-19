@@ -1,4 +1,5 @@
 ---
+import { apps } from "../../apps/catalog";
 import Icon from "./Icon.astro";
 
 interface Props {
@@ -8,7 +9,13 @@ interface Props {
 	classes?: string;
 	content?: boolean;
 }
-const { id, title, icon = "document", classes = "", content = true } = Astro.props;
+const {
+	id,
+	title,
+	icon = apps.find((app) => app.id === id)?.icon ?? "document",
+	classes = "",
+	content = true,
+} = Astro.props;
 ---
 
 <section
@@ -19,16 +26,39 @@ const { id, title, icon = "document", classes = "", content = true } = Astro.pro
 	data-app-content={content ? "" : undefined}
 	data-title={title}
 >
-	<header data-drag tabindex="0" aria-describedby={`${id}-move-help`}>
-		<span id={`${id}-move-help`} hidden>Arrow keys move; Enter maximizes.</span><Icon name={icon} />
+	<header
+		data-drag
+		tabindex="0"
+		aria-describedby={`${id}-move-help`}
+	>
+		<span
+			id={`${id}-move-help`}
+			hidden
+			>Arrow keys move; Enter maximizes.</span
+		><Icon name={icon} />
 		<h2 id={`${id}-title`}>{title}</h2>
 		<div class="window-actions">
-			<button type="button" data-maximize aria-label={`Maximize ${title}`} aria-pressed="false">
+			<button
+				type="button"
+				data-maximize
+				aria-label={`Maximize ${title}`}
+				aria-pressed="false"
+			>
 				<Icon name="arrows-out-simple" />
 			</button>
-			<button type="button" data-close aria-label={`Close ${title}`}><Icon name="x" /></button>
+			<button
+				type="button"
+				data-close
+				aria-label={`Close ${title}`}
+			>
+				<Icon name="x" />
+			</button>
 		</div>
 	</header>
 	<div class="window-content"><slot /></div>
-	<button type="button" data-resize aria-label={`Resize ${title} with arrow keys`}></button>
+	<button
+		type="button"
+		data-resize
+		aria-label={`Resize ${title} with arrow keys`}
+	></button>
 </section>

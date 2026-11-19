@@ -1,6 +1,8 @@
+import { query } from "../../site/dom";
+
 export function mount(node: HTMLElement) {
-	const button = node.querySelector<HTMLButtonElement>("[data-specimen-feedback]")!;
-	const status = node.querySelector<HTMLOutputElement>("[data-specimen-status]")!;
+	const button = query<HTMLButtonElement>("[data-specimen-feedback]", node);
+	const status = query<HTMLOutputElement>("[data-specimen-status]", node);
 	const feedback = () => {
 		status.textContent = "Done. Your action was received.";
 	};

@@ -16,7 +16,9 @@ export function createTransitions(animate: DesktopOptions["animateWindow"]) {
 			return;
 		}
 		const settle = () => {
-			if (running.get(node) !== settle) return;
+			if (running.get(node) !== settle) {
+				return;
+			}
 			running.delete(node);
 			animation.cancel();
 			complete?.();
@@ -31,7 +33,9 @@ export function createTransitions(animate: DesktopOptions["animateWindow"]) {
 			finish(node);
 			node.inert = false;
 			node.hidden = false;
-			if (withMotion) play(node, "open");
+			if (withMotion) {
+				play(node, "open");
+			}
 		},
 		remove(node: HTMLElement, withMotion: boolean) {
 			finish(node);
@@ -42,7 +46,9 @@ export function createTransitions(animate: DesktopOptions["animateWindow"]) {
 			play(node, { from });
 		},
 		finishAll() {
-			for (const settle of running.values()) settle();
+			for (const settle of running.values()) {
+				settle();
+			}
 		},
 	};
 }

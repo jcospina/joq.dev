@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [ main ]
   pull_request:
-    branches: [main]
+    branches: [ main ]
 
 permissions:
   contents: read
@@ -46,7 +46,7 @@ jobs:
       - name: Production build
         run: npm run build
 
-      - name: Desktop static routes and performance budgets
+      - name: Desktop static route validation
         run: node scripts/check-desktop.mjs
 
       - name: Install Chromium for desktop tests

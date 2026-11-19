@@ -37,7 +37,7 @@ export const skyStops = [
 	{ at: 0.35, ground: "#c2ac86", sky: "#d5ba8c" },
 	{ at: 0.6, ground: "#70634c", sky: "#908064" },
 	{ at: 1, ground: night.ground, sky: night.sky },
-];
+] as const;
 export const lightConfig = {
 	transitionMs: 650,
 	originOffset: 60,

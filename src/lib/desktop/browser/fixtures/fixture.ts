@@ -10,7 +10,9 @@ function frame() {
 }
 function requiredElement<K extends keyof HTMLElementTagNameMap>(root: HTMLElement, tag: K) {
 	const element = root.querySelector(tag);
-	if (!element) throw new Error(`Missing fixture element: ${tag}`);
+	if (!element) {
+		throw new Error(`Missing fixture element: ${tag}`);
+	}
 	return element;
 }
 
@@ -38,11 +40,14 @@ function createFixture(historyEnabled = false) {
 		async load(_app, signal) {
 			stats.loads++;
 			signal.addEventListener("abort", () => stats.aborted++, { once: true });
-			if (mode === "fail") throw new Error("Mock load failure");
-			if (mode === "pending")
+			if (mode === "fail") {
+				throw new Error("Mock load failure");
+			}
+			if (mode === "pending") {
 				await new Promise<void>((resolve) => {
 					release = resolve;
 				});
+			}
 			return frame();
 		},
 		mount() {

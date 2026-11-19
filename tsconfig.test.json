@@ -1,7 +1,5 @@
 {
 	"extends": "./tsconfig.json",
-	"compilerOptions": {
-		"types": ["vitest/globals"]
-	},
+	"compilerOptions": { "types": ["vitest/globals"] },
 	"include": ["src/**/*.test.ts", "src/**/*.spec.ts", "src/lib/desktop/browser/fixtures/fixture.ts"]
 }

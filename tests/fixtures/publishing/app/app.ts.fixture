@@ -6,7 +6,7 @@ export default {
 			path: "/publishing-test-app/",
 			title: "Discovered app",
 			description: "Temporary verification app",
-			icon: "sun",
+			icon: "camera",
 			launcher: true,
 		},
 	],

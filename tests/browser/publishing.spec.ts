@@ -26,12 +26,20 @@ test.describe("publishing integration", () => {
 		await expect(page).toHaveURL(/#a-repeated-heading-1$/);
 		await page.reload();
 		await expect(page.locator(".article-body h2").last()).toBeInViewport();
-		await page.locator('[data-app="publishing-test-app"]').click();
-		await page.getByRole("button", { name: "Increment" }).click();
-		await expect(page.locator("[data-count]")).toHaveText("1");
-		await page.locator("[data-app-content]:has([data-count]) [data-close]").click();
-		await page.locator('[data-app="publishing-test-app"]').click();
-		await expect(page.locator("[data-count]")).toHaveText("0");
+		const appButton = page.locator('[data-app="publishing-test-app"]');
+		await expect(appButton.locator(".app-glyph")).toHaveCSS("mask-image", /camera-duotone/);
+		await appButton.click();
+		await expect(
+			page.locator("[data-window]:has([data-count]) [data-drag] > .app-glyph"),
+		).toHaveCSS("mask-image", /camera-duotone/);
+		const appWindow = page.locator("[data-app-content]:not([inert]):has([data-count])");
+		const counter = appWindow.locator("[data-count]");
+		await appWindow.getByRole("button", { name: "Increment" }).click();
+		await expect(counter).toHaveText("1");
+		await appWindow.locator("[data-close]").click();
+		await expect(appWindow).toHaveCount(0);
+		await appButton.click();
+		await expect(counter).toHaveText("0");
 		expect(errors).toEqual([]);
 	});
 	test("article content, notes and anchors work without JavaScript", async ({ browser }) => {

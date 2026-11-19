@@ -1,14 +1,17 @@
 import { clampRect, type Rect } from "../core/model";
 import { paintRect, rect } from "./geometry";
+
+interface Gesture {
+	event: PointerEvent;
+	node: HTMLElement;
+	handle: HTMLElement;
+	desktop: HTMLElement;
+	onCommit: (rect: Rect) => void;
+	onEnd: () => void;
+}
+
 /** Returns a finisher that also cancels pending animation and releases listeners. */
-export function startGesture(
-	event: PointerEvent,
-	node: HTMLElement,
-	handle: HTMLElement,
-	desktop: HTMLElement,
-	onCommit: (rect: Rect) => void,
-	onEnd: () => void,
-) {
+export function startGesture({ event, node, handle, desktop, onCommit, onEnd }: Gesture) {
 	const start = rect(node);
 	const x = event.clientX,
 		y = event.clientY;
@@ -18,7 +21,9 @@ export function startGesture(
 	let latest = start;
 	let frame = 0;
 	let ended = false;
-	if (!resize) node.style.willChange = "transform";
+	if (!resize) {
+		node.style.willChange = "transform";
+	}
 	const move = (e: PointerEvent) => {
 		latest = clampRect(
 			resize
@@ -27,15 +32,21 @@ export function startGesture(
 			width,
 			height,
 		);
-		if (!frame)
+		if (!frame) {
 			frame = requestAnimationFrame(() => {
-				if (resize) paintRect(node, latest);
-				else node.style.transform = `translate(${latest.x - start.x}px, ${latest.y - start.y}px)`;
+				if (resize) {
+					paintRect(node, latest);
+				} else {
+					node.style.transform = `translate(${latest.x - start.x}px, ${latest.y - start.y}px)`;
+				}
 				frame = 0;
 			});
+		}
 	};
 	const end = () => {
-		if (ended) return;
+		if (ended) {
+			return;
+		}
 		ended = true;
 		onEnd();
 		cancelAnimationFrame(frame);

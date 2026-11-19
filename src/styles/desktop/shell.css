@@ -39,7 +39,6 @@ button:disabled {
 	opacity: 0.5;
 }
 [hidden] {
-	/* biome-ignore lint/complexity/noImportantStyles: Native hidden state overrides component display rules. */
 	display: none !important;
 }
 #experience {

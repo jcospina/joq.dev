@@ -7,8 +7,8 @@ const app: AppDefinition = {
 	path: "/alias/",
 	title: "Alias",
 	description: "Alias",
-	icon: "play",
-	view: "timer",
+	icon: "document",
+	view: "reader",
 };
 function windowNode() {
 	const node = document.createElement("section");
@@ -20,7 +20,7 @@ test("a resource alias loads its shared controller and disposes effects", async 
 	const cleanup = vi.fn();
 	const mount = vi.fn(() => cleanup);
 	const node = windowNode();
-	const dispose = createAppMounter({ "./timer/client.ts": async () => ({ mount }) })(node, app);
+	const dispose = createAppMounter({ "./reader/client.ts": async () => ({ mount }) })(node, app);
 	expect(node.querySelector("[inert]")).not.toBeNull();
 	await vi.waitFor(() => expect(mount).toHaveBeenCalledWith(node));
 	expect(node.querySelector("[inert]")).toBeNull();
@@ -28,15 +28,15 @@ test("a resource alias loads its shared controller and disposes effects", async 
 	expect(cleanup).toHaveBeenCalledOnce();
 });
 test("closing before an import completes never mounts stale content", async () => {
-	let resolve!: (value: AppClient) => void;
-	const loading = new Promise<AppClient>((done) => {
-		resolve = done;
-	});
+	const loading = Promise.withResolvers<AppClient>();
 	const mount = vi.fn();
-	const dispose = createAppMounter({ "./timer/client.ts": () => loading })(windowNode(), app);
+	const dispose = createAppMounter({ "./reader/client.ts": () => loading.promise })(
+		windowNode(),
+		app,
+	);
 	dispose?.();
-	resolve({ mount });
-	await loading;
+	loading.resolve({ mount });
+	await loading.promise;
 	expect(mount).not.toHaveBeenCalled();
 });
 test("loading chrome is ignored and failed controllers can retry", async () => {
@@ -45,7 +45,7 @@ test("loading chrome is ignored and failed controllers can retry", async () => {
 		.fn<() => Promise<AppClient>>()
 		.mockRejectedValueOnce(new Error("offline"))
 		.mockResolvedValue({ mount });
-	const mounter = createAppMounter({ "./timer/client.ts": load });
+	const mounter = createAppMounter({ "./reader/client.ts": load });
 	mounter(document.createElement("section"), app);
 	expect(load).not.toHaveBeenCalled();
 	const node = windowNode();

@@ -1,110 +1,153 @@
 .tidepool {
 	--taskbar-padding: 9px;
-	--taskbar-gap: 8px;
-	--taskbar-radius: 28px;
+	--taskbar-gap: var(--ag-space-2);
+	--taskbar-radius: 36px;
 	--taskbar-shadow:
 		inset 0 1px 2px #fff6, inset 1px 0 1px #fff2, inset 0 -1px 1px #efbd6f44,
 		var(--elevation-window);
-	--task-height: 54px;
-	--task-padding: 12px 20px;
-	--task-gap: 10px;
-	--task-radius: 20px;
-	--task-label-font: 500 13px / 1.4 var(--body);
-	--task-icon-size: 22px;
+	--task-height: 56px;
+	--task-padding: 8px 16px;
+	--task-gap: var(--ag-space-2);
+	--task-radius: calc(var(--task-height) / 2);
+	--task-label-font: 500 16px / 1.25 var(--body);
+	--task-icon-size: 28px;
 	--task-shadow: inset 0 0 0 1px #b4ae9833;
-	--task-hover-shadow: inset 0 1px 1px #fff6, 0 7px 16px #0003;
-	--task-pressed-shadow:
-		inset 0 3px 6px color-mix(in srgb, var(--ink) 17%, transparent), inset 0 -1px 1px #ffffff70;
 }
 .tidepool .tide-dock {
 	position: absolute;
 	z-index: 40;
-	inset: auto auto 22px 50%;
+	inset: auto auto 20px 50%;
 	transform: translateX(-50%);
-	width: min(650px, 94%);
 	display: flex;
+	width: max-content;
+	max-width: min(94vw, 920px);
 	padding: var(--taskbar-padding);
-	border: 0;
 	border-radius: var(--taskbar-radius);
 	box-shadow: var(--taskbar-shadow);
 }
+.tidepool .embedded-dock {
+	position: relative;
+	z-index: 1;
+	inset: auto;
+	transform: none;
+	max-width: 100%;
+}
 .dock-destinations {
 	display: flex;
-	width: 100%;
+	align-items: center;
+	min-width: 0;
 	gap: var(--taskbar-gap);
-	align-items: stretch;
+	padding: var(--ag-space-1);
+	overflow: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	scrollbar-color: var(--line) transparent;
 }
 .tidepool .dock-app {
 	--day-surface: transparent;
 	--night-surface: transparent;
 	--day-ink: var(--paper-day-ink);
 	--night-ink: var(--paper-night-ink);
-	width: 0;
-	min-width: 0;
-	flex: 1 1 0%;
-	height: var(--task-height);
-	min-height: var(--task-height);
+	position: relative;
+	flex: none;
 	display: flex;
-	flex-direction: row;
 	align-items: center;
 	justify-content: center;
 	gap: var(--task-gap);
+	min-width: var(--task-height);
+	height: var(--task-height);
+	max-width: 170px;
 	padding: var(--task-padding);
 	border: 0;
 	border-radius: var(--task-radius);
-	isolation: isolate;
-	overflow: visible;
 	background-color: transparent;
 	color: var(--ink);
-	box-shadow: var(--task-shadow);
 	cursor: pointer;
 }
-.tidepool .dock-app:hover {
-	box-shadow: var(--task-hover-shadow);
-}
-.tidepool .dock-app:active {
-	box-shadow: var(--task-pressed-shadow);
+.tidepool .dock-app:is(:hover, :focus-visible, [data-named]) {
+	--day-surface: color-mix(in srgb, var(--paper-day-ink) 7%, transparent);
+	--night-surface: color-mix(in srgb, var(--paper-night-ink) 10%, transparent);
+	box-shadow: var(--task-shadow);
 }
 .tidepool .dock-label {
+	display: none;
+	min-width: 0;
 	position: relative;
-	z-index: 1;
 	font: var(--task-label-font);
-	letter-spacing: 0;
-	text-transform: none;
 	white-space: nowrap;
-	overflow: visible;
-	flex-shrink: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.tidepool .dock-app[data-named] .dock-label {
+	display: block;
 }
 .tidepool .dock-app > .app-glyph {
-	position: relative;
-	z-index: 1;
+	flex: none;
 	width: var(--task-icon-size);
 	height: var(--task-icon-size);
-	flex-shrink: 0;
 }
-@media (max-width: 1150px) {
-	.tidepool {
-		--task-gap: 7px;
-	}
+.dock-app[data-running]::after {
+	content: "";
+	position: absolute;
+	left: 50%;
+	bottom: 3px;
+	transform: translateX(-50%);
+	width: 3px;
+	height: 3px;
+	background: var(--ink);
+	border-radius: 8px;
 }
-@media (max-width: 700px) {
-	.tidepool {
-		--taskbar-gap: 6px;
-		--task-padding: 8px 4px;
-		--task-label-font: 500 12px / 1.35 var(--body);
-	}
-	.tidepool .dock-app > .app-glyph {
-		display: none;
-	}
+.dock-app[data-running][aria-current="true"]::after {
+	width: 12px;
+}
+.dock-caption {
+	position: absolute;
+	z-index: 3;
+	bottom: calc(100% + 6px);
+	transform: translateX(-50%);
+	max-width: 100%;
+	border-radius: var(--task-radius);
+	padding: 4px 10px;
+	background: var(--paper);
+	box-shadow: var(--task-shadow);
+	color: var(--ink);
+	pointer-events: none;
+	font: var(--task-label-font);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 @media (max-width: 520px) {
 	.tidepool {
-		--task-padding: 10px 5px;
-		--task-height: 48px;
 		--taskbar-padding: 7px;
 	}
-	.tidepool .tide-dock {
-		bottom: 14px;
-		width: 96%;
+}
+@media (hover: none) {
+	.tidepool .dock-app {
+		flex-direction: column;
+		gap: 0;
+		padding-block: 2px 5px;
 	}
+	.tidepool .dock-app .dock-label {
+		display: block;
+		max-width: 95px;
+		font-size: 14px;
+		line-height: 1.2;
+	}
+	.dock-caption {
+		display: none;
+	}
+}
+
+.tidepool[data-taskbar-surface="glass"] .tide-dock {
+	--glass-blur: 4px;
+	--glass-saturation: 1.6;
+	--day-surface: color-mix(in srgb, var(--paper-day) 22%, transparent);
+	--night-surface: color-mix(in srgb, var(--paper-night) 36%, transparent);
+	box-shadow:
+		inset 0 1px 1px #ffffffe0,
+		inset 1px 0 1px #ffffff80,
+		inset 0 -1px 1px #ffffff70,
+		inset -1px 0 1px #182b3a40,
+		0 5px 16px #14283824;
 }

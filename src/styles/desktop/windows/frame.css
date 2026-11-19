@@ -29,10 +29,13 @@
 	box-shadow: var(--window-active-shadow);
 }
 /* Maximizing temporarily supersedes the window manager's saved inline rectangle. */
-.window.maximized {
+.tidepool .window.maximized {
 	inset: 0 !important;
 	width: 100% !important;
 	height: 100% !important;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
 }
 .window > * {
 	position: relative;

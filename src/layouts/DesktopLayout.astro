@@ -16,7 +16,9 @@ interface Props {
 
 const { workspaceApp, path = workspaceApp?.path ?? "/" } = Astro.props;
 const app = workspaceApp ?? registry.get(path === "/" ? "/about/" : path);
-if (!app) throw new Error(`Unknown desktop route: ${path}`);
+if (!app) {
+	throw new Error(`Unknown desktop route: ${path}`);
+}
 const title = path === "/" ? "Juan’s desktop — joq.dev" : `${app.title} — joq.dev`;
 const canonical = new URL(path, "https://joq.dev");
 ---
@@ -25,13 +27,31 @@ const canonical = new URL(path, "https://joq.dev");
 <html lang="en">
 	<head>
 		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width,initial-scale=1">
+		<meta
+			name="viewport"
+			content="width=device-width,initial-scale=1"
+		>
 		<title>{title}</title>
-		<meta name="description" content={app.description}>
-		<link rel="canonical" href={canonical}>
-		<meta property="og:title" content={title}>
-		<meta property="og:description" content={app.description}>
-		<meta property="og:url" content={canonical}>
+		<meta
+			name="description"
+			content={app.description}
+		>
+		<link
+			rel="canonical"
+			href={canonical}
+		>
+		<meta
+			property="og:title"
+			content={title}
+		>
+		<meta
+			property="og:description"
+			content={app.description}
+		>
+		<meta
+			property="og:url"
+			content={canonical}
+		>
 		<script
 			type="application/ld+json"
 			data-page-schema
@@ -56,13 +76,23 @@ const canonical = new URL(path, "https://joq.dev");
 		</script>
 	</head>
 	<body>
-		<a class="skip" href="#desktop">Skip to content</a>
-		<p id="desktop-help" class="sr-only">
+		<a
+			class="skip"
+			href="#desktop"
+			>Skip to content</a
+		>
+		<p
+			id="desktop-help"
+			class="sr-only"
+		>
 			Use Applications or the taskbar to switch windows. F6 cycles windows; Shift F6 cycles
 			backwards. Arrow keys on a title bar move its window; Enter maximizes. Arrow keys on the
 			resize handle resize. Escape closes menus.
 		</p>
-		<main id="experience" tabindex="-1">
+		<main
+			id="experience"
+			tabindex="-1"
+		>
 			<section
 				class="world tidepool"
 				aria-label="Personal desktop"
@@ -71,7 +101,11 @@ const canonical = new URL(path, "https://joq.dev");
 					.join(";")}
 			>
 				<slot name="wallpaper">
-					<canvas class="desktop-wallpaper" aria-hidden="true"></canvas>
+					<canvas
+						class="desktop-wallpaper"
+						data-default-wallpaper
+						aria-hidden="true"
+					></canvas>
 				</slot>
 				<MenuBar><slot name="desktop-actions" /></MenuBar>
 				<div
@@ -84,7 +118,12 @@ const canonical = new URL(path, "https://joq.dev");
 				>
 					<slot name="initial-window">{!workspaceApp && <AppView app={app} />}</slot>
 				</div>
-				<nav id="launcher" class="launcher" aria-label="Applications" hidden>
+				<nav
+					id="launcher"
+					class="launcher"
+					aria-label="Applications"
+					hidden
+				>
 					{apps
 						.filter((app) => app.launcher)
 						.map((app) => (
@@ -93,22 +132,53 @@ const canonical = new URL(path, "https://joq.dev");
 								<span>{app.title}</span>
 							</a>
 						))}
+					<fieldset class="taskbar-surface">
+						<legend>Taskbar surface</legend>
+						<button
+							type="button"
+							data-surface-choice="current"
+							aria-pressed="true"
+						>
+							Afterglow
+						</button>
+						<button
+							type="button"
+							data-surface-choice="glass"
+							aria-pressed="false"
+						>
+							Glass
+						</button>
+					</fieldset>
 				</nav>
 				<Dock />
-				<nav id="tasks" class="tasks" hidden aria-label="Open windows"></nav>
-				<div role="status" class="sr-only" id="desktop-status"></div>
+				<nav
+					id="tasks"
+					class="tasks"
+					hidden
+					aria-label="Open windows"
+				></nav>
+				<div
+					role="status"
+					class="sr-only"
+					id="desktop-status"
+				></div>
 			</section>
 		</main>
 		<noscript
-			><nav class="static-navigation" aria-label="Applications">
+			><nav
+				class="static-navigation"
+				aria-label="Applications"
+			>
 				{apps.filter((app) => app.launcher).map((app) => <a href={app.path}>{app.title}</a>)}
 			</nav>
-			<p class="static-navigation">
-				Enable JavaScript to use window controls, the timer, and local notes.
-			</p></noscript
+			<p class="static-navigation">Enable JavaScript to use window controls.</p></noscript
 		>
 		<template id="window-template"
-			><Window content={false} id="pending" title="Loading" classes="window-writing"
+			><Window
+				content={false}
+				id="pending"
+				title="Loading"
+				classes="window-writing"
 				><p role="status">Loading…</p></Window
 			></template
 		>

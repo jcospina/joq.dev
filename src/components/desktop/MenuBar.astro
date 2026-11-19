@@ -3,7 +3,12 @@ import Icon from "./Icon.astro";
 ---
 
 <header class="world-bar">
-	<a class="wordmark" href="/" aria-label="joq.dev home">joq<span>~</span></a>
+	<a
+		class="wordmark"
+		href="/"
+		aria-label="joq.dev home"
+		>joq<span>~</span></a
+	>
 	<button
 		type="button"
 		id="launcher-toggle"
@@ -15,10 +20,14 @@ import Icon from "./Icon.astro";
 		Applications <Icon name="caret-down" />
 	</button>
 	<slot />
-	<span class="active-app-name" data-active-name>Desktop</span>
 	<fieldset class="light-console">
 		<legend class="sr-only">Appearance</legend>
-		<button type="button" data-light-to="0" aria-label="Switch to light mode" title="Light mode">
+		<button
+			type="button"
+			data-light-to="0"
+			aria-label="Switch to light mode"
+			title="Light mode"
+		>
 			<Icon name="sun" />
 		</button>
 		<input
@@ -30,18 +39,22 @@ import Icon from "./Icon.astro";
 			value="0"
 			aria-label="Light to dark appearance"
 		>
-		<button type="button" data-light-to="100" aria-label="Switch to dark mode" title="Dark mode">
-			<Icon name="moon" />
-		</button>
 		<button
 			type="button"
-			data-motion-toggle
-			aria-label="Pause ambient motion"
-			title="Pause ambient motion"
+			data-light-to="100"
+			aria-label="Switch to dark mode"
+			title="Dark mode"
 		>
-			<span aria-hidden="true"></span>
+			<Icon name="moon" />
 		</button>
-		<output for="daylight" class="sr-only" data-light-label></output>
+		<output
+			for="daylight"
+			class="sr-only"
+			data-light-label
+		></output>
 	</fieldset>
-	<time id="clock" title="Current time in Bogotá"></time>
+	<time
+		id="clock"
+		title="Current time in Bogotá"
+	></time>
 </header>

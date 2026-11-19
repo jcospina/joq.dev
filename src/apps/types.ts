@@ -16,6 +16,5 @@ export interface AppModule {
 	resources: Resource[] | (() => Promise<Resource[]>);
 }
 export interface AppClient {
-	// biome-ignore lint/suspicious/noConfusingVoidType: Controllers may return no cleanup, matching the desktop lifecycle contract.
 	mount(node: HTMLElement): void | (() => void);
 }

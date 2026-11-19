@@ -8,5 +8,5 @@ it("can be imported on a server without a DOM or Astro runtime", () => {
 	expect(typeof createDesktop).toBe("function");
 	expect(typeof createHTMLLoader).toBe("function");
 	const state = reduce(emptyState(), { type: "open", path: "/tool/" });
-	expect(state.windows[0].path).toBe("/tool/");
+	expect(state.windows[0]?.path).toBe("/tool/");
 });

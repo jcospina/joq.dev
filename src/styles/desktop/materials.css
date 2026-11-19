@@ -70,9 +70,8 @@
 		.desktop-caption,
 		.action,
 		.reading button,
-		.timer-actions button,
 		.launcher a:hover,
-		.specimen button
+		.specimen-block button
 	) {
 	background-image: radial-gradient(
 		circle at var(--lit-x) var(--lit-y),
@@ -80,17 +79,13 @@
 		var(--day-surface) calc(var(--night-radius) + var(--light-edge))
 	);
 }
-.tidepool .active-app-name {
-	--day-ink: var(--day-muted);
-	--night-ink: var(--night-muted);
-}
 .tidepool .about-copy .action {
 	--day-surface: var(--accent-day);
 	--night-surface: var(--accent-night);
 	--day-ink: var(--accent-day-ink);
 	--night-ink: var(--accent-night-ink);
 }
-.tidepool :is(.writing-content .action, .reading button, .timer-actions button, .specimen button) {
+.tidepool :is(.writing-content .action, .reading button, .specimen-block button) {
 	--day-surface: var(--paper-day);
 	--night-surface: var(--paper-night);
 }
@@ -115,32 +110,6 @@
 	mask-size: contain;
 	mask-repeat: no-repeat;
 	mask-position: center;
-}
-.tidepool .notes-content textarea {
-	--day-surface: var(--well-day);
-	--night-surface: var(--well-night);
-	--day-ink: var(--well-day-ink);
-	--night-ink: var(--well-night-ink);
-	color: transparent;
-	-webkit-text-fill-color: transparent;
-	background-image:
-		radial-gradient(
-			circle at var(--lit-x) var(--lit-y),
-			var(--night-ink) calc(var(--night-radius) - var(--light-edge)),
-			var(--day-ink) calc(var(--night-radius) + var(--light-edge))
-		),
-		radial-gradient(
-			circle at var(--lit-x) var(--lit-y),
-			var(--night-surface) calc(var(--night-radius) - var(--light-edge)),
-			var(--day-surface) calc(var(--night-radius) + var(--light-edge))
-		);
-	background-clip: text, padding-box;
-	-webkit-background-clip: text, padding-box;
-	background-attachment: scroll, scroll;
-	background-size:
-		100% 100%,
-		100% 100%;
-	caret-color: var(--caret);
 }
 .tidepool textarea::placeholder {
 	color: inherit;

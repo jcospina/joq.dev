@@ -1,4 +1,3 @@
-/* biome-ignore-all lint/complexity/noImportantStyles: Static, print and system accessibility modes override live geometry and paint. */
 .tidepool {
 	--focus-outline: 2px solid var(--ink);
 	--focus-offset: 3px;

@@ -1,4 +1,6 @@
 ---
+import Dock from "../../components/desktop/Dock.astro";
+import Icon from "../../components/desktop/Icon.astro";
 import Window from "../../components/desktop/Window.astro";
 import {
 	centeredRetreat,
@@ -40,6 +42,14 @@ const tokens = [
 		"--material-reading-day → opaque reading surface",
 	],
 ];
+const iconSamples = [
+	["about", "About"],
+	["writing", "Writing"],
+	["document", "Article"],
+	["sun", "Daylight"],
+	["moon", "Night"],
+	["sliders-horizontal", "Specimen"],
+] as const;
 ---
 
 <Window
@@ -53,13 +63,20 @@ const tokens = [
 		<h1>A little light.<br>A little room.</h1>
 		<p>
 			Cool White is the daylight palette. Move the theme slider through daylight, golden hour,
-			sunset, twilight, and night. Open Writing, Notes, and Play beside this window to inspect the
-			same components in use.
+			sunset, twilight, and night. Open About or Writing to see the same components in use.
 		</p>
 		<p>
-			<a href="/about/" data-app>Open About ↗</a>
-			· <a href="/blog/" data-app>Open Writing ↗</a> · <a href="/notes/" data-app>Open Notes ↗</a> ·
-			<a href="/play/" data-app>Open Play ↗</a>
+			<a
+				href="/about/"
+				data-app
+				>Open About ↗</a
+			>
+			·
+			<a
+				href="/blog/"
+				data-app
+				>Open Writing ↗</a
+			>
 		</p>
 		<h2>Foundations</h2>
 		<p>
@@ -76,6 +93,51 @@ const tokens = [
 				</section>
 			))}
 		</div>
+		<h2>Phosphor Duotone</h2>
+		<ul
+			class="specimen-icons"
+			aria-label="Desktop icons"
+		>
+			{iconSamples.map(([name, label]) => (
+				<li>
+					<Icon name={name} />
+					{label}
+				</li>
+			))}
+		</ul>
+		<p>
+			About uses User Circle, Writing uses Pen Nib, and articles use File Text. The same glyph
+			follows each app from the Applications menu to its tab and window. Both tones follow the
+			desktop light.
+		</p>
+		<p>
+			For a new app, set its <code>icon</code> to a Phosphor name such as <code>camera</code>. The
+			build picks the duotone drawing.
+			<a
+				href="https://phosphoricons.com/"
+				target="_blank"
+				rel="noreferrer"
+				>Browse Phosphor ↗</a
+			>
+			·
+			<a
+				href="/licenses/phosphor-icons.txt"
+				target="_blank"
+				rel="noreferrer"
+				>MIT license</a
+			>
+		</p>
+		<h2>Large print taskbar</h2>
+		<p>
+			The focused app keeps its name alongside a 28 px icon. Switch apps here to see the label move.
+			On touch screens, every app carries its name. Choose Afterglow or Glass under Applications to
+			change the taskbar surface.
+		</p>
+		<Dock embedded />
+		<p>
+			Each button is 56 px tall. An 8 px gap separates destinations, and the strip scrolls as the
+			collection grows. A dot marks an open app and a short line marks the focused one.
+		</p>
 		<h2>Window material</h2>
 		<p>
 			The 30% coved edge follows the content around 16px corners. Its inner shadow falls 0.9px and
@@ -109,14 +171,28 @@ const tokens = [
 			<section class="specimen-block">
 				<h3>Controls & states</h3>
 				<p>
-					<button type="button" data-specimen-feedback>Try feedback</button>
-					<button type="button" disabled>Unavailable</button>
+					<button
+						type="button"
+						data-specimen-feedback
+					>
+						Try feedback
+					</button>
+					<button
+						type="button"
+						disabled
+					>
+						Unavailable
+					</button>
 				</p>
 				<label>Note title<br><input placeholder="A little space"></label>
 				<p>
 					<label
 						>Required title<br>
-						<input aria-invalid="true" aria-describedby="specimen-error" value=""></label
+						<input
+							aria-invalid="true"
+							aria-describedby="specimen-error"
+							value=""
+						></label
 					>
 				</p>
 				<p id="specimen-error">Enter a title to continue. This is an error-state specimen.</p>
@@ -140,9 +216,8 @@ const tokens = [
 			overshoots by {-springLift.peakY}px, then settles. Soft Buoyancy lifts controls 4px to 103% on
 			hover and presses them down 3px to 90% over 350ms. Centered Retreat fades a closing window to
 			{centeredRetreat.scale * 100}% scale over {centeredRetreat.duration}ms with quadratic easing.
-			Two amber rings drift over 16 seconds; the pointer catches a faint highlight on glass. The
-			pause button beside the light slider stops the rings. Reduced motion disables animation and
-			pointer sheen; reduced transparency makes panes opaque. All desktop actions retain keyboard
+			The pointer moves a faint highlight across the glass. Reduced motion disables animation and
+			pointer tracking. Reduced transparency makes panes opaque. All desktop actions retain keyboard
 			support.
 		</p>
 		<h2>Long-form reading</h2>
@@ -166,6 +241,12 @@ const tokens = [
 				</li>
 			))}
 		</ol>
-		<p><a href="/lab/" target="_top">Open the design lab ↗</a></p>
+		<p>
+			<a
+				href="/lab/"
+				target="_top"
+				>Open the design lab ↗</a
+			>
+		</p>
 	</article>
 </Window>

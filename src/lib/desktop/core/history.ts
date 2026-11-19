@@ -1,51 +1,93 @@
-import type { DesktopState, DesktopWindow } from "./model";
+import type { DesktopState, DesktopWindow, Rect } from "./model";
+
+function record(value: unknown): value is Record<string, unknown> {
+	return typeof value === "object" && value !== null;
+}
+
+function readRect(value: unknown): Rect | undefined {
+	if (!record(value)) {
+		return;
+	}
+	const { x, y, width, height } = value;
+	if (
+		typeof x !== "number" ||
+		typeof y !== "number" ||
+		typeof width !== "number" ||
+		typeof height !== "number"
+	) {
+		return;
+	}
+	if ([x, y, width, height].every(Number.isFinite)) {
+		return { x, y, width, height };
+	}
+	return undefined;
+}
+
+function readWindow(
+	value: unknown,
+	sequence: number,
+	hasPath: (path: string) => boolean,
+): DesktopWindow | undefined {
+	if (!record(value)) {
+		return;
+	}
+	const { id, path, maximized } = value;
+	if (typeof id !== "string" || !/^window-[1-9]\d*$/.test(id) || Number(id.slice(7)) > sequence) {
+		return;
+	}
+	if (typeof path !== "string" || !hasPath(path) || typeof maximized !== "boolean") {
+		return;
+	}
+	const rect = readRect(value.rect);
+	if (value.rect != null && !rect) {
+		return;
+	}
+	return rect ? { id, path, maximized, rect } : { id, path, maximized };
+}
+
+function readWindows(entries: unknown[], sequence: number, hasPath: (path: string) => boolean) {
+	const windows: DesktopWindow[] = [];
+	const ids = new Set<string>();
+	const paths = new Set<string>();
+	for (const entry of entries) {
+		const win = readWindow(entry, sequence, hasPath);
+		if (!win || ids.has(win.id) || paths.has(win.path)) {
+			return;
+		}
+		ids.add(win.id);
+		paths.add(win.path);
+		windows.push(win);
+	}
+	return windows;
+}
+
 /** History is untrusted (old deployments and browser extensions can write it). */
 export function readSnapshot(
 	value: unknown,
 	hasPath: (path: string) => boolean,
 ): DesktopState | undefined {
-	if (!value || typeof value !== "object") return;
-	const state = value as DesktopState;
-	if (!Array.isArray(state.windows) || !Number.isSafeInteger(state.sequence) || state.sequence < 0)
+	if (!record(value)) {
 		return;
-	const ids = new Set<string>();
-	const paths = new Set<string>();
-	for (const win of state.windows as DesktopWindow[]) {
-		if (
-			!win ||
-			typeof win.id !== "string" ||
-			!/^window-[1-9]\d*$/.test(win.id) ||
-			ids.has(win.id) ||
-			paths.has(win.path) ||
-			Number(win.id.slice(7)) > state.sequence ||
-			!hasPath(win.path) ||
-			typeof win.maximized !== "boolean"
-		)
-			return;
-		if (
-			win.rect &&
-			!["x", "y", "width", "height"].every((key) =>
-				Number.isFinite(win.rect![key as keyof typeof win.rect]),
-			)
-		)
-			return;
-		ids.add(win.id);
-		paths.add(win.path);
 	}
-	if (state.active !== null && !ids.has(state.active)) return;
-	// Copy current fields so older entries restore all their windows as open.
-	const windows = state.windows.map(({ id, path, maximized, rect }) => ({
-		id,
-		path,
-		maximized,
-		rect,
-	}));
-	const activeIndex = windows.findIndex((win) => win.id === state.active);
-	if (activeIndex >= 0 && activeIndex < windows.length - 1)
+	const { active, sequence, windows: entries } = value;
+	if (
+		typeof sequence !== "number" ||
+		!Number.isSafeInteger(sequence) ||
+		sequence < 0 ||
+		!Array.isArray(entries)
+	) {
+		return;
+	}
+	const windows = readWindows(entries, sequence, hasPath);
+	if (!windows) {
+		return;
+	}
+	const activeIndex = windows.findIndex((win) => win.id === active);
+	if (active !== null && activeIndex < 0) {
+		return;
+	}
+	if (activeIndex >= 0 && activeIndex < windows.length - 1) {
 		windows.push(...windows.splice(activeIndex, 1));
-	return {
-		windows,
-		active: state.active ?? state.windows.at(-1)?.id ?? null,
-		sequence: state.sequence,
-	};
+	}
+	return { windows, active: windows.at(-1)?.id ?? null, sequence };
 }

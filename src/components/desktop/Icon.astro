@@ -1,27 +1,15 @@
 ---
+import { phosphorIcon } from "../../site/desktop/appearance/icons";
+
 interface Props {
 	name?: string;
 }
 const { name = "document" } = Astro.props;
-const assets = import.meta.glob<string>("../../assets/icons/*.svg", {
-	query: "?url&no-inline",
-	import: "default",
-	eager: true,
-});
-const names: Record<string, string> = {
-	about: "portrait-solid",
-	writing: "book-solid",
-	notes: "slips-solid",
-	play: "play-solid",
-	apps: "squares-four",
-	document: "book-open-text",
-};
-const url = assets[`../../assets/icons/${names[name] ?? name}.svg`];
-if (!url) throw new Error(`Unknown icon: ${name}`);
+const { asset } = phosphorIcon(name);
 ---
 
 <span
 	class="app-glyph"
 	aria-hidden="true"
-	style={`--icon-mask:var(--icon-${name},url('${url.replaceAll("'", "%27")}'))`}
+	style={`--icon-mask:var(--icon-${name},url('/icons/phosphor/${asset}.svg'))`}
 ></span>

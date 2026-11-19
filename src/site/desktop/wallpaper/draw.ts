@@ -27,7 +27,9 @@ export function draw(
 	canvas.width = Math.max(1, Math.round(pixelWidth));
 	canvas.height = Math.max(1, Math.round(pixelHeight));
 	const ctx = canvas.getContext("2d");
-	if (!ctx) return;
+	if (!ctx) {
+		return;
+	}
 	const zoom = Math.max(canvas.width / width, canvas.height / height);
 	ctx.setTransform(
 		zoom,
@@ -53,23 +55,15 @@ export function draw(
 	const steps = 7 + (s.shape / 100) * 64,
 		strands = 350 + (s.amount / 100) * 2750;
 	const twist = s.eddy * radians;
-	const radiusSquared = (width * 0.3) ** 2;
+	const flow = { phase, tilt, freqX, freqY, bendX, bendY, cross, heading, steps, twist };
 	ctx.lineCap = "round";
 	for (let i = 0; i < strands; i++) {
-		let x = random() * 1250 - 125,
-			y = random() * 800 - 100;
-		if (s.cluster) {
-			const exponent = 1 + s.cluster / 100;
-			x = 500 + centered(x - 500, 625, exponent);
-			y = 300 + centered(y - 300, 400, exponent);
-		}
-		if (s.spreadX !== 100) x = 500 + ((x - 500) * s.spreadX) / 100;
-		if (s.spreadY !== 100) y = 300 + ((y - 300) * s.spreadY) / 100;
+		const [x, y] = strandStart(s, random);
 		const start = random();
 		const ink =
 			start >= primaryThreshold
 				? palette.primary
-				: palette.base[floor(start * palette.base.length)];
+				: (palette.base[floor(start * palette.base.length)] ?? palette.primary);
 		ctx.strokeStyle = secondaryRoll() < mix.secondary ? palette.secondary : ink;
 		const weightRoll = random(),
 			alphaRoll = random();
@@ -80,21 +74,7 @@ export function draw(
 				100,
 		);
 		ctx.globalAlpha = Math.min(1, ((0.3 + alphaRoll * 0.55) * s.opacity) / 100);
-		ctx.beginPath();
-		ctx.moveTo(x, y);
-		for (let j = 0; j < steps; j++) {
-			let angle =
-				bendX * sin(x * freqX + phase) +
-				bendY * cos(y * freqY + tilt) +
-				cross * sin((x + y) * 0.009) +
-				heading;
-			if (twist)
-				angle += twist * Math.exp(-((x - width / 2) ** 2 + (y - height / 2) ** 2) / radiusSquared);
-			x += 3 * cos(angle);
-			y += 3 * sin(angle);
-			ctx.lineTo(x, y);
-		}
-		ctx.stroke();
+		trace(ctx, { x, y }, flow);
 	}
 }
 
@@ -102,4 +82,59 @@ export function drawToFit(canvas: HTMLCanvasElement, settings: Settings) {
 	const { width, height } = canvas.getBoundingClientRect();
 	const ratio = Math.min(devicePixelRatio, 1.5, 1800 / Math.max(width, height));
 	draw(canvas, settings, width * ratio, height * ratio);
+}
+
+function strandStart(s: Settings, random: () => number) {
+	let x = random() * 1250 - 125;
+	let y = random() * 800 - 100;
+	if (s.cluster) {
+		const exponent = 1 + s.cluster / 100;
+		x = 500 + centered(x - 500, 625, exponent);
+		y = 300 + centered(y - 300, 400, exponent);
+	}
+	if (s.spreadX !== 100) {
+		x = 500 + ((x - 500) * s.spreadX) / 100;
+	}
+	if (s.spreadY !== 100) {
+		y = 300 + ((y - 300) * s.spreadY) / 100;
+	}
+	return [x, y] as const;
+}
+
+interface StrandFlow {
+	phase: number;
+	tilt: number;
+	freqX: number;
+	freqY: number;
+	bendX: number;
+	bendY: number;
+	cross: number;
+	heading: number;
+	steps: number;
+	twist: number;
+}
+
+const radiusSquared = (width * 0.3) ** 2;
+function trace(
+	ctx: CanvasRenderingContext2D,
+	point: { x: number; y: number },
+	{ phase, tilt, freqX, freqY, bendX, bendY, cross, heading, steps, twist }: StrandFlow,
+) {
+	let { x, y } = point;
+	ctx.beginPath();
+	ctx.moveTo(x, y);
+	for (let j = 0; j < steps; j++) {
+		let angle =
+			bendX * sin(x * freqX + phase) +
+			bendY * cos(y * freqY + tilt) +
+			cross * sin((x + y) * 0.009) +
+			heading;
+		if (twist) {
+			angle += twist * Math.exp(-((x - width / 2) ** 2 + (y - height / 2) ** 2) / radiusSquared);
+		}
+		x += 3 * cos(angle);
+		y += 3 * sin(angle);
+		ctx.lineTo(x, y);
+	}
+	ctx.stroke();
 }

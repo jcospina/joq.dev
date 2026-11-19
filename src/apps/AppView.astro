@@ -8,7 +8,9 @@ const views = import.meta.glob<AstroComponentFactory>("./*/View.astro", {
 });
 const { app } = Astro.props as { app: AppDefinition };
 const View = views[`./${app.view}/View.astro`];
-if (!View) throw new Error(`Missing view: ${app.view}`);
+if (!View) {
+	throw new Error(`Missing view: ${app.view}`);
+}
 ---
 
 <View app={app} />

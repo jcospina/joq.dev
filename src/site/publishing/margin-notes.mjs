@@ -7,15 +7,22 @@ export const marginNotes = defineHastPlugin({
 		filter: ["blockquote"],
 		visit(node, ctx) {
 			const paragraph = node.children.find((child) => child.type === "element");
-			if (paragraph?.type !== "element" || paragraph.tagName !== "p") return;
+			if (paragraph?.type !== "element" || paragraph.tagName !== "p") {
+				return;
+			}
 			const first = paragraph.children[0];
-			if (first?.type !== "text" || !/^\[!MARGIN\](?:\r?\n|$)/.test(first.value)) return;
+			if (first?.type !== "text" || !/^\[!MARGIN\](?:\r?\n|$)/.test(first.value)) {
+				return;
+			}
 			const remainder = first.value.replace(/^\[!MARGIN\](?:\r?\n)?/, "");
 			ctx.setField(node, "tagName", "aside");
 			ctx.setProperty(node, "className", ["margin-note"]);
 			ctx.setProperty(node, "ariaLabel", "Margin note");
-			if (paragraph.children.length === 1 && !remainder.trim()) ctx.removeNode(paragraph);
-			else ctx.setField(first, "value", remainder);
+			if (paragraph.children.length === 1 && !remainder.trim()) {
+				ctx.removeNode(paragraph);
+			} else {
+				ctx.setField(first, "value", remainder);
+			}
 		},
 	},
 });

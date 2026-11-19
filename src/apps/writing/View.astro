@@ -1,13 +1,20 @@
 ---
+import Window from "../../components/desktop/Window.astro";
 import { getPublishedArticles } from "../../site/publishing/articles";
 
 const articles = await getPublishedArticles();
-
-import Window from "../../components/desktop/Window.astro";
 ---
 
-<Window id="writing" title="Writing" icon="writing" classes="window-writing">
-	<div class="writing-content" data-writing-index>
+<Window
+	id="writing"
+	title="Writing"
+	icon="writing"
+	classes="window-writing"
+>
+	<div
+		class="writing-content"
+		data-writing-index
+	>
 		<h1 class="sr-only">Writing</h1>
 		<small class="meta">An open notebook</small>
 		{articles.length ? (
@@ -32,10 +39,25 @@ import Window from "../../components/desktop/Window.astro";
 				</p>
 			</>
 		)}
-		<button type="button" class="action" data-read>Try the reading view ↗</button>
+		<button
+			type="button"
+			class="action"
+			data-read
+		>
+			Try the reading view ↗
+		</button>
 	</div>
-	<article class="reading" data-reading-sample hidden>
-		<button type="button" data-back>← Back to writing</button>
+	<article
+		class="reading"
+		data-reading-sample
+		hidden
+	>
+		<button
+			type="button"
+			data-back
+		>
+			← Back to writing
+		</button>
 		<p class="meta">READING DEMONSTRATION · NOT A PUBLISHED ARTICLE</p>
 		<h3>A little space<br>for a good idea.</h3>
 		<p>

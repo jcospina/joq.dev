@@ -12,7 +12,8 @@ export const articleSchema = z
 
 export function articleId(entry: string) {
 	const id = entry.replace(/\.md$/, "");
-	if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id))
+	if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {
 		throw new Error(`${entry}: article filenames must use lowercase words separated by hyphens`);
+	}
 	return id;
 }
