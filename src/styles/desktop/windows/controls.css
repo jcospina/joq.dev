@@ -1,12 +1,7 @@
 .tidepool {
 	--control-size: 28px;
-	--control-radius: 50%;
 	--control-gap: 5px;
-	--control-icon-size: 13px;
-	--control-surface: transparent;
-	--control-hover-surface: color-mix(in srgb, var(--paper) 40%, transparent);
-	--control-shadow: inset 0 0 0 1px #b4ae9855;
-	--control-pressed-shadow: inset 0 2px 3px var(--depth-color);
+	--control-icon-size: 16px;
 }
 .window-actions {
 	display: flex;
@@ -18,27 +13,25 @@
 	width: var(--control-size);
 	height: var(--control-size);
 	border: 0;
-	border-radius: var(--control-radius);
+	border-radius: 50%;
 	padding: 0;
 	display: grid;
 	place-items: center;
-	background: var(--control-surface);
-	box-shadow: var(--control-shadow);
-	color: var(--muted);
+	background: transparent;
 }
 .tidepool .window-actions button:hover {
-	background: var(--control-hover-surface);
-	color: var(--ink);
-}
-.tidepool .window-actions button[data-close]:hover {
-	color: var(--danger);
+	background: color-mix(in srgb, var(--ink) 12%, transparent);
 }
 .tidepool .window-actions button:active {
-	box-shadow: var(--control-pressed-shadow);
+	background: color-mix(in srgb, var(--ink) 20%, transparent);
 }
 .window-actions .app-glyph {
 	width: var(--control-icon-size);
 	height: var(--control-icon-size);
+}
+.window-actions [data-maximize][aria-pressed="false"] .app-glyph:last-child,
+.window-actions [data-maximize][aria-pressed="true"] .app-glyph:first-child {
+	display: none;
 }
 [data-pointer-focus] .window :is([data-drag], [data-resize]):focus {
 	outline: none;

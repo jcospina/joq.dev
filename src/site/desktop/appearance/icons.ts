@@ -4,7 +4,7 @@ import { icons } from "@iconify-json/ph";
 
 const roles: Record<string, string> = {
 	about: "user-circle",
-	writing: "pen-nib",
+	writing: "book-bookmark",
 	document: "file-text",
 	apps: "squares-four",
 	"portrait-solid": "user-circle",
@@ -14,18 +14,19 @@ const roles: Record<string, string> = {
 export const systemIcons = [
 	"document",
 	"sliders-horizontal",
-	"caret-down",
 	"sun",
 	"moon",
-	"arrows-out-simple",
-	"x",
+	"arrows-out-simple-bold",
+	"arrows-in-simple-bold",
+	"x-bold",
 ];
 
 export function phosphorIcon(role: string) {
-	const name = `${(roles[role] ?? role).replace(/-duotone$/, "")}-duotone`;
+	const icon = roles[role] ?? role;
+	const name = /-(bold|duotone)$/.test(icon) ? icon : `${icon}-duotone`;
 	const glyph = icons.icons[name] ?? icons.icons[icons.aliases?.[name]?.parent ?? ""];
 	if (!glyph) {
-		throw new Error(`Unknown Phosphor Duotone icon: ${role}`);
+		throw new Error(`Unknown Phosphor icon: ${role}`);
 	}
 	const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${glyph.width ?? icons.width} ${glyph.height ?? icons.height}">${glyph.body}</svg>`;
 	const hash = createHash("sha256").update(svg).digest("hex").slice(0, 12);

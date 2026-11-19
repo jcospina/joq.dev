@@ -24,7 +24,7 @@ for (const [width, height] of [
 			await page.mouse.up();
 			const bounds = await win.boundingBox();
 			if (!bounds) {
-				throw new Error("Writing window is missing");
+				throw new Error("Blog window is missing");
 			}
 			return bounds;
 		}
@@ -32,8 +32,10 @@ for (const [width, height] of [
 		expect(topLeft.x).toBe(0);
 		expect(topLeft.y).toBe(bar.y + bar.height);
 		const bottomRight = await dragTo(width - 1, height - 1);
+		const desktop = await page.locator("#desktop").boundingBox();
+		assert.ok(desktop);
 		expect(bottomRight.x + bottomRight.width).toBe(width);
-		expect(bottomRight.y + bottomRight.height).toBe(height);
+		expect(bottomRight.y + bottomRight.height).toBe(desktop.y + desktop.height);
 	});
 }
 
@@ -49,6 +51,7 @@ test("About and both bars paint the correct state on first visit and reload", as
 
 	// Hold the deferred client so the server-rendered window can be checked before startup.
 	const about = page.locator(".window-about");
+	const aboutTask = page.locator('[data-app="about"]');
 	const start = await pauseClient(page);
 	await page.goto("/", { waitUntil: "commit" });
 	await expect(about).toBeVisible();
@@ -66,12 +69,18 @@ test("About and both bars paint the correct state on first visit and reload", as
 	const html = page.locator("html");
 	await expect(html).toHaveClass("desktop-ready");
 	await checkReadyBars(page, true);
+	await expect(aboutTask).not.toHaveCSS("box-shadow", "none");
 	expect(await bounds()).toEqual(initialBounds);
 	await expect(html).not.toHaveAttribute("data-observed-motion");
 	await page.unroute("**/*.js");
 
 	await about.locator("[data-close]").click();
-	await expect(page.locator('[data-app="about"]')).toHaveAccessibleName("Open About me");
+	await expect(aboutTask).toHaveAccessibleName("Open About me");
+	await expect(aboutTask).toHaveCSS("box-shadow", "none");
+	await expect(aboutTask).toBeFocused();
+	await page.locator("#daylight").focus();
+	await page.keyboard.press("F6");
+	await expect(aboutTask).toBeFocused();
 	const resume = await pauseClient(page);
 	await page.reload({ waitUntil: "commit" });
 	await expect(about).toBeAttached();
@@ -81,13 +90,14 @@ test("About and both bars paint the correct state on first visit and reload", as
 	await expect(html).toHaveClass("desktop-ready");
 	await expect(about).toHaveCount(0);
 	await checkReadyBars(page, false);
+	await expect(aboutTask).toHaveCSS("box-shadow", "none");
 	await expect(html).not.toHaveAttribute("data-observed-motion");
-	await page.locator('[data-app="about"]').click();
+	await aboutTask.click();
 	await expect(about).toBeVisible();
 	await expect(html).toHaveAttribute("data-observed-motion", "");
 });
 
-test("production apps retain routes, reading view, and taskbar actions", async ({ page }) => {
+test("production apps retain routes and taskbar actions", async ({ page }) => {
 	const errors: string[] = [];
 	page.on("pageerror", (error) => errors.push(error.message));
 	await page.goto("/");
@@ -95,8 +105,7 @@ test("production apps retain routes, reading view, and taskbar actions", async (
 	await expect(page.locator(".window-about")).toBeVisible();
 	await page.locator('[data-app="writing"]').click();
 	await expect(page).toHaveURL(/\/blog\/$/);
-	await page.getByRole("button", { name: "Try the reading view" }).click();
-	await expect(page.locator("[data-reading-sample]")).toBeVisible();
+	await expect(page.getByRole("region", { name: "Blog", exact: true })).toBeVisible();
 	await page.reload();
 	await expect(page.locator("[data-window]")).toHaveCount(2);
 	await page.locator('[data-app="about"]').click();
@@ -162,18 +171,17 @@ test("desktop scene renders with no missing local assets", async ({ page }) => {
 	});
 	await page.goto("/");
 	await page.locator('[data-app="writing"]').click();
-	await expect(page.locator(".window-writing [data-read]")).toBeVisible();
+	await expect(page.locator(".window-writing .writing-content")).toBeVisible();
 	await page.waitForFunction(() =>
 		[...document.querySelectorAll(".window")]
 			.flatMap((el) => el.getAnimations())
 			.every((animation) => animation.playState === "finished"),
 	);
 	const mask = await page
-		.locator(".app-glyph")
-		.first()
+		.locator('[data-light-to="0"] .app-glyph')
 		.evaluate((el) => getComputedStyle(el).maskImage);
 	expect(mask).not.toBe("none");
-	expect(mask).toContain("/icons/phosphor/caret-down-duotone.");
+	expect(mask).toContain("/icons/phosphor/sun-duotone.");
 	const about = await page.locator(".window-about").boundingBox();
 	const desktop = await page.locator(".desktop").boundingBox();
 	assert.ok(desktop);
@@ -182,9 +190,35 @@ test("desktop scene renders with no missing local assets", async ({ page }) => {
 	expect(failures).toEqual([]);
 });
 
-for (const width of [320, 1440]) {
-	test(`Large print keeps app targets reachable at ${width}px`, async ({ page }) => {
-		await page.setViewportSize({ width, height: 900 });
+test("the theme slider and Bogotá clock fit at every header breakpoint", async ({ page }) => {
+	await page.goto("/");
+	const bar = page.locator(".world-bar");
+	const slider = bar.getByRole("slider");
+	const clock = bar.locator("time");
+	await expect(page.locator("#launcher-toggle, #launcher")).toHaveCount(0);
+	await expect(clock).toHaveText(/^BOG \d\d:\d\d$/);
+	const controls = [bar.getByRole("link"), ...(await bar.getByRole("button").all()), slider, clock];
+	for (const width of [320, 390, 700, 701, 767, 768, 1000, 1001, 1100, 1101, 1440]) {
+		await page.setViewportSize({ width, height: 800 });
+		for (const control of controls) {
+			await expect(control).toBeInViewport({ ratio: 1 });
+		}
+		await expect(slider, `Theme slider at ${width}px`).toHaveCSS(
+			"width",
+			width < 768 ? "88px" : "176px",
+		);
+	}
+});
+
+for (const [width, height, buttonWidth, buttonHeight, barHeight] of [
+	[320, 640, 104, 44, 58],
+	[1440, 900, 116, 48, 68],
+	[3840, 2160, 140, 56, 82],
+] as const) {
+	test(`Taskbar shows icons and labels and fits a ${width} × ${height} viewport`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width, height });
 		await page.emulateMedia({ reducedMotion: "reduce" });
 		// Old lab preferences must not bring back removed layouts.
 		await page.addInitScript(() => localStorage.setItem("joq-desktop-dock", "quest-borderless"));
@@ -192,34 +226,35 @@ for (const width of [320, 1440]) {
 		await expect(
 			page.locator("[data-appearance], [data-variant], .quest-paint, .story-art"),
 		).toHaveCount(0);
-		await expect(page.locator(".dock-app")).toHaveCount(2);
-		for (const button of await page.locator(".dock-app").all()) {
-			const box = await button.boundingBox();
-			if (!box) {
-				throw new Error("Missing app target");
-			}
-			expect(box.x).toBeGreaterThanOrEqual(0);
-			expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
-			expect(box.y + box.height).toBeLessThanOrEqual(901);
-			expect(box.height).toBeGreaterThanOrEqual(44);
+		const dock = page.getByRole("navigation", { name: "Taskbar" });
+		await expect(dock).toHaveCSS("height", `${barHeight}px`);
+		const buttons = dock.getByRole("button");
+		await expect(buttons).toHaveCount(2);
+		for (const button of await buttons.all()) {
+			await expect(button).toHaveCSS("width", `${buttonWidth}px`);
+			await expect(button).toHaveCSS("height", `${buttonHeight}px`);
+			await expect(button.locator(".app-glyph")).toBeInViewport({ ratio: 1 });
+			await expect(button.locator(".dock-label")).toBeInViewport({ ratio: 1 });
 		}
-		const about = await page.locator('[data-app="about"]').boundingBox();
-		const writing = await page.locator('[data-app="writing"]').boundingBox();
-		assert.ok(about);
-		assert.ok(writing);
-		expect(about.height).toBe(56);
-		expect(about.width).toBeGreaterThan(writing.width);
-		await expect(page.locator('[data-app="about"]')).toHaveAttribute("data-named", "");
+		const initialBounds = await dock.boundingBox();
+		await expect(page.locator('[data-app="about"]')).toHaveAttribute("aria-current", "true");
 		await page.locator('[data-app="writing"]').click();
 		await expect(page.locator(".window-writing")).toBeVisible();
-		await expect(page.locator('[data-app="writing"]')).toHaveAccessibleName("Focus Writing");
+		await expect(page.locator('[data-app="writing"]')).toHaveAccessibleName("Focus Blog");
+		await expect(page.locator('[data-app="writing"]')).toHaveAttribute("aria-current", "true");
+		expect(await dock.boundingBox()).toEqual(initialBounds);
 		await page.locator('[data-app="writing"]').click();
 		await expect(page.locator(".window-writing .window-actions button")).toHaveCount(2);
 		await page.locator(".window-writing [data-maximize]").click();
 		await expect(page.locator(".window-writing")).toHaveClass(/maximized/);
 		await expect(page.locator(".window-writing")).toBeVisible();
+		if (buttonHeight === 44) {
+			const win = await page.locator(".window-writing").boundingBox();
+			assert.ok(win && initialBounds);
+			expect(win.y + win.height).toBeLessThanOrEqual(initialBounds.y);
+		}
 		await page.locator(".window-writing [data-close]").click();
-		await page.screenshot({ path: `test-results/large-print-${width}.png` });
+		await page.screenshot({ path: `test-results/taskbar-${width}.png` });
 	});
 }
 

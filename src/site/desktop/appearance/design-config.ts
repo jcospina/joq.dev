@@ -1,5 +1,8 @@
 /* Palette, light and window motion shared by server rendering and the browser.
    CSS materials and component dimensions: styles/desktop/theme.css and the component stylesheets. */
+export const amber300 = "#efbd6f";
+export const carbon950 = "#171f21";
+
 export const day = {
 	ground: "#d5dee5",
 	sky: "#e4edf4",
@@ -14,15 +17,15 @@ export const dusk = {
 	paper: "#303934",
 	well: "#26302b",
 	highlight: "#303b33",
-	accent: "#efbd6f",
+	accent: amber300,
 };
 export const night = {
-	ground: "#171f21",
+	ground: carbon950,
 	sky: "#1d292a",
 	paper: "#273435",
 	well: "#22302f",
 	highlight: "#293636",
-	accent: "#efbd6f",
+	accent: amber300,
 };
 export const nightLines = {
 	ground: "rgb(104 107.5 102)",
@@ -32,10 +35,11 @@ export const nightLines = {
 	highlight: "rgb(139.5 140.5 128)",
 	accent: "rgb(178 129 69.5)",
 };
+export const sunset = { at: 0.6, ground: "#70634c", sky: "#908064" } as const;
 export const skyStops = [
 	{ at: 0, ground: day.ground, sky: day.sky },
 	{ at: 0.35, ground: "#c2ac86", sky: "#d5ba8c" },
-	{ at: 0.6, ground: "#70634c", sky: "#908064" },
+	sunset,
 	{ at: 1, ground: night.ground, sky: night.sky },
 ] as const;
 export const lightConfig = {

@@ -59,24 +59,25 @@ test("the live lab uses the production desktop and window material", async ({ pa
 	await expect(content).toHaveCSS("box-shadow", /0px 0\.9px 2\.7px -0\.3px inset/);
 	await expect(content).toHaveCSS("margin", "2px 12px 12px");
 
-	await page.goto("/lab/");
+	const labPath = "/lab/?study=tabler&samples=12";
+	await page.goto(labPath);
 	await expect(page.locator("iframe")).toHaveCount(0);
-	const specimen = page.getByRole("region", { name: "Design lab", exact: true });
+	const lab = page.getByRole("region", { name: "Design lab", exact: true });
 	expect(await chrome(page.locator(".world > .tide-dock"))).toEqual(productionChrome);
-	await expect(specimen.getByText("No active experiment.")).toBeVisible();
-	await expect(specimen.locator(".window-content")).toHaveCSS("margin", "2px 12px 12px");
+	await expect(lab.getByText("No active experiment.")).toBeVisible();
+	await expect(lab.locator(".window-content")).toHaveCSS("margin", "2px 12px 12px");
 	for (const side of ["day", "night"]) {
-		await expect(specimen.locator(".window-content")).toHaveCSS(`--${side}-surface`, "transparent");
+		await expect(lab.locator(".window-content")).toHaveCSS(`--${side}-surface`, "transparent");
 	}
-	await expect(specimen).toHaveCSS("backdrop-filter", "blur(30px) saturate(1.5)");
+	await expect(lab).toHaveCSS("backdrop-filter", "blur(30px) saturate(1.5)");
 	await media.send("Emulation.setEmulatedMedia", {
 		features: [{ name: "prefers-reduced-transparency", value: "reduce" }],
 	});
-	await expect(specimen).toHaveCSS("--glass-day-opacity", "100%");
+	await expect(lab).toHaveCSS("--glass-day-opacity", "100%");
 	await page.locator('.world > .tide-dock [data-open="/blog/"]').click();
 	await expect(page.locator(".window-writing")).toBeVisible();
-	await expect(page).toHaveURL(/\/lab\/$/);
-	await expect(specimen).toHaveCSS("--glass-night-opacity", "100%");
+	await expect(page).toHaveURL(labPath);
+	await expect(lab).toHaveCSS("--glass-night-opacity", "100%");
 });
 
 const hash = async (canvas: Locator) =>
@@ -106,50 +107,20 @@ test("the untouched lab shows the main desktop wallpaper across viewport sizes",
 	}
 });
 
-test("Phosphor Duotone follows each app from its launcher into its window", async ({ page }) => {
+test("Phosphor Duotone follows each app from the taskbar into its window", async ({ page }) => {
 	await page.goto("/");
-	for (const [id, role] of [
-		["about", "user-circle"],
-		["writing", "pen-nib"],
-	]) {
+	for (const [id, title, role] of [
+		["about", "About me", "user-circle"],
+		["writing", "Blog", "book-bookmark"],
+	] as const) {
 		const button = page.locator(`.world > .tide-dock [data-app="${id}"]`);
+		await expect(button.locator(".dock-label")).toHaveText(title);
 		await button.click();
-		const glyphs = [
-			button.locator(".app-glyph"),
-			page.locator(`.window-${id} [data-drag] > .app-glyph`),
-			page.locator(`#launcher a[href="${await button.getAttribute("data-open")}"] .app-glyph`),
-		];
+		const win = page.locator(`.window-${id}`);
+		await expect(win).toHaveAccessibleName(title);
+		const glyphs = [button.locator(".app-glyph"), win.locator("[data-drag] > .app-glyph")];
 		for (const glyph of glyphs) {
 			await expect(glyph).toHaveCSS("mask-image", new RegExp(`/icons/phosphor/${role}-duotone\\.`));
 		}
 	}
-	await page.goto("/lab/?study=tabler&samples=12");
-	await expect(page.getByText("No active experiment.")).toBeVisible();
-	await page.getByRole("link", { name: "Open the desktop specimen" }).click();
-	await expect(page.getByRole("heading", { name: "Phosphor Duotone" })).toBeAttached();
-});
-
-test("taskbar finish persists across reloads and affects only the dock", async ({ page }) => {
-	await page.emulateMedia({ reducedMotion: "reduce" });
-	await page.goto("/");
-	const bar = page.locator(".world > .tide-dock");
-	const win = page.locator(".window-about");
-	const filter = (el: Locator) => el.evaluate((node) => getComputedStyle(node).backdropFilter);
-	const windowMaterial = await filter(win);
-	const original = await filter(bar);
-	const bounds = await bar.boundingBox();
-	const art = await hash(page.locator(".desktop-wallpaper"));
-	await page.getByRole("button", { name: "Open applications" }).click();
-	const surface = page.getByRole("group", { name: "Taskbar surface" });
-	const glass = surface.getByRole("button", { name: "Glass", exact: true });
-	await glass.click();
-	await expect(bar).toHaveCSS("backdrop-filter", "blur(4px) saturate(1.6)");
-	await expect(win).toHaveCSS("backdrop-filter", windowMaterial);
-	expect(await bar.boundingBox()).toEqual(bounds);
-	expect(await hash(page.locator(".desktop-wallpaper"))).toBe(art);
-	await page.reload();
-	await page.getByRole("button", { name: "Open applications" }).click();
-	await expect(glass).toHaveAttribute("aria-pressed", "true");
-	await surface.getByRole("button", { name: "Afterglow" }).click();
-	await expect(bar).toHaveCSS("backdrop-filter", original);
 });

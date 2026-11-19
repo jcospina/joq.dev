@@ -1,21 +1,20 @@
 ---
 import Window from "../../components/desktop/Window.astro";
 import { getPublishedArticles } from "../../site/publishing/articles";
+import type { AppDefinition } from "../types";
 
+const { app } = Astro.props as { app: AppDefinition };
 const articles = await getPublishedArticles();
 ---
 
 <Window
-	id="writing"
-	title="Writing"
-	icon="writing"
+	id={app.id}
+	title={app.title}
+	icon={app.icon}
 	classes="window-writing"
 >
-	<div
-		class="writing-content"
-		data-writing-index
-	>
-		<h1 class="sr-only">Writing</h1>
+	<div class="writing-content">
+		<h1 class="sr-only">{app.title}</h1>
 		<small class="meta">An open notebook</small>
 		{articles.length ? (
 			<nav aria-label="Published writing">
@@ -39,35 +38,5 @@ const articles = await getPublishedArticles();
 				</p>
 			</>
 		)}
-		<button
-			type="button"
-			class="action"
-			data-read
-		>
-			Try the reading view ↗
-		</button>
 	</div>
-	<article
-		class="reading"
-		data-reading-sample
-		hidden
-	>
-		<button
-			type="button"
-			data-back
-		>
-			← Back to writing
-		</button>
-		<p class="meta">READING DEMONSTRATION · NOT A PUBLISHED ARTICLE</p>
-		<h3>A little space<br>for a good idea.</h3>
-		<p>
-			This is a sample reading view. It lets you explore the measure of a line, the rhythm between
-			paragraphs, and how the interface gets out of the way.
-		</p>
-		<p>
-			A personal website can be a place to return to. Somewhere for unfinished thoughts, small
-			discoveries, and the things that are worth a closer look.
-		</p>
-		<p>You can maximize this window, or move it somewhere that feels right.</p>
-	</article>
 </Window>

@@ -3,9 +3,16 @@ import AppView from "../apps/AppView.astro";
 import { apps, registry } from "../apps/catalog";
 import type { AppDefinition } from "../apps/types";
 import Dock from "../components/desktop/Dock.astro";
-import Icon from "../components/desktop/Icon.astro";
 import MenuBar from "../components/desktop/MenuBar.astro";
+import StatusContent from "../components/desktop/StatusContent.astro";
 import Window from "../components/desktop/Window.astro";
+import {
+	amber300,
+	carbon950,
+	day,
+	lightConfig,
+	sunset,
+} from "../site/desktop/appearance/design-config";
 import { paletteAt } from "../site/desktop/appearance/palette";
 import "../styles/desktop/index.css";
 
@@ -24,7 +31,18 @@ const canonical = new URL(path, "https://joq.dev");
 ---
 
 <!doctype html>
-<html lang="en">
+<html
+	lang="en"
+	style={{
+		"--page-ink": lightConfig.ink.day,
+		"--page-ground": day.ground,
+		"--focus": day.accent,
+		"--ag-amber-300": amber300,
+		"--ag-carbon-950": carbon950,
+		"--sky-sunset": sunset.sky,
+		"--sunset-progress": sunset.at,
+	}}
+>
 	<head>
 		<meta charset="utf-8">
 		<meta
@@ -36,6 +54,7 @@ const canonical = new URL(path, "https://joq.dev");
 			name="description"
 			content={app.description}
 		>
+		{app.kind === "status" && <meta name="robots" content="noindex" data-status-robots>}
 		<link
 			rel="canonical"
 			href={canonical}
@@ -85,9 +104,9 @@ const canonical = new URL(path, "https://joq.dev");
 			id="desktop-help"
 			class="sr-only"
 		>
-			Use Applications or the taskbar to switch windows. F6 cycles windows; Shift F6 cycles
-			backwards. Arrow keys on a title bar move its window; Enter maximizes. Arrow keys on the
-			resize handle resize. Escape closes menus.
+			Use the taskbar to switch windows. Press F6 to cycle forwards and Shift+F6 to cycle backwards.
+			On a title bar, use the arrow keys to move the window or press Enter to maximize it. Use the
+			arrow keys on the resize handle to resize the window.
 		</p>
 		<main
 			id="experience"
@@ -118,38 +137,6 @@ const canonical = new URL(path, "https://joq.dev");
 				>
 					<slot name="initial-window">{!workspaceApp && <AppView app={app} />}</slot>
 				</div>
-				<nav
-					id="launcher"
-					class="launcher"
-					aria-label="Applications"
-					hidden
-				>
-					{apps
-						.filter((app) => app.launcher)
-						.map((app) => (
-							<a href={app.path} data-app>
-								<Icon name={app.icon} />
-								<span>{app.title}</span>
-							</a>
-						))}
-					<fieldset class="taskbar-surface">
-						<legend>Taskbar surface</legend>
-						<button
-							type="button"
-							data-surface-choice="current"
-							aria-pressed="true"
-						>
-							Afterglow
-						</button>
-						<button
-							type="button"
-							data-surface-choice="glass"
-							aria-pressed="false"
-						>
-							Glass
-						</button>
-					</fieldset>
-				</nav>
 				<Dock />
 				<nav
 					id="tasks"
@@ -182,6 +169,34 @@ const canonical = new URL(path, "https://joq.dev");
 				><p role="status">Loading…</p></Window
 			></template
 		>
+		<template id="window-error-template">
+			<Window
+				content={false}
+				id="load-error"
+				title="Loading error"
+				icon="warning-circle"
+				classes="window-status"
+			>
+				<StatusContent
+					code="ERR"
+					title="Couldn’t load this page"
+					message="Try again or open the page directly."
+				>
+					<button
+						type="button"
+						class="action"
+						data-retry
+					>
+						Retry
+					</button>
+					<a
+						href="/"
+						data-native
+						>Open as a page</a
+					>
+				</StatusContent>
+			</Window>
+		</template>
 
 		<script
 			id="app-registry"

@@ -6,13 +6,17 @@ export interface DesktopOptions {
 	root: HTMLElement | Document;
 	desktop: HTMLElement;
 	tasks: HTMLElement;
-	launcher: HTMLElement;
-	toggle: HTMLButtonElement;
+	launcher?: HTMLElement;
+	toggle?: HTMLButtonElement;
+	/** Focus target when there is no active window. */
+	focusFallback?: HTMLElement;
 	status: HTMLElement;
 	apps: readonly AppDefinition[];
 	initialPath?: string;
 	initialWindow?: HTMLElement | null;
 	windowTemplate?: HTMLTemplateElement;
+	/** Optional failure window with a [data-retry] button and a [data-native] link. */
+	errorTemplate?: HTMLTemplateElement;
 	/** Return a fresh, detached window element. Respect the signal where possible. */
 	load(app: AppDefinition, signal: AbortSignal): Promise<HTMLElement>;
 	/** Attach app behavior; returned cleanup runs on replacement, close, and destroy. */

@@ -6,7 +6,7 @@ import { DesktopView } from "./desktop-view";
 import { query } from "./dom";
 import { rect } from "./geometry";
 import type { DesktopOptions } from "./types";
-import { failedWindow, loadingWindow } from "./window-content";
+import { cloneWindow, failedWindow } from "./window-content";
 
 let instanceSequence = 0;
 
@@ -89,7 +89,10 @@ export class Desktop {
 
 	focusActive() {
 		const node = this.state.active ? this.view.nodes.get(this.state.active) : undefined;
-		(node ? query("[data-drag]", node) : this.options.toggle).focus({ preventScroll: true });
+		const { focusFallback, toggle, desktop } = this.options;
+		(node ? query("[data-drag]", node) : (focusFallback ?? toggle ?? desktop)).focus({
+			preventScroll: true,
+		});
 	}
 
 	#metadata() {
@@ -106,10 +109,11 @@ export class Desktop {
 		return { ...historyRecord(this.window.history.state), desktop: this.state };
 	}
 
-	#save(push = false) {
+	#save(push = false, preserveUrl = false) {
 		const { history, location } = this.window;
 		if (this.useHistory && push) {
-			history.pushState(this.historyData(), "", this.active()?.path ?? "/");
+			const url = preserveUrl ? location.href : (this.active()?.path ?? "/");
+			history.pushState(this.historyData(), "", url);
 		} else if (this.useHistory) {
 			history.replaceState(this.historyData(), "", location.href);
 		}
@@ -134,9 +138,10 @@ export class Desktop {
 		if (next === this.state) {
 			return;
 		}
+		const sameActive = next.active === this.state.active;
 		this.state = next;
 		this.#render(true);
-		this.#save(push);
+		this.#save(push, sameActive);
 		if (focus) {
 			this.focusActive();
 		}
@@ -207,7 +212,7 @@ export class Desktop {
 		if (signal.aborted || !this.#hasWindow(win.id)) {
 			return;
 		}
-		const node = loadingWindow(this.options.windowTemplate, this.#app(win).title);
+		const node = cloneWindow(this.options.windowTemplate, this.#app(win).title);
 		if (node) {
 			this.#present(win, node, motion);
 			if (this.state.active === win.id) {
@@ -228,11 +233,12 @@ export class Desktop {
 
 	#showFailure(win: DesktopWindow, motion: boolean) {
 		const app = this.#app(win);
-		const node = failedWindow(this.window.document, app, () => {
+		const retry = () => {
 			this.view.nodes.get(win.id)?.remove();
 			this.view.nodes.delete(win.id);
 			void this.#load(win);
-		});
+		};
+		const node = failedWindow(this.window.document, app, retry, this.options.errorTemplate);
 		this.#present(win, node, motion);
 		this.focusActive();
 		this.options.status.textContent = `Could not open ${app.title}`;
@@ -254,6 +260,9 @@ export class Desktop {
 
 	closeLauncher(restore = false) {
 		const { launcher, toggle } = this.options;
+		if (!launcher || !toggle) {
+			return;
+		}
 		if (!launcher.hidden) {
 			launcher.hidden = true;
 			toggle.setAttribute("aria-expanded", "false");

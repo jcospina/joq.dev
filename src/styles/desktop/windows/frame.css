@@ -20,7 +20,7 @@
 	display: flex;
 	flex-direction: column;
 	min-width: min(280px, 100%);
-	min-height: 200px;
+	min-height: min(200px, 100%);
 	isolation: isolate;
 	border-radius: var(--window-radius);
 	box-shadow: var(--window-shadow);
@@ -82,15 +82,13 @@
 	border-radius: var(--content-radius);
 	box-shadow: var(--content-shadow);
 }
-.window-content:has(.reading:not([hidden])),
-.window-article .window-content,
-.window-specimen .window-content {
+.window-article .window-content {
 	--day-surface: var(--material-reading-day);
 	--night-surface: var(--material-reading-night);
 }
 @media (max-width: 700px) {
 	.tidepool {
-		--window-header-padding: 12px;
+		--window-header-padding: var(--ag-space-3);
 	}
 }
 .tidepool .window::after {

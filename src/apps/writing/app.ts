@@ -6,7 +6,7 @@ export default {
 		{
 			id: "writing",
 			path: "/blog/",
-			title: "Writing",
+			title: "Blog",
 			description: "Writing and field notes by Juan Camilo Ospina.",
 			icon: "writing",
 			launcher: true,

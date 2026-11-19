@@ -26,17 +26,16 @@ const lab = {
 		classes="window-design-lab"
 	>
 		<p>No active experiment.</p>
-		<p><a href="/specimen/">Open the desktop specimen ↗</a></p>
 	</Window>
 </DesktopLayout>
 
 <style>
 :global(.window-design-lab) {
-	top: 12px;
-	left: 12px;
-	width: min(320px, calc(100% - 24px));
+	top: var(--ag-space-3);
+	left: var(--ag-space-3);
+	width: min(320px, calc(100% - 2 * var(--ag-space-3)));
 }
 p {
-	margin: 16px;
+	margin: var(--ag-space-4);
 }
 </style>

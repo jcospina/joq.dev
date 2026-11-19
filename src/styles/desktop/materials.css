@@ -60,19 +60,7 @@
 	);
 }
 .tidepool
-	:is(
-		.window,
-		.world-bar,
-		.launcher,
-		.tide-dock,
-		.dock-app,
-		.window-content,
-		.desktop-caption,
-		.action,
-		.reading button,
-		.launcher a:hover,
-		.specimen-block button
-	) {
+	:is(.window, .world-bar, .tide-dock, .dock-app, .window-content, .desktop-caption, .action) {
 	background-image: radial-gradient(
 		circle at var(--lit-x) var(--lit-y),
 		var(--night-surface) calc(var(--night-radius) - var(--light-edge)),
@@ -84,14 +72,6 @@
 	--night-surface: var(--accent-night);
 	--day-ink: var(--accent-day-ink);
 	--night-ink: var(--accent-night-ink);
-}
-.tidepool :is(.writing-content .action, .reading button, .specimen-block button) {
-	--day-surface: var(--paper-day);
-	--night-surface: var(--paper-night);
-}
-.tidepool .launcher a:hover {
-	--day-surface: var(--highlight-day);
-	--night-surface: var(--highlight-night);
 }
 .tidepool .app-glyph {
 	display: inline-block;

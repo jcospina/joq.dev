@@ -1,5 +1,5 @@
 .tidepool {
-	--slider-width: 100px;
+	--slider-width: 176px;
 	--slider-height: 30px;
 	--slider-track-height: 4px;
 	--slider-track-radius: 9px;
@@ -7,19 +7,17 @@
 	--slider-thumb-border: 2px solid var(--paper);
 	--slider-thumb-shadow: 0 1px 5px var(--shadow-thumb);
 	--slider-day: var(--sky-day);
-	--slider-dusk: #908064;
+	--slider-dusk: var(--sky-sunset);
 	--slider-night: var(--ag-carbon-950);
 }
-fieldset.light-console {
+.tidepool .light-console {
 	border: 0;
 	padding: 0;
 	min-width: 0;
-}
-.tidepool .light-console {
 	display: flex;
 	align-items: center;
 	gap: 9px;
-	margin-left: auto;
+	margin: 0 0 0 auto;
 }
 .light-console .app-glyph {
 	width: 17px;
@@ -28,6 +26,7 @@ fieldset.light-console {
 #daylight {
 	appearance: none;
 	width: var(--slider-width);
+	min-width: 0;
 	height: var(--slider-height);
 	background: transparent;
 	cursor: ew-resize;
@@ -60,29 +59,28 @@ fieldset.light-console {
 	border-radius: 50%;
 	background: var(--ink);
 }
-.tidepool .world-bar .light-console button {
+.tidepool .light-console button {
+	background: transparent;
+	border: 0;
+	border-radius: 7px;
 	padding: 6px;
 	min-width: 28px;
 	min-height: 28px;
+	display: flex;
+	align-items: center;
 	justify-content: center;
 	color: var(--muted);
 }
-.tidepool .world-bar .light-console button[aria-pressed="true"] {
+.tidepool .light-console button[aria-pressed="true"] {
 	color: var(--ink);
 }
-@media (max-width: 700px) {
+@media (width < 768px) {
 	.tidepool {
-		--slider-width: 55px;
-	}
-	.tidepool .light-console {
-		gap: 0;
+		--slider-width: 88px;
 	}
 }
-@media (max-width: 380px) {
-	.tidepool {
-		--slider-width: 40px;
-	}
+@media (max-width: 700px) {
 	.tidepool .light-console {
-		flex-shrink: 0;
+		gap: 0;
 	}
 }

@@ -50,7 +50,9 @@ export function mountIllumination(world: HTMLElement) {
 		animateUntil = Math.max(animateUntil, performance.now() + duration);
 		schedule();
 	};
-	world.addEventListener("transitionrun", () => trackMotion(350), { signal: abort.signal });
+	world.addEventListener("transitionrun", (event) => trackMotion(transitionDuration(event)), {
+		signal: abort.signal,
+	});
 	world.addEventListener(
 		"windowmotion",
 		(event) => trackMotion((event as CustomEvent<number>).detail),
@@ -68,6 +70,20 @@ export function mountIllumination(world: HTMLElement) {
 		abort.abort();
 		cancelAnimationFrame(frame);
 	};
+}
+
+function transitionDuration(event: TransitionEvent) {
+	if (!(event.target instanceof Element)) {
+		return 0;
+	}
+	const transition = event.target
+		.getAnimations()
+		.find(
+			(animation) =>
+				animation instanceof CSSTransition && animation.transitionProperty === event.propertyName,
+		);
+	const endTime = transition?.effect?.getComputedTiming().endTime;
+	return typeof endTime === "number" ? endTime : 0;
 }
 
 function wrapText(world: HTMLElement) {
@@ -125,7 +141,7 @@ function observeSurfaces(
 
 function paintGeometry(world: HTMLElement) {
 	const targets =
-		"[data-lit-ink],.app-glyph,.window,.window-content,.world-bar,.launcher,.tide-dock,.action,.reading button,.dock-app,.desktop-caption,.launcher a,.specimen button";
+		"[data-lit-ink],.app-glyph,.window,.window-content,.world-bar,.tide-dock,.action,.dock-app,.desktop-caption";
 	const area = world.getBoundingClientRect();
 	const x = area.left - lightConfig.originOffset,
 		y = area.top - lightConfig.originOffset;

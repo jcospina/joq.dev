@@ -11,7 +11,7 @@ export default defineConfig({
 		trace: "retain-on-failure",
 	},
 	webServer: {
-		command: "vite preview --outDir dist --host 127.0.0.1 --port 14323 --strictPort",
+		command: "npm run preview -- --host 127.0.0.1 --port 14323 --ignore-lock",
 		url: "http://127.0.0.1:14323",
 		reuseExistingServer: false,
 	},

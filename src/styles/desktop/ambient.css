@@ -17,7 +17,11 @@
 	height: 100%;
 	pointer-events: none;
 	/* Past sunset, turn the dark day inks into highlights against the night sky. */
-	--strand-night: max(0, (var(--light-progress, 0) - 0.6) * 2.5);
+	--strand-night: max(
+		0,
+		(var(--light-progress, 0) - var(--sunset-progress)) /
+		(1 - var(--sunset-progress))
+	);
 	filter: sepia(var(--sun-warmth, 0)) invert(calc(0.94 * var(--strand-night)));
 	opacity: calc(1 - 0.84 * var(--light-progress, 0) + 0.84 * var(--strand-night));
 }

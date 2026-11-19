@@ -2,26 +2,21 @@
 import { apps } from "../../apps/catalog";
 import Icon from "./Icon.astro";
 
-interface Props {
-	embedded?: boolean;
-}
-const { embedded = false } = Astro.props;
 const destinations = apps.filter((app) => app.launcher);
 ---
 
 <nav
-	class:list={["tide-dock", embedded && "embedded-dock"]}
+	class="tide-dock"
 	aria-label="Taskbar"
 >
 	<div class="dock-destinations">
-		{destinations.map((app, index) => (
+		{destinations.map((app) => (
 			<button
 				type="button"
 				class="dock-app"
-				data-app={embedded ? undefined : app.id}
+				data-app={app.id}
 				data-name={app.title}
 				data-open={app.path}
-				data-named={index === 0 ? "" : undefined}
 				aria-label={`Open ${app.title}`}
 			>
 				<Icon name={app.icon} />
@@ -29,9 +24,4 @@ const destinations = apps.filter((app) => app.launcher);
 			</button>
 		))}
 	</div>
-	<output
-		class="dock-caption"
-		aria-live="off"
-		hidden
-	></output>
 </nav>

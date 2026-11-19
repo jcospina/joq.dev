@@ -1,0 +1,22 @@
+---
+import StatusContent from "../../components/desktop/StatusContent.astro";
+import Window from "../../components/desktop/Window.astro";
+import type { AppDefinition } from "../types";
+
+const { app } = Astro.props as { app: AppDefinition };
+---
+
+<Window
+	id={app.id}
+	title={app.title}
+	icon={app.icon}
+	classes="window-status"
+>
+	<StatusContent
+		code="404"
+		title={app.title}
+		message={app.description}
+	>
+		<a href="/blog/">Read the blog</a>
+	</StatusContent>
+</Window>

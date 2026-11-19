@@ -1,15 +1,6 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
+import { notFound } from "../apps/status/app";
+import DesktopLayout from "../layouts/DesktopLayout.astro";
 ---
 
-<BaseLayout
-	title="Page not found — joq.dev"
-	description="This page could not be found."
->
-	<main class="page-shell">
-		<h1>Page not found</h1>
-		<p>The address may have changed.</p>
-		<a href="/">Return to the desktop</a>
-		· <a href="/blog/">Read the blog</a>
-	</main>
-</BaseLayout>
+<DesktopLayout path={notFound.path} />

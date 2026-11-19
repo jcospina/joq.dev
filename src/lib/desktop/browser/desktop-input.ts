@@ -57,6 +57,18 @@ function operateWindow(api: Desktop, event: MouseEvent, button: HTMLElement, id:
 	}
 }
 
+function toggleLauncher(api: Desktop) {
+	const { launcher, toggle } = api.options;
+	if (!launcher || !toggle) {
+		return;
+	}
+	launcher.hidden = !launcher.hidden;
+	toggle.setAttribute("aria-expanded", String(!launcher.hidden));
+	if (!launcher.hidden) {
+		query("a", launcher).focus();
+	}
+}
+
 function click(api: Desktop, event: MouseEvent) {
 	const { target } = event;
 	if (!(target instanceof api.window.Element)) {
@@ -71,18 +83,13 @@ function click(api: Desktop, event: MouseEvent) {
 	if (!button) {
 		return;
 	}
-	const { toggle, launcher } = api.options;
 	if (button.dataset.open) {
 		api.open(button.dataset.open);
 	} else if (button.dataset.task) {
 		api.dispatch({ type: "focus", id: button.dataset.task });
 		api.focusActive();
-	} else if (button === toggle) {
-		launcher.hidden = !launcher.hidden;
-		toggle.setAttribute("aria-expanded", String(!launcher.hidden));
-		if (!launcher.hidden) {
-			query("a", launcher).focus();
-		}
+	} else if (button === api.options.toggle) {
+		toggleLauncher(api);
 	} else if (id) {
 		operateWindow(api, event, button, id);
 	}
@@ -98,7 +105,7 @@ function cycleFocus(api: Desktop, event: KeyboardEvent) {
 	if (next) {
 		api.dispatch({ type: "focus", id: next.id }, true, true);
 	} else {
-		api.options.toggle.focus();
+		api.focusActive();
 	}
 }
 
@@ -135,7 +142,7 @@ function keyboardGeometry(api: Desktop, event: KeyboardEvent, target: Element, n
 
 function keydown(api: Desktop, event: KeyboardEvent) {
 	delete api.options.desktop.dataset.pointerFocus;
-	if (event.key === "Escape" && !api.options.launcher.hidden) {
+	if (event.key === "Escape" && api.options.launcher?.hidden === false) {
 		api.closeLauncher(true);
 		return;
 	}
@@ -179,7 +186,7 @@ function pointerdown(api: Desktop, event: PointerEvent) {
 	if (!(target instanceof api.window.Element)) {
 		return;
 	}
-	if (!launcher.contains(target) && !toggle.contains(target)) {
+	if (launcher && toggle && !launcher.contains(target) && !toggle.contains(target)) {
 		api.closeLauncher();
 	}
 	const node = target.closest<HTMLElement>("[data-instance]");

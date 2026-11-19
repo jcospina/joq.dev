@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("real desktop slider, overlapping apps and specimen share the locked material", async ({
+test("the desktop slider lights overlapping apps and restores its value on reload", async ({
 	page,
 }) => {
 	const errors: string[] = [];
@@ -35,24 +35,6 @@ test("real desktop slider, overlapping apps and specimen share the locked materi
 			)
 			.toBeLessThan(1);
 	}
-	await page.goto("/specimen/");
-	await expect(page.locator(".window-specimen")).toBeVisible();
-	await expect(page.locator(".window-specimen")).toHaveAttribute("data-client-state", "ready");
-	await page.locator("[data-specimen-feedback]").click();
-	await expect(page.locator("[data-specimen-status]")).toHaveText(
-		"Done. Your action was received.",
-	);
-	await page.locator(".window-specimen [data-maximize]").click();
-	await expect(page.locator(".window-specimen")).toHaveClass(/maximized/);
-	expect(
-		await page
-			.locator(".window-specimen .window-content")
-			.evaluate((el) => el.scrollHeight > el.clientHeight),
-	).toBe(true);
-	await page
-		.locator(".window-specimen .window-content")
-		.evaluate((el) => (el.scrollTop = el.scrollHeight));
-	await expect(page.getByText("Reading specimen 16", { exact: false })).toBeVisible();
 	await page.reload();
 	await expect(page.locator("#daylight")).toHaveValue("100");
 	expect(errors).toEqual([]);
@@ -72,7 +54,7 @@ test("pointer sheen follows the system motion preference", async ({ page }) => {
 	await expect.poll(sheen).not.toBe("");
 });
 
-test("mobile keeps slider, dock and long reading usable at both endpoints", async ({ page }) => {
+test("mobile keeps the slider, dock, and Blog usable at both endpoints", async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto("/");
@@ -83,8 +65,7 @@ test("mobile keeps slider, dock and long reading usable at both endpoints", asyn
 		await expect(page.locator(".about-copy .action")).toBeInViewport();
 	}
 	await page.locator('[data-app="writing"]').click();
-	await page.locator("[data-read]").click();
-	await expect(page.locator("[data-reading-sample]")).toBeVisible();
+	await expect(page.locator(".window-writing .writing-content")).toBeVisible();
 	await page.locator(".window-writing [data-maximize]").click();
 	await expect(page.locator(".window-writing")).toHaveClass(/maximized/);
 	for (const button of await page.locator(".dock-app").all()) {
@@ -94,11 +75,11 @@ test("mobile keeps slider, dock and long reading usable at both endpoints", asyn
 
 test("closing a window makes it inert during its retreat animation", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "no-preference" });
-	await page.goto("/specimen/");
+	await page.goto("/blog/");
 	await expect(page.locator("html")).toHaveClass("desktop-ready");
 
-	const specimen = page.locator(".window-specimen");
-	const retreat = await specimen.evaluate((node) => {
+	const win = page.locator(".window-writing");
+	const retreat = await win.evaluate((node) => {
 		node.querySelector<HTMLElement>("[data-close]")?.click();
 		const effect = node.getAnimations()[0]?.effect as KeyframeEffect;
 		return {
@@ -108,7 +89,7 @@ test("closing a window makes it inert during its retreat animation", async ({ pa
 		};
 	});
 	expect(retreat).toEqual({ inert: true, duration: 150, end: "scale(0.8)" });
-	await expect(specimen).toHaveCount(0);
+	await expect(win).toHaveCount(0);
 });
 
 test("Soft Buoyancy uses the locked hover and press distances and respects reduced motion", async ({
@@ -127,4 +108,34 @@ test("Soft Buoyancy uses the locked hover and press distances and respects reduc
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await expect(control).toHaveCSS("translate", "none");
 	await expect(control).toHaveCSS("scale", "none");
+});
+
+test("the light field follows a control for its full CSS transition", async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await page.goto("/");
+	await expect(page.locator("html")).toHaveClass("desktop-ready");
+	await page.locator(".world").evaluate((world: HTMLElement) => {
+		world.style.setProperty("--motion-control-duration", "1.2s");
+		world.style.setProperty("--control-hover-offset", "-20px");
+		world.style.setProperty("--control-hover-scale", "1");
+		world.style.setProperty("--control-ease", "linear");
+	});
+	const control = page.locator('[data-app="writing"]');
+	await control.hover();
+	await expect(control).toHaveCSS("translate", "0px -20px");
+	await expect
+		.poll(() =>
+			control.evaluate((el) => {
+				const world = el.closest(".world");
+				if (!world) {
+					throw new Error("Desktop surface is missing");
+				}
+				const origin = parseFloat(getComputedStyle(world).getPropertyValue("--light-origin"));
+				const expected =
+					world.getBoundingClientRect().top + origin - el.getBoundingClientRect().top;
+				const actual = parseFloat(getComputedStyle(el).getPropertyValue("--lit-y"));
+				return Math.abs(actual - expected);
+			}),
+		)
+		.toBeLessThan(1);
 });

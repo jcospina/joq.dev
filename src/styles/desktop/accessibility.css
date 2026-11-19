@@ -6,6 +6,9 @@
 	outline: var(--focus-outline);
 	outline-offset: var(--focus-offset);
 }
+.tidepool .dock-app:focus-visible {
+	outline-offset: -3px;
+}
 /* Reserve the bars' final layout while the client sets their contents and lighting. */
 html[data-desktop-start]:not(.desktop-ready) :is(.world-bar, .tide-dock),
 html[data-desktop-start="restore"]:not(.desktop-ready) .desktop > [data-window] {
@@ -36,7 +39,7 @@ html:not(.desktop-ready, [data-desktop-start]) {
 		margin: auto;
 		animation: none;
 	}
-	:is(.world-bar, .tide-dock, .desktop-caption, .window-actions, [data-resize], [data-read]) {
+	:is(.world-bar, .tide-dock, .desktop-caption, .window-actions, [data-resize]) {
 		display: none;
 	}
 }

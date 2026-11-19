@@ -1,8 +1,8 @@
 .tidepool {
 	--topbar-height: 52px;
-	--topbar-padding: 0 24px;
-	--topbar-gap: 24px;
-	--topbar-shadow: inset 0 -1px 0 #b4ae9833;
+	--topbar-padding: 0 var(--ag-space-6);
+	--topbar-gap: var(--ag-space-6);
+	--topbar-shadow: inset 0 -1px 0 var(--chrome-line);
 }
 .tidepool .world-bar {
 	position: relative;
@@ -10,6 +10,7 @@
 	display: flex;
 	align-items: center;
 	font-size: 11px;
+	min-width: 0;
 	height: var(--topbar-height);
 	padding: var(--topbar-padding);
 	gap: var(--topbar-gap);
@@ -28,54 +29,10 @@
 	font-weight: 400;
 	font-size: 26px;
 }
-.tidepool .world-bar button {
-	background: transparent;
-	border: 0;
-	border-radius: 7px;
-	padding: 8px 0;
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	color: var(--ink);
-	font-size: 12px;
-	white-space: nowrap;
-}
-.world-bar :where(button) .app-glyph {
-	width: 15px;
-	height: 15px;
-}
 .world-bar time {
-	margin-left: 0;
 	font-size: 11px;
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
-}
-.launcher {
-	position: absolute;
-	z-index: 40;
-	top: calc(var(--topbar-height) + 6px);
-	left: 70px;
-	border-radius: 16px;
-	width: 230px;
-	background: var(--paper);
-	border: 1px solid var(--line);
-	padding: 12px;
-	box-shadow: 0 12px 30px var(--shadow-menu);
-}
-.launcher a {
-	border-radius: 9px;
-	padding: 10px;
-	display: flex;
-	align-items: center;
-	gap: 14px;
-	font-size: 14px;
-}
-.launcher a:hover {
-	background: var(--highlight);
-}
-.launcher .app-glyph {
-	height: 32px;
-	width: 32px;
 }
 @media (max-width: 1100px) {
 	.tidepool {
@@ -84,49 +41,12 @@
 }
 @media (max-width: 1000px) {
 	.tidepool {
-		--topbar-padding: 0 16px;
+		--topbar-padding: 0 var(--ag-space-4);
 	}
 }
 @media (max-width: 700px) {
 	.tidepool {
 		--topbar-padding: 0 10px;
-		--topbar-gap: 8px;
+		--topbar-gap: var(--ag-space-2);
 	}
-	.tidepool .world-bar button {
-		font-size: 11px;
-	}
-	.world-bar time {
-		display: none;
-	}
-}
-
-.launcher {
-	max-height: calc(100% - var(--topbar-height) - 12px);
-	overflow: auto;
-}
-.taskbar-surface {
-	display: flex;
-	gap: 2px;
-	min-width: 0;
-	margin: 8px 0 0;
-	padding: 3px;
-	border: 1px solid var(--line);
-	border-radius: 12px;
-}
-.taskbar-surface legend {
-	padding-inline: 5px;
-	font: 500 12px / 1.4 var(--body);
-}
-.taskbar-surface button {
-	flex: 1;
-	min-height: 32px;
-	border: 0;
-	border-radius: 9px;
-	background: transparent;
-	color: var(--ink);
-	font: 500 13px / 1.4 var(--body);
-}
-.taskbar-surface button[aria-pressed="true"] {
-	background: var(--well);
-	box-shadow: var(--task-shadow);
 }

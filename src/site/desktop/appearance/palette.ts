@@ -1,4 +1,4 @@
-import { day, dusk, lightConfig, night, nightLines, skyStops } from "./design-config";
+import { day, dusk, lightConfig, night, nightLines, skyStops, sunset } from "./design-config";
 
 // Each side of the moving light field pairs its own contrast-safe material and ink.
 export const surfaces = ["ground", "sky", "paper", "well", "highlight", "accent"] as const;
@@ -90,7 +90,7 @@ export function paletteAt(value: number): Record<string, string> & { ground: str
 		"icon-fill": colorToken(result, "well"),
 		"sun-warmth": String(Math.sin(Math.PI * t)),
 		"wallpaper-gold": skyStops[1].ground,
-		"wallpaper-sunset": skyStops[2].ground,
+		"wallpaper-sunset": sunset.ground,
 		"cast-x": `${lightConfig.shadowTravel * (1 - 2 * t)}px`,
 	});
 }

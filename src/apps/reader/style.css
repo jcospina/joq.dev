@@ -51,16 +51,16 @@
 .article-document {
 	max-width: 70ch;
 	margin: auto;
-	padding: 24px;
+	padding: var(--ag-space-6);
 	font-size: var(--reading-size, 18px);
 	line-height: 1.8;
 }
 .article-outline,
 .reading-tools {
-	padding: 16px;
+	padding: var(--ag-space-4);
 	display: flex;
 	flex-wrap: wrap;
-	gap: 12px;
+	gap: var(--ag-space-3);
 }
 .article-outline a {
 	text-decoration: underline;

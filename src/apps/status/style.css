@@ -1,0 +1,104 @@
+.tidepool .window-status {
+	--status-width: min(480px, calc(100% - 24px));
+	top: min(10%, 72px);
+	left: calc((100% - var(--status-width)) / 2);
+	width: var(--status-width);
+	height: min(390px, 84%);
+}
+.status-content {
+	display: grid;
+	align-content: center;
+	justify-items: center;
+	min-height: 100%;
+	padding: var(--ag-space-6) var(--ag-space-4);
+	text-align: center;
+}
+.status-visual {
+	position: relative;
+	isolation: isolate;
+	display: grid;
+	place-items: center;
+	width: min(100%, 230px);
+	min-height: 104px;
+	overflow: hidden;
+	color: var(--accent);
+}
+.status-visual::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background-image:
+		linear-gradient(to right, var(--line) 1px, transparent 1px),
+		linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+	background-repeat: repeat;
+	background-size: 16px 16px;
+	background-position: center;
+	mask-image: radial-gradient(ellipse, black 22%, transparent 72%);
+}
+.status-visual span {
+	display: grid;
+	font: 700 72px / 1 var(--body);
+	letter-spacing: -0.04em;
+}
+.status-visual span::before,
+.status-visual span::after {
+	content: attr(data-code);
+	grid-area: 1 / 1;
+}
+.status-visual span::before {
+	clip-path: inset(0 0 47% 0);
+}
+.status-visual span::after {
+	clip-path: inset(55% 0 0 0);
+	transform: translate(8px, 2px);
+	animation: status-slip 560ms steps(1, end) both;
+}
+@keyframes status-slip {
+	0%,
+	70% {
+		transform: translate(3px, 0);
+	}
+	35% {
+		transform: translate(-5px, 2px);
+	}
+	100% {
+		transform: translate(8px, 2px);
+	}
+}
+.status-content h1 {
+	font-size: clamp(26px, 5vw, 34px);
+	font-weight: 600;
+	line-height: 1.1;
+	letter-spacing: -0.035em;
+	margin: var(--ag-space-2) 0;
+}
+.status-content p {
+	max-width: 34ch;
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.55;
+}
+.status-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	gap: var(--ag-space-3) var(--ag-space-4);
+	margin-top: var(--ag-space-6);
+	font-size: 13px;
+}
+.status-actions > .action {
+	border-radius: var(--ag-space-2);
+}
+.world .status-actions > a:not(.action) {
+	border-bottom: 1px solid var(--line);
+}
+@media (max-width: 360px) {
+	.status-content {
+		padding-block: var(--ag-space-4);
+	}
+	.status-visual {
+		min-height: 88px;
+	}
+}

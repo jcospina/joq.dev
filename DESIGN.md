@@ -63,5 +63,5 @@ When I say **"lock <candidate>"**:
 
 1. Stress-test it: edge-case content, mobile, light/dark, reduced motion, contrast on glass.
 2. Turn it into the system: foundations, design tokens (primitive → semantic → component), and components built from small to large.
-3. Show the whole system on a living specimen page in the lab, and as a window on the desktop.
+3. Use the production tokens and components as the source of truth for the locked design.
 4. Delete the competing variants for the thing that is locked (i.e a color pallete is chosen, the rest can be discarded)

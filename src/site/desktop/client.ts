@@ -22,6 +22,15 @@ function metadata(active: AppDefinition | undefined) {
 		return;
 	}
 	metadataPath = path;
+	const statusRobots = document.head.querySelector("meta[data-status-robots]");
+	if (app?.kind !== "status") {
+		statusRobots?.remove();
+	} else if (!statusRobots) {
+		document.head.insertAdjacentHTML(
+			"beforeend",
+			'<meta name="robots" content="noindex" data-status-robots>',
+		);
+	}
 	document.title = app ? `${app.title} — joq.dev` : "Juan’s desktop — joq.dev";
 	const description = app?.description ?? registry.get("/about/")?.description ?? "";
 	query<HTMLMetaElement>('meta[name="description"]').content = description;
@@ -51,13 +60,13 @@ const desktop = createDesktop({
 	root: world,
 	desktop: area,
 	tasks: query("#tasks"),
-	launcher: query("#launcher"),
-	toggle: query<HTMLButtonElement>("#launcher-toggle"),
+	focusFallback: world.querySelector<HTMLElement>(".tide-dock [data-open]") ?? area,
 	status: query("#desktop-status"),
 	apps: [...registry.values()],
 	...(initialPath === undefined ? {} : { initialPath }),
 	initialWindow: query("[data-window]", area),
 	windowTemplate: query<HTMLTemplateElement>("#window-template"),
+	errorTemplate: query<HTMLTemplateElement>("#window-error-template"),
 	history: ownsNavigation,
 	load: createHTMLLoader(document),
 	...(ownsNavigation

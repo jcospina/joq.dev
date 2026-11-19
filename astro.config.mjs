@@ -4,6 +4,6 @@ import { marginNotes } from "./src/site/publishing/margin-notes.mjs";
 
 export default defineConfig({
 	output: "static",
-	redirects: { "/lab/afterglow/": "/specimen/", "/lab/wallpaper/": "/lab/" },
+	redirects: { "/lab/wallpaper/": "/lab/" },
 	markdown: { processor: satteri({ hastPlugins: [marginNotes] }) },
 });
