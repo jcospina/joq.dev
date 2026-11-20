@@ -12,6 +12,11 @@ interface PaintedWindow {
 }
 
 export class DesktopView {
+	#initialWindowsReady: (() => void) | undefined;
+	/** All initial windows have content or their loading frame in place. */
+	readonly ready = new Promise<void>((resolve) => {
+		this.#initialWindowsReady = resolve;
+	});
 	readonly nodes = new Map<string, HTMLElement>();
 	readonly transitions;
 	readonly #tasks = new Map<string, HTMLButtonElement>();
@@ -62,6 +67,10 @@ export class DesktopView {
 			}
 			this.#paintTask(win, node, active, previous);
 		});
+		if (this.#initialWindowsReady && state.windows.every((win) => this.nodes.has(win.id))) {
+			this.#initialWindowsReady();
+			this.#initialWindowsReady = undefined;
+		}
 	}
 
 	#prune(live: ReadonlySet<string>, motion: boolean) {

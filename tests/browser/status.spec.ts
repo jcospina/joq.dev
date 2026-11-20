@@ -9,7 +9,7 @@ test("an HTTP 404 opens a desktop window and participates in window history", as
 	await expect(statusWindow.getByRole("heading", { level: 1 })).toHaveText("Page not found");
 	await expect(statusWindow.getByRole("heading", { level: 1 })).toHaveCSS("font-family", /Sora/);
 	await expect(statusWindow.locator("[data-code]")).toHaveCSS("font-family", /Sora/);
-	await expect(page.getByRole("navigation", { name: "Dock" }).getByRole("button")).toHaveCount(2);
+	await expect(page.getByRole("navigation", { name: "Dock" }).getByRole("button")).toHaveCount(3);
 	await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
 
 	const maximize = statusWindow.getByRole("button", { name: "Maximize Page not found" });

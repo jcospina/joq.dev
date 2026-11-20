@@ -1,4 +1,5 @@
-import { colorMix, palette, type Settings } from "./settings";
+import { defaultPalette } from "../../../apps/wallpaper/palettes";
+import { colorMix, type Settings } from "./settings";
 
 const { sin, cos, floor } = Math;
 const TAU = Math.PI * 2;
@@ -18,14 +19,17 @@ function centered(value: number, halfSpan: number, exponent: number) {
 	return Math.sign(normalized) * Math.abs(normalized) ** exponent * halfSpan;
 }
 
-export function draw(
-	canvas: HTMLCanvasElement,
-	s: Settings,
-	pixelWidth: number,
-	pixelHeight: number,
-) {
-	canvas.width = Math.max(1, Math.round(pixelWidth));
-	canvas.height = Math.max(1, Math.round(pixelHeight));
+interface PrintSurface {
+	width: number;
+	height: number;
+	base: readonly string[];
+	primary: string;
+	secondary: string;
+}
+
+export function drawPrint(canvas: HTMLCanvasElement, s: Settings, surface: PrintSurface) {
+	canvas.width = Math.max(1, Math.round(surface.width));
+	canvas.height = Math.max(1, Math.round(surface.height));
 	const ctx = canvas.getContext("2d");
 	if (!ctx) {
 		return;
@@ -62,9 +66,9 @@ export function draw(
 		const start = random();
 		const ink =
 			start >= primaryThreshold
-				? palette.primary
-				: (palette.base[floor(start * palette.base.length)] ?? palette.primary);
-		ctx.strokeStyle = secondaryRoll() < mix.secondary ? palette.secondary : ink;
+				? surface.primary
+				: (surface.base[floor(start * surface.base.length)] ?? surface.primary);
+		ctx.strokeStyle = secondaryRoll() < mix.secondary ? surface.secondary : ink;
 		const weightRoll = random(),
 			alphaRoll = random();
 		ctx.lineWidth = Math.max(
@@ -78,10 +82,15 @@ export function draw(
 	}
 }
 
-export function drawToFit(canvas: HTMLCanvasElement, settings: Settings) {
+export type Inks = Pick<PrintSurface, "base" | "primary" | "secondary">;
+export function drawToFit(
+	canvas: HTMLCanvasElement,
+	settings: Settings,
+	inks: Inks = defaultPalette,
+) {
 	const { width, height } = canvas.getBoundingClientRect();
 	const ratio = Math.min(devicePixelRatio, 1.5, 1800 / Math.max(width, height));
-	draw(canvas, settings, width * ratio, height * ratio);
+	drawPrint(canvas, settings, { ...inks, width: width * ratio, height: height * ratio });
 }
 
 function strandStart(s: Settings, random: () => number) {

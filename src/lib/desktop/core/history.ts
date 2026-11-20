@@ -4,7 +4,7 @@ function record(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && value !== null;
 }
 
-function readRect(value: unknown): Rect | undefined {
+export function readRect(value: unknown): Rect | undefined {
 	if (!record(value)) {
 		return;
 	}

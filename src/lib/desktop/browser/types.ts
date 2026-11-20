@@ -1,3 +1,4 @@
+import type { DesktopState, Rect } from "../core/model";
 import type { AppDefinition } from "../core/registry";
 export type WindowChange = "open" | "close" | { from: DOMRect };
 
@@ -13,6 +14,11 @@ export interface DesktopOptions {
 	status: HTMLElement;
 	apps: readonly AppDefinition[];
 	initialPath?: string;
+	/** Restored by the host on a new visit. Browser history takes precedence. */
+	initialState?: DesktopState;
+	onStateChange?(state: DesktopState): void;
+	/** Last bounds to use when reopening a closed app. */
+	preferredRect?(path: string): Rect | undefined;
 	initialWindow?: HTMLElement | null;
 	windowTemplate?: HTMLTemplateElement;
 	/** Optional failure window with a [data-retry] button and a [data-native] link. */

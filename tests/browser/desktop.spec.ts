@@ -252,7 +252,7 @@ test("the theme slider and Bogotá clock fit at every header breakpoint", async 
 });
 
 for (const [width, height, buttonWidth, buttonHeight, barHeight] of [
-	[320, 640, 104, 44, 58],
+	[320, 640, 44, 44, 58],
 	[1440, 900, 116, 48, 68],
 	[3840, 2160, 140, 56, 82],
 ] as const) {
@@ -268,9 +268,19 @@ for (const [width, height, buttonWidth, buttonHeight, barHeight] of [
 		const dock = page.getByRole("navigation", { name: "Dock" });
 		await expect(dock).toHaveCSS("height", `${barHeight}px`);
 		const buttons = dock.getByRole("button");
-		await expect(buttons).toHaveCount(2);
+		await expect(buttons).toHaveCount(3);
 		for (const button of await buttons.all()) {
-			await expect(button).toHaveCSS("width", `${buttonWidth}px`);
+			expect((await button.boundingBox())?.width).toBeGreaterThanOrEqual(buttonWidth);
+			const label = button.locator(".dock-label");
+			expect(
+				await label.evaluate((el) => {
+					const text = document.createRange();
+					text.selectNodeContents(el.querySelector("[data-lit-ink]") ?? el);
+					const bounds = text.getBoundingClientRect();
+					const face = el.closest("button")?.getBoundingClientRect();
+					return face && bounds.left >= face.left && bounds.right <= face.right;
+				}),
+			).toBe(true);
 			await expect(button).toHaveCSS("height", `${buttonHeight}px`);
 			await expect(button.locator(".app-glyph")).toBeInViewport({ ratio: 1 });
 			await expect(button.locator(".dock-label")).toBeInViewport({ ratio: 1 });

@@ -1,0 +1,63 @@
+---
+import Button from "../../components/controls/Button.astro";
+import Window from "../../components/desktop/Window.astro";
+import type { AppDefinition } from "../types";
+import AtlasChart from "./AtlasChart.astro";
+import { charts } from "./controls";
+import InkTable from "./InkTable.astro";
+import "./View.css";
+
+const { app } = Astro.props as { app: AppDefinition };
+---
+
+<Window
+	id={app.id}
+	title={app.title}
+	icon={app.icon}
+	classes="window-wallpaper"
+>
+	<h1 class="sr-only">Wallpaper settings</h1>
+	<noscript
+		><p>Enable JavaScript to edit the desktop wallpaper and download it as a PNG.</p></noscript
+	>
+	<div
+		class="atlas-studio"
+		data-lit-scheme
+	>
+		<div class="atlas-desk">
+			<div class="atlas-charts">
+				{charts.map((chart, index) => <AtlasChart chart={chart} featured={index === 0} />)}
+			</div>
+			<InkTable />
+		</div>
+		<div class="atlas-actions">
+			<Button
+				intent="icon"
+				size="xs"
+				icon="arrow-u-up-left-bold"
+				aria-label="Undo"
+				data-undo
+				disabled
+			/>
+			<Button
+				intent="icon"
+				size="xs"
+				icon="shuffle-bold"
+				aria-label="New seed"
+				data-seed
+			/>
+			<Button
+				intent="icon"
+				size="xs"
+				icon="download-simple-bold"
+				aria-label="Download PNG"
+				data-save
+			/>
+		</div>
+		<output
+			class="atlas-status"
+			data-status-message
+			aria-live="polite"
+		></output>
+	</div>
+</Window>

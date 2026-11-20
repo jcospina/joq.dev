@@ -1,4 +1,5 @@
 import { query } from "../../dom";
+import { lightKey, writePreference } from "../preferences";
 import { lightConfig } from "./design-config";
 import { paletteAt } from "./palette";
 
@@ -27,16 +28,6 @@ function renderLight(
 	output.textContent = label;
 }
 
-function savedLight() {
-	try {
-		const value = Number(localStorage.getItem("joq-tidepool-light"));
-		if (Number.isFinite(value)) {
-			return Math.max(0, Math.min(100, value));
-		}
-	} catch {}
-	return 0;
-}
-
 export function mountLight(world: HTMLElement) {
 	const input = query<HTMLInputElement>("#daylight", world);
 	const output = query("[data-light-label]", world);
@@ -49,16 +40,11 @@ export function mountLight(world: HTMLElement) {
 		value = next;
 		renderLight(world, input, output, next);
 	}
-	function remember() {
-		try {
-			localStorage.setItem("joq-tidepool-light", String(value));
-		} catch {}
-	}
 	function animate(to: number) {
 		cancelAnimationFrame(frame);
+		writePreference(lightKey, to);
 		if (reduced.matches) {
 			paint(to);
-			remember();
 			return;
 		}
 		const from = value;
@@ -68,8 +54,6 @@ export function mountLight(world: HTMLElement) {
 			paint(from + (to - from) * (p * p * (3 - 2 * p)));
 			if (p < 1) {
 				frame = requestAnimationFrame(tick);
-			} else {
-				remember();
 			}
 		}
 		frame = requestAnimationFrame(tick);
@@ -79,14 +63,14 @@ export function mountLight(world: HTMLElement) {
 		() => {
 			cancelAnimationFrame(frame);
 			paint(Number(input.value));
+			writePreference(lightKey, value);
 		},
 		{ signal },
 	);
-	input.addEventListener("change", remember, { signal });
 	for (const button of world.querySelectorAll<HTMLButtonElement>("[data-light-to]")) {
 		button.addEventListener("click", () => animate(Number(button.dataset.lightTo)), { signal });
 	}
-	paint(savedLight());
+	paint(Number(document.documentElement.dataset.initialLight ?? 0));
 	return () => {
 		cancelAnimationFrame(frame);
 		abort.abort();

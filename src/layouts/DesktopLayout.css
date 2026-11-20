@@ -37,14 +37,19 @@
 .desktop .window {
 	pointer-events: auto;
 }
-.world:has(> .desktop-wallpaper) {
+html[data-desktop-start="restore"],
+.world:has(> .desktop-wallpaper),
+.world [data-wallpaper-ground] {
 	/* The sunset travels with the glass's light boundary and narrows at either endpoint. */
-	--twilight-span: calc(65vmax * var(--sun-warmth));
+	--twilight-span-fraction: 0.65;
+	--twilight-gold-stop: 0.45;
+	--twilight-span: calc(100vmax * var(--twilight-span-fraction) * var(--sun-warmth));
 	background-image: radial-gradient(
-		circle at var(--light-origin) var(--light-origin),
+		circle at var(--wallpaper-center, var(--light-origin) var(--light-origin)),
 		var(--ground-night) calc(var(--night-radius) - var(--twilight-span)),
 		var(--wallpaper-sunset) var(--night-radius),
-		var(--wallpaper-gold) calc(var(--night-radius) + 0.45 * var(--twilight-span)),
+		var(--wallpaper-gold)
+			calc(var(--night-radius) + var(--twilight-gold-stop) * var(--twilight-span)),
 		var(--ground-day) calc(var(--night-radius) + var(--twilight-span))
 	);
 }
@@ -78,7 +83,7 @@
 }
 /* Reserve the bars' final layout while the client sets their contents and lighting. */
 html[data-desktop-start]:not(.desktop-ready) :is(.world-bar, .tide-dock),
-html[data-desktop-start="restore"]:not(.desktop-ready) .desktop > [data-window] {
+html[data-desktop-start="restore"]:not(.desktop-ready) .world {
 	visibility: hidden;
 }
 /* Keep the document readable when scripting is disabled or enhancement fails. */

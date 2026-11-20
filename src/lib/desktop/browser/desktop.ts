@@ -23,6 +23,7 @@ export class Desktop {
 	readonly gestures = new Set<() => void>();
 	readonly useHistory: boolean;
 	state;
+	#lastReportedState: DesktopOptions["initialState"];
 	readonly #pending = new Map<string, AbortController>();
 	#destroyed = false;
 	#navigation = 0;
@@ -39,14 +40,11 @@ export class Desktop {
 		this.view = new DesktopView(options, this.registry, this.#prefix);
 		this.useHistory = options.history === true;
 		const restored = this.useHistory ? this.#snapshot(window.history.state) : undefined;
-		this.state = restored ?? this.#stateForPath(options.initialPath);
+		this.state = restored ?? options.initialState ?? this.#stateForPath(options.initialPath);
 	}
 
 	start(initial: HTMLElement | null | undefined) {
-		const path = this.options.initialPath;
-		const win =
-			this.state.windows.find((item) => item.id === this.state.active && item.path === path) ??
-			this.state.windows.find((item) => item.path === path);
+		const win = this.state.windows.find((item) => item.path === this.options.initialPath);
 		if (win && initial) {
 			this.view.mount(win, initial, this.#app(win));
 		} else {
@@ -122,6 +120,10 @@ export class Desktop {
 
 	#render(motion = false) {
 		this.view.render(this.state, motion);
+		if (this.#lastReportedState !== this.state) {
+			this.#lastReportedState = this.state;
+			this.options.onStateChange?.(this.state);
+		}
 		for (const [id, controller] of this.#pending) {
 			if (!this.state.windows.some((win) => win.id === id)) {
 				controller.abort();
@@ -152,16 +154,12 @@ export class Desktop {
 		if (!current || current.rect) {
 			return;
 		}
-		const base = rect(node);
+		const base = this.options.preferredRect?.(current.path) ?? rect(node, offset);
 		const { clientWidth, clientHeight } = this.options.desktop;
 		this.state = reduce(this.state, {
 			type: "geometry",
 			id,
-			rect: clampRect(
-				{ ...base, x: base.x + offset, y: base.y + offset },
-				clientWidth,
-				clientHeight,
-			),
+			rect: clampRect(base, clientWidth, clientHeight),
 		});
 	}
 
@@ -370,6 +368,7 @@ export function createDesktop({ initialWindow, ...options }: DesktopOptions) {
 				desktop.dispatch(action);
 			}
 		},
+		ready: desktop.view.ready,
 		getState: () => structuredClone(desktop.state),
 		destroy: () => desktop.destroy(),
 	};

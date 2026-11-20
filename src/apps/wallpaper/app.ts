@@ -1,0 +1,15 @@
+import type { AppModule } from "../types";
+
+export default {
+	order: 2,
+	resources: [
+		{
+			id: "wallpaper",
+			path: "/wallpaper-studio/",
+			title: "Wallpaper Studio",
+			description: "Shape the live desktop wallpaper, mix its colors, and download your image.",
+			icon: "paint-brush",
+			launcher: true,
+		},
+	],
+} satisfies AppModule;

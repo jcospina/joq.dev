@@ -11,11 +11,14 @@ import {
 	amber300,
 	carbon950,
 	day,
+	dusk,
 	lightConfig,
+	night,
 	sunset,
 } from "../site/desktop/appearance/design-config";
 import { loadErrorIcon, windowIconMasks } from "../site/desktop/appearance/icons";
-import { paletteAt } from "../site/desktop/appearance/palette";
+import { paletteAt, parseColor } from "../site/desktop/appearance/palette";
+import { layoutKey, lightKey, wallpaperKey } from "../site/desktop/preferences";
 import "./DesktopLayout.css";
 
 interface Props {
@@ -36,7 +39,9 @@ const canonical = new URL(path, "https://joq.dev");
 <html
 	lang="en"
 	style={{
+		...Object.fromEntries(Object.entries(paletteAt(0)).map(([key, value]) => [`--${key}`, value])),
 		...windowIconMasks,
+		"--light-origin": `${-lightConfig.originOffset}px`,
 		"--window-min-width": `${minimumWindowSize.width}px`,
 		"--window-min-height": `${minimumWindowSize.height}px`,
 		"--page-ink": lightConfig.ink.day,
@@ -90,13 +95,45 @@ const canonical = new URL(path, "https://joq.dev");
 			}).replace(/</g, "\\u003c")}
 		/>
 		<slot name="head" />
-		<script is:inline>
-		// Use desktop geometry on the first paint. A saved entry owns its window visibility.
-		document.documentElement.dataset.desktopStart = history.state?.desktop ? "restore" : "fresh";
-		document.addEventListener(
-			"DOMContentLoaded",
-			() => delete document.documentElement.dataset.desktopStart,
-		);
+		<script
+			define:vars={{
+				lightKey,
+				wallpaperKey,
+				windowKey: layoutKey(workspace),
+				origin: lightConfig.originOffset,
+				overscan: lightConfig.boundaryOverscan,
+				duskGround: parseColor(dusk.ground),
+				nightGround: parseColor(night.ground),
+			}}
+		>
+		// Paint the saved light field behind the desktop while its canvas and windows are prepared.
+		const html = document.documentElement;
+		html.dataset.desktopStart = history.state?.desktop ? "restore" : "fresh";
+		try {
+			const saved = Number(localStorage.getItem(lightKey));
+			const light = Number.isFinite(saved) ? Math.min(100, Math.max(0, saved)) : 0;
+			html.dataset.initialLight = String(light);
+			if (light || localStorage.getItem(windowKey) || localStorage.getItem(wallpaperKey)) {
+				html.dataset.desktopStart = "restore";
+			}
+			const t = light / 100;
+			const cool = Math.max(0, (t - 0.45) / 0.55);
+			const mix = cool * cool * (3 - 2 * cool);
+			html.style.setProperty(
+				"--ground-night",
+				`rgb(${duskGround.map((v, i) => (v + (nightGround[i] - v) * mix).toFixed(3)).join(" ")})`,
+			);
+			html.style.setProperty("--sun-warmth", String(Math.sin(Math.PI * t)));
+			html.style.setProperty(
+				"--night-radius",
+				`${t * (Math.hypot(innerWidth + origin, innerHeight + origin) + overscan)}px`,
+			);
+		} catch {}
+		document.addEventListener("DOMContentLoaded", () => {
+			if (!html.hasAttribute("data-desktop-mounting")) {
+				delete html.dataset.desktopStart;
+			}
+		});
 		</script>
 	</head>
 	<body>
@@ -120,9 +157,6 @@ const canonical = new URL(path, "https://joq.dev");
 			<section
 				class="world tidepool"
 				aria-label="Personal desktop"
-				style={Object.entries(paletteAt(0))
-					.map(([key, value]) => `--${key}:${value}`)
-					.join(";")}
 			>
 				<slot name="wallpaper">
 					<canvas

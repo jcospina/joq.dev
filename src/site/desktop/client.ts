@@ -11,8 +11,8 @@ import { mountLight } from "./appearance/light";
 import { mountWindowMotion } from "./appearance/window-motion";
 import { mountClock } from "./clock";
 import { mountDock } from "./dock";
-import { drawToFit } from "./wallpaper/draw";
-import { defaults as wallpaperSettings } from "./wallpaper/settings";
+import { layoutKey, windowPreferences } from "./preferences";
+import { mountWallpaper } from "./wallpaper/live";
 
 const registry = createRegistry(readAppRegistry(query("#app-registry").textContent ?? "[]"));
 let metadataPath: string | undefined;
@@ -57,7 +57,11 @@ export function mountSiteDesktop() {
 	const ownsNavigation = !area.hasAttribute("data-workspace");
 	const motion = mountWindowMotion(world);
 	const initialPath = area.dataset.initialPath;
+	const requestedPath = ownsNavigation && location.pathname !== "/" ? initialPath : undefined;
+	const wallpaper = world.querySelector<HTMLCanvasElement>("[data-default-wallpaper]");
+	const stopWallpaper = wallpaper && mountWallpaper(wallpaper);
 	const desktop = createDesktop({
+		...windowPreferences(layoutKey(!ownsNavigation), (path) => registry.has(path), requestedPath),
 		animateWindow: motion.animateWindow,
 		root: world,
 		desktop: area,
@@ -82,7 +86,7 @@ export function mountSiteDesktop() {
 			return resource && mountApp(node, resource);
 		},
 	});
-	mountEffects(world, motion, desktop);
+	mountEffects(world, motion, desktop, stopWallpaper);
 	return desktop;
 }
 
@@ -90,22 +94,26 @@ function mountEffects(
 	world: HTMLElement,
 	motion: ReturnType<typeof mountWindowMotion>,
 	desktop: ReturnType<typeof createDesktop>,
+	stopWallpaper: (() => void) | null,
 ) {
-	const cleanups = [
+	const cleanups: Array<() => void> = [
 		motion.destroy,
 		mountLight(world),
 		mountAfterglow(world),
 		mountDock(world, desktop),
 		mountClock(query<HTMLTimeElement>("#clock", world)),
-		mountIllumination(world),
 	];
-	const wallpaper = world.querySelector<HTMLCanvasElement>("[data-default-wallpaper]");
-	if (wallpaper) {
-		const observer = new ResizeObserver(() => drawToFit(wallpaper, wallpaperSettings));
-		observer.observe(wallpaper);
-		cleanups.push(() => observer.disconnect());
+	if (stopWallpaper) {
+		cleanups.push(stopWallpaper);
 	}
-	document.documentElement.classList.add("desktop-ready");
+	const html = document.documentElement;
+	html.dataset.desktopMounting = "";
+	void desktop.ready.then(() => {
+		cleanups.push(mountIllumination(world));
+		html.classList.add("desktop-ready");
+		delete html.dataset.desktopStart;
+		delete html.dataset.desktopMounting;
+	});
 	window.addEventListener("pagehide", (event) => {
 		// A bfcache document resumes with its original listeners and state.
 		if (event.persisted) {

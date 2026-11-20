@@ -1,8 +1,8 @@
 import type { Rect } from "../core/model";
-export function rect(node: HTMLElement): Rect {
+export function rect(node: HTMLElement, offset = 0): Rect {
 	return {
-		x: node.offsetLeft,
-		y: node.offsetTop,
+		x: node.offsetLeft + offset,
+		y: node.offsetTop + offset,
 		width: node.offsetWidth,
 		height: node.offsetHeight,
 	};

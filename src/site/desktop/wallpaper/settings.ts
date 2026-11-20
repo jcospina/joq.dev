@@ -1,11 +1,4 @@
-import { day, lightConfig } from "../appearance/design-config";
-
 const SEED = 14032024;
-export const palette = {
-	base: [day.sky, day.paper, lightConfig.ink.dayMuted],
-	primary: day.accent,
-	secondary: "#b88740",
-};
 
 function knob<K extends string>(
 	key: K,

@@ -52,8 +52,8 @@
 	align-items: center;
 	justify-content: center;
 	gap: var(--dock-app-gap);
-	width: var(--dock-app-width);
-	min-width: var(--dock-app-height);
+	width: max-content;
+	min-width: var(--dock-app-width);
 	height: var(--dock-app-height);
 	padding: var(--dock-app-padding);
 	border: 0;
@@ -66,11 +66,9 @@ html:not(.desktop-ready) .tidepool .dock-app {
 	transition: none;
 }
 .tidepool .dock-label {
-	min-width: 0;
+	flex: none;
 	position: relative;
 	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
 }
 .tidepool .dock-app .app-glyph {
 	flex: none;
@@ -118,5 +116,20 @@ html:not(.desktop-ready) .tidepool .dock-app {
 		transform: none;
 		justify-self: center;
 		margin-block: var(--ag-space-1) var(--dock-bottom);
+	}
+}
+@media (max-width: 420px) {
+	.tidepool .dock-app.action {
+		min-width: var(--dock-app-height);
+	}
+}
+@media (max-width: 375px) {
+	.tidepool .dock-app.action {
+		flex-direction: column;
+		gap: 0;
+	}
+	.tidepool .dock-label {
+		font-size: 13px;
+		line-height: 16px;
 	}
 }
