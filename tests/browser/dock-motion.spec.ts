@@ -7,7 +7,8 @@ test("the selected glass reverses from its visible position", async ({ page }) =
 	const dock = page.getByRole("navigation", { name: "Dock" });
 	await expect(dock.locator('[data-app="about"]')).toHaveAttribute("aria-current", "true");
 	const result = await dock.evaluate(async (el) => {
-		const [about, blog] = el.querySelectorAll<HTMLButtonElement>("button");
+		const about = el.querySelector<HTMLButtonElement>('[data-app="about"]');
+		const blog = el.querySelector<HTMLButtonElement>('[data-app="writing"]');
 		if (!about || !blog) {
 			throw new Error("Expected two dock apps");
 		}
@@ -23,7 +24,7 @@ test("the selected glass reverses from its visible position", async ({ page }) =
 			throw new Error("Glass did not slide");
 		}
 		slide.pause();
-		slide.currentTime = 80;
+		slide.currentTime = Number(slide.effect?.getTiming().duration) / 2;
 		const midway = blogFace.getBoundingClientRect().left;
 		about.click();
 		// The desktop synchronizes the dock through its task observer.
@@ -43,8 +44,8 @@ test("the selected glass reverses from its visible position", async ({ page }) =
 		};
 	});
 	expect(result.duration).toBe(dockGlassSlide.duration);
-	expect(result.midway).toBeGreaterThan(result.start);
-	expect(result.midway).toBeLessThan(result.end);
+	expect(result.midway).toBeGreaterThan(Math.min(result.start, result.end));
+	expect(result.midway).toBeLessThan(Math.max(result.start, result.end));
 	expect(result.restart).toBeCloseTo(result.midway, 1);
 });
 
@@ -54,7 +55,7 @@ test("reduced motion switches apps immediately on the reset lab desktop", async 
 	await expect(page.getByRole("button", { name: "Dock motion" })).toHaveCount(0);
 	const dock = page.getByRole("navigation", { name: "Dock" });
 	await expect(dock.locator('[data-app="about"]')).toHaveAttribute("aria-current", "true");
-	await dock.getByRole("button", { name: "Open Blog" }).press("Enter");
+	await dock.locator('[data-app="writing"]').press("Enter");
 	await expect(dock.locator('[data-app="writing"]')).toHaveAttribute("aria-current", "true");
 	expect(await dock.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
 });

@@ -122,7 +122,7 @@ test("tablet window geometry follows the theme and long titles leave controls re
 		heading.textContent =
 			"What I learned from building a headless desktop with Astro and TypeScript";
 	});
-	const close = win.getByRole("button", { name: "Close About me" });
+	const close = win.locator("[data-close]");
 	await expect(close).toBeInViewport({ ratio: 1 });
 	await close.click();
 	await expect(win).toHaveCount(0);

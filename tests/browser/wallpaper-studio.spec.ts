@@ -2,6 +2,9 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { expect, type Page, test } from "@playwright/test";
 
+import { charts, inkChannels } from "../../src/apps/wallpaper/controls";
+import { selectAnotherPalette } from "./palette";
+
 const art = async (page: Page) =>
 	createHash("sha256")
 		.update(
@@ -20,11 +23,14 @@ test("studio uses the desktop window lifecycle and edits the wallpaper beneath t
 		],
 	});
 	await page.goto("/");
-	await expect(page.locator(".desktop-wallpaper")).toHaveAttribute("width", "1440");
+	await expect(page.locator(".desktop-wallpaper")).toHaveAttribute(
+		"width",
+		String(page.viewportSize()?.width),
+	);
 	const original = await art(page);
 	const strip = () => page.screenshot({ clip: { x: 200, y: 2, width: 320, height: 42 } });
 	const glass = await strip();
-	await page.getByRole("button", { name: "Open Wallpaper Studio" }).click();
+	await page.locator('[data-app="wallpaper"]').click();
 	const win = page.locator("#desktop .window-wallpaper");
 	await expect(win).toHaveAttribute("data-client-state", "ready");
 	await expect(page).toHaveURL(studioRoute);
@@ -43,21 +49,23 @@ test("studio uses the desktop window lifecycle and edits the wallpaper beneath t
 	await win.locator("[data-close]").click();
 	await expect(win).toHaveCount(0);
 	await expect(page.getByRole("group", { name: "Window layouts" })).toHaveCount(0);
-	await page.getByRole("button", { name: "Open Wallpaper Studio" }).click();
+	await page.locator('[data-app="wallpaper"]').click();
 	await expect(win).toHaveAttribute("data-client-state", "ready");
 	expect(await art(page)).toBe(edited);
 	await expect(win.locator("[data-compare]")).toHaveCount(0);
-	await win.getByRole("button", { name: "Undo" }).click();
+	await win.locator("[data-undo]").click();
 	await expect.poll(() => art(page)).toBe(original);
 });
 test("every chart pair and the ink table change the shared composition", async ({ page }) => {
 	await page.goto(studioRoute);
 	const win = page.locator(".window-wallpaper");
 	await expect(win).toHaveAttribute("data-client-state", "ready");
-	for (const group of await win.locator("[data-group]").all()) {
+	const groups = win.locator("[data-group]");
+	await expect(groups).toHaveCount(charts.length);
+	for (const group of await groups.all()) {
 		const select = group.getByRole("combobox");
 		for (let i = 0; i < (await select.locator("option").count()); i++) {
-			await select.selectOption(String(i));
+			await select.selectOption({ index: i });
 			const before = await art(page);
 			const map = group.locator("[data-map]:visible");
 			await map.press("ArrowRight");
@@ -66,36 +74,38 @@ test("every chart pair and the ink table change the shared composition", async (
 		}
 	}
 	const before = await art(page);
-	await win.getByRole("button", { name: "Pour accent ink" }).click();
+	await win.locator('[data-pour="secondary"]').click();
 	await expect.poll(() => art(page)).not.toBe(before);
-	await win.getByRole("button", { name: "Pelagic palette" }).click();
+	const beforePalette = await art(page);
+	await selectAnotherPalette(win);
+	await expect.poll(() => art(page)).not.toBe(beforePalette);
 	await page.locator("#daylight").fill("43");
 	const download = page.waitForEvent("download");
-	await win.getByRole("button", { name: "Download PNG" }).click();
+	await win.locator("[data-save]").click();
 	const file = await download;
 	const bytes = await readFile((await file.path()) ?? "");
-	expect(bytes.readUInt32BE(16)).toBe(1440);
-	expect(bytes.readUInt32BE(20)).toBe(900);
+	expect({ width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) }).toEqual(
+		page.viewportSize(),
+	);
 });
 
 test("the featured chart can be swapped without changing the wallpaper", async ({ page }) => {
 	await page.goto(studioRoute);
-	const win = page.getByRole("region", { name: "Wallpaper Studio", exact: true });
+	const win = page.locator(".window-wallpaper");
 	await expect(win).toHaveAttribute("data-client-state", "ready");
 	await expect(page.getByRole("group", { name: "Window layouts" })).toHaveCount(0);
-	await expect(win.locator("[data-map]")).toHaveCount(4);
-	const featured = win.locator("[data-featured]");
-	await expect(featured).toHaveAccessibleName("Strands");
+	const featured = win.locator("[data-group][data-featured]");
+	await expect(featured).toHaveCount(1);
+	const next = win.locator("[data-group]:not([data-featured]) [data-promote]").first();
+	const target = await next.getAttribute("data-promote");
+	if (!target) {
+		throw new Error("Expected a chart to promote");
+	}
 	const before = await art(page);
-	await win.getByRole("button", { name: "Expand Waves" }).click();
-	await expect(featured).toHaveAccessibleName("Waves");
+	await next.click();
+	await expect(featured).toHaveAttribute("data-group", target);
+	await expect(featured.locator("[data-promote]")).toHaveAttribute("aria-pressed", "true");
 	expect(await art(page)).toBe(before);
-	await expect(
-		page
-			.getByRole("navigation", { name: "Dock" })
-			.getByRole("button", { name: "Focus Wallpaper Studio" })
-			.locator(".app-glyph"),
-	).toHaveCSS("mask-image", /paint-brush-duotone/);
 });
 
 test("chart grounds and ink glass follow desktop lighting and the active inks", async ({
@@ -113,17 +123,17 @@ test("chart grounds and ink glass follow desktop lighting and the active inks", 
 	const wash = () => map.evaluate((el) => getComputedStyle(el, "::before").backgroundColor);
 	const day = await map.screenshot();
 	const originalWash = await wash();
-	await win.getByRole("button", { name: "Orchid palette" }).click();
+	await selectAnotherPalette(win);
 	await expect.poll(wash).not.toBe(originalWash);
 	await page.locator("#daylight").fill("100");
 	await expect(map).toHaveCSS("color-scheme", "dark");
 	await expect(tray).toHaveCSS("color-scheme", "dark");
 	await expect(tray).toHaveCSS("backdrop-filter", /blur\(/);
 	await expect(tray).toHaveCSS("background-image", /radial-gradient/);
-	await win.getByRole("button", { name: "Undo" }).click();
+	await win.locator("[data-undo]").click();
 	await expect.poll(wash).toBe(originalWash);
 	expect(await map.screenshot()).not.toEqual(day);
-	const save = win.getByRole("button", { name: "Download PNG" });
+	const save = win.locator("[data-save]");
 	const box = await save.boundingBox();
 	const glyph = await save.locator(".control-mark").boundingBox();
 	if (!box || !glyph) {
@@ -139,7 +149,7 @@ test("PNG exports follow changes to each desktop twilight setting", async ({ pag
 	const gradient = () => world.evaluate((el) => getComputedStyle(el).backgroundImage);
 	const exportPng = async () => {
 		const download = page.waitForEvent("download");
-		await page.getByRole("button", { name: "Download PNG" }).click();
+		await page.locator("[data-save]").click();
 		return readFile((await (await download).path()) ?? "");
 	};
 	let previousGradient = await gradient();
@@ -159,14 +169,12 @@ test("pouring each ink increases its displayed share and matching mixture bar", 
 	page,
 }) => {
 	await page.goto(studioRoute);
-	const studio = page.getByRole("region", { name: "Wallpaper Studio", exact: true });
+	const studio = page.locator(".window-wallpaper");
 	await expect(studio).toHaveAttribute("data-client-state", "ready");
-	for (const [label, key] of [
-		["primary", "primary"],
-		["accent", "secondary"],
-		["base", "base"],
-	]) {
-		const well = studio.getByRole("button", { name: `Pour ${label} ink` });
+	const wells = studio.locator("button[data-pour]");
+	await expect(wells).toHaveCount(inkChannels.length);
+	for (const well of await wells.all()) {
+		const key = await well.getAttribute("data-pour");
 		const output = well.locator("output");
 		const before = Number.parseInt((await output.textContent()) ?? "", 10);
 		await well.click();

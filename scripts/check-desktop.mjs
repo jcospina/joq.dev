@@ -37,7 +37,9 @@ for (const url of urls) {
 		assert.ok(Buffer.byteLength(html) < 24576, "Home HTML exceeds 24 KiB");
 	}
 }
-assert.ok(readFileSync("dist/404.html", "utf8").includes("Page not found"));
+const notFound = new JSDOM(readFileSync("dist/404.html", "utf8")).window.document;
+assert.ok(notFound.querySelector('[data-window] [data-code="404"]'), "Missing static 404 status");
+assert.ok(notFound.querySelector("[data-window] h1")?.textContent.trim(), "Missing 404 heading");
 const allJavascriptBytes = readdirSync("dist/_astro")
 	.filter((file) => file.endsWith(".js"))
 	.reduce((sum, file) => sum + gzipSync(readFileSync(`dist/_astro/${file}`)).length, 0);

@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { expect, type Page, test } from "@playwright/test";
 
+import { selectAnotherPalette } from "./palette";
+
 async function wallpaperHash(page: Page) {
 	const pixels = await page
 		.locator(".desktop-wallpaper")
@@ -14,16 +16,16 @@ test("a fresh tab paints the saved wallpaper, light and window layout together",
 }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto("/");
-	await page.getByRole("button", { name: "Close About me" }).click();
-	await page.getByRole("button", { name: "Open Blog" }).click();
+	await page.locator(".window-about [data-close]").click();
+	await page.locator('[data-app="writing"]').click();
 	const blog = page.locator(".window-writing");
 	await blog.locator("[data-drag]").press("ArrowRight");
 	await blog.locator("[data-resize]").press("ArrowDown");
-	await page.getByRole("button", { name: "Open Wallpaper Studio" }).click();
+	await page.locator('[data-app="wallpaper"]').click();
 	const studio = page.locator(".window-wallpaper");
-	await studio.getByRole("button", { name: "Orchid palette" }).click();
-	await studio.getByRole("button", { name: "New seed" }).click();
-	await studio.getByRole("button", { name: "Pour accent ink" }).click();
+	const palette = await selectAnotherPalette(studio);
+	await studio.locator("[data-seed]").click();
+	await studio.locator('[data-pour="secondary"]').click();
 	await studio.locator("[data-maximize]").click();
 	await page.locator("#daylight").fill("87.3");
 	const bounds = await blog.boundingBox();
@@ -57,10 +59,9 @@ test("a fresh tab paints the saved wallpaper, light and window layout together",
 	await expect(returning.locator(".window-about")).toHaveCount(0);
 	expect(await returning.locator(".window-writing").boundingBox()).toEqual(bounds);
 	await expect(returning.locator(".window-wallpaper")).toHaveClass(/maximized/);
-	await expect(returning.getByRole("button", { name: "Orchid palette" })).toHaveAttribute(
-		"aria-pressed",
-		"true",
-	);
+	await expect(
+		returning.locator('.window-wallpaper [data-palette][aria-pressed="true"]'),
+	).toHaveAttribute("data-palette", palette);
 	await expect(returning.locator('[data-app="wallpaper"]')).toHaveAttribute("aria-current", "true");
 	await returning.goto("/blog/");
 	await expect(returning.locator(".window-writing")).toHaveClass(/active/);
@@ -73,8 +74,8 @@ test("back navigation persists an empty desktop on the next visit", async ({ pag
 	await about.locator("[data-drag]").press("ArrowLeft");
 	await about.locator("[data-resize]").press("ArrowDown");
 	const bounds = await about.boundingBox();
-	await page.getByRole("button", { name: "Close About me" }).click();
-	await page.getByRole("button", { name: "Open Blog" }).click();
+	await page.locator(".window-about [data-close]").click();
+	await page.locator('[data-app="writing"]').click();
 	await expect(page.locator(".window-writing")).toBeVisible();
 	await page.goBack();
 	await expect(page.locator("#desktop [data-window]")).toHaveCount(0);
@@ -83,7 +84,7 @@ test("back navigation persists an empty desktop on the next visit", async ({ pag
 	await expect(returning.locator("html")).toHaveClass("desktop-ready");
 	await expect(returning.locator("#desktop [data-window]")).toHaveCount(0);
 	await returning.emulateMedia({ reducedMotion: "reduce" });
-	await returning.getByRole("button", { name: "Open About me" }).click();
+	await returning.locator('[data-app="about"]').click();
 	await expect(returning.locator(".window-about")).toBeVisible();
 	expect(await returning.locator(".window-about").boundingBox()).toEqual(bounds);
 });
@@ -100,10 +101,6 @@ test("blocked storage leaves the desktop usable", async ({ page }) => {
 	await expect(page.locator(".window-about")).toBeVisible();
 	await page.locator("#daylight").fill("60");
 	await expect(page.locator("#daylight")).toHaveAttribute("aria-valuetext", /60%/);
-	await page.getByRole("button", { name: "Open Wallpaper Studio" }).click();
-	await page.getByRole("button", { name: "Orchid palette" }).click();
-	await expect(page.getByRole("button", { name: "Orchid palette" })).toHaveAttribute(
-		"aria-pressed",
-		"true",
-	);
+	await page.locator('[data-app="wallpaper"]').click();
+	await selectAnotherPalette(page.locator(".window-wallpaper"));
 });

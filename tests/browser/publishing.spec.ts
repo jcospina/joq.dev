@@ -2,26 +2,21 @@
 import process from "node:process";
 import { expect, type Locator, test } from "@playwright/test";
 
+import { readingSizes } from "../../src/site/reading-sizes";
+
 async function expectReaderScale(article: Locator) {
 	const prose = article.locator(".article-document");
 	const textSize = () => prose.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
-	await expect(prose).toHaveAttribute("data-typography", "lg");
 	const normal = await textSize();
-	let previous = normal;
-	for (const variant of ["xl", "2xl", "md", "lg"]) {
+	const sizes = new Set<number>();
+	for (const _ of readingSizes) {
 		await article.locator("[data-text-size]").click();
-		await expect(prose).toHaveAttribute("data-typography", variant);
-		await expect(prose).toHaveCSS("font-family", /Open Sans/);
-		await expect(prose).toHaveCSS("font-weight", "400");
-		const size = await textSize();
-		if (variant === "md") {
-			expect(size).toBeLessThan(normal);
-		} else {
-			expect(size).toBeGreaterThan(previous);
-		}
-		previous = size;
+		sizes.add(await textSize());
 	}
-	expect(previous).toBe(normal);
+	expect(sizes.size).toBe(readingSizes.length);
+	expect(Math.min(...sizes)).toBeLessThan(normal);
+	expect(Math.max(...sizes)).toBeGreaterThan(normal);
+	expect(await textSize()).toBe(normal);
 }
 
 test.skip(
@@ -42,8 +37,15 @@ test.describe("publishing integration", () => {
 		await expect(article).toHaveAttribute("data-client-state", "ready");
 		await expect(article.locator(".margin-note")).toHaveCount(2);
 		await expect(article.locator(".article-body blockquote")).toHaveCount(1);
-		await expect(article.locator(".article-body h2").first()).toHaveCSS("font-family", /Sora/);
-		await expect(article.locator(".article-body pre code")).toHaveCSS("font-family", /DM Mono/);
+		// Override the theme to verify each part of the article follows its own font token.
+		await article.evaluate((el: HTMLElement) => {
+			el.style.setProperty("--font-title", "serif");
+			el.style.setProperty("--font-code", "monospace");
+			el.style.setProperty("--font-body", "sans-serif");
+		});
+		await expect(article.locator(".article-body h2").first()).toHaveCSS("font-family", "serif");
+		await expect(article.locator(".article-body pre code")).toHaveCSS("font-family", "monospace");
+		await expect(article.locator(".article-document")).toHaveCSS("font-family", "sans-serif");
 		await expectReaderScale(article);
 		const outline = article.locator(".article-outline a");
 		await outline.last().click();

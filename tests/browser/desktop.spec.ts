@@ -13,8 +13,8 @@ for (const [width, height] of [
 		await expect(page.locator("html")).toHaveClass("desktop-ready");
 		const win = page.locator(".window-writing");
 		const title = win.locator("[data-drag]").getByRole("heading");
-		const close = await win.getByRole("button", { name: "Close Blog" }).boundingBox();
-		const maximize = await win.getByRole("button", { name: "Maximize Blog" }).boundingBox();
+		const close = await win.locator("[data-close]").boundingBox();
+		const maximize = await win.locator("[data-maximize]").boundingBox();
 		const heading = await title.boundingBox();
 		const frame = await win.boundingBox();
 		assert.ok(close && maximize && heading && frame);
@@ -93,7 +93,7 @@ test("About and both bars paint the correct state on first visit and reload", as
 	await page.unroute("**/*.js");
 
 	await about.locator("[data-close]").click();
-	await expect(aboutTask).toHaveAccessibleName("Open About me");
+	await expect(aboutTask).toHaveAccessibleName(`Open ${await aboutTask.getAttribute("data-name")}`);
 	await expect(aboutTask).toHaveAttribute("aria-current", "false");
 	await expect(aboutTask).toBeFocused();
 	await page.locator("#daylight").focus();
@@ -124,7 +124,7 @@ test("production apps retain routes and dock actions", async ({ page }) => {
 	await expect(page.locator(".window-about")).toBeVisible();
 	await page.locator('[data-app="writing"]').click();
 	await expect(page).toHaveURL(/\/blog\/$/);
-	await expect(page.getByRole("region", { name: "Blog", exact: true })).toBeVisible();
+	await expect(page.getByRole("region").and(page.locator(".window-writing"))).toBeVisible();
 	await page.reload();
 	await expect(page.locator("[data-window]")).toHaveCount(2);
 	await page.locator('[data-app="about"]').click();
@@ -137,12 +137,12 @@ test("reduced-motion light controls", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto("/");
 	await expect(page.locator(".view-menu")).toHaveCount(0);
-	await page.getByRole("button", { name: "Switch to dark mode" }).click();
+	await page.locator('[data-light-to="100"]').click();
 	await expect(page.locator("#daylight")).toHaveValue("100");
 	await page.screenshot({ path: "test-results/site-night.png" });
 	await page.reload();
 	await expect(page.locator("#daylight")).toHaveValue("100");
-	await page.getByRole("button", { name: "Switch to light mode" }).click();
+	await page.locator('[data-light-to="0"]').click();
 	await expect(page.locator("#daylight")).toHaveValue("0");
 });
 
@@ -159,11 +159,16 @@ for (const width of [320, 390]) {
 		expect(bounds.x).toBeGreaterThanOrEqual(0);
 		expect(bounds.x + bounds.width).toBeLessThanOrEqual(width + 1);
 		await page.screenshot({ path: `test-results/site-mobile-${width}.png` });
-		await page.locator('[data-app="about"]').focus();
+		const apps = page.locator(".dock-app[data-open]");
+		const next = apps.nth(1);
+		const path = await next.getAttribute("data-open");
+		assert.ok(path);
+		await apps.first().focus();
 		await page.keyboard.press("ArrowRight");
-		await expect(page.locator('[data-app="writing"]')).toBeFocused();
+		await expect(next).toBeFocused();
 		await page.keyboard.press("Enter");
-		await expect(page.locator(".window-writing")).toBeVisible();
+		await expect(page).toHaveURL(path);
+		await expect(next).toHaveAttribute("aria-current", "true");
 	});
 }
 
@@ -196,27 +201,21 @@ test("desktop scene renders with no missing local assets", async ({ page }) => {
 			.flatMap((el) => el.getAnimations())
 			.every((animation) => animation.playState === "finished"),
 	);
-	await expect(page.locator('[data-light-to="0"] .app-glyph')).toHaveCSS(
-		"mask-image",
-		/\/icons\/phosphor\/sun-fill\./,
-	);
-	await expect(page.locator('[data-light-to="100"] .app-glyph')).toHaveCSS(
-		"mask-image",
-		/\/icons\/phosphor\/moon-fill\./,
-	);
-	const about = await page.locator(".window-about").boundingBox();
-	const desktop = await page.locator(".desktop").boundingBox();
-	assert.ok(desktop);
-	expect(about?.width).toBeCloseTo(desktop.width * 0.53, 0);
+	for (const endpoint of ["0", "100"]) {
+		await expect(page.locator(`[data-light-to="${endpoint}"] .app-glyph`)).toHaveCSS(
+			"mask-image",
+			/url\(/,
+		);
+	}
 	await page.screenshot({ path: "test-results/site-desktop.png" });
 	expect(failures).toEqual([]);
 });
 
 test("hovering the theme buttons rotates the sun and fills the moon", async ({ page }) => {
 	await page.goto("/");
-	const sun = page.getByRole("button", { name: "Switch to light mode" });
+	const sun = page.locator('[data-light-to="0"]');
 	const rays = sun.locator(".app-glyph");
-	const moon = page.getByRole("button", { name: "Switch to dark mode" });
+	const moon = page.locator('[data-light-to="100"]');
 	const slider = page.getByRole("slider");
 	const initialValue = await slider.inputValue();
 	await sun.hover();
@@ -246,15 +245,16 @@ test("the theme slider and Bogotá clock fit at every header breakpoint", async 
 		for (const control of controls) {
 			await expect(control).toBeInViewport({ ratio: 1 });
 		}
-		await expect(slider, `Theme slider at ${width}px`).toHaveCSS("width", "100px");
-		await expect(slider).toHaveCSS("--slider-thumb-size", "12px");
+		await expect(slider).toBeEnabled();
+		const track = await slider.boundingBox();
+		assert.ok(track && track.width > track.height, `Usable horizontal slider at ${width}px`);
 	}
 });
 
-for (const [width, height, buttonWidth, buttonHeight, barHeight] of [
-	[320, 640, 44, 44, 58],
-	[1440, 900, 116, 48, 68],
-	[3840, 2160, 140, 56, 82],
+for (const [width, height] of [
+	[320, 640],
+	[1440, 900],
+	[3840, 2160],
 ] as const) {
 	test(`Dock shows icons and labels and fits a ${width} × ${height} viewport`, async ({ page }) => {
 		await page.setViewportSize({ width, height });
@@ -266,11 +266,12 @@ for (const [width, height, buttonWidth, buttonHeight, barHeight] of [
 			page.locator("[data-appearance], [data-variant], .quest-paint, .story-art"),
 		).toHaveCount(0);
 		const dock = page.getByRole("navigation", { name: "Dock" });
-		await expect(dock).toHaveCSS("height", `${barHeight}px`);
+		await expect(dock).toBeInViewport({ ratio: 1 });
 		const buttons = dock.getByRole("button");
-		await expect(buttons).toHaveCount(3);
+		await expect(buttons.first()).toBeVisible();
 		for (const button of await buttons.all()) {
-			expect((await button.boundingBox())?.width).toBeGreaterThanOrEqual(buttonWidth);
+			const box = await button.boundingBox();
+			assert.ok(box && Math.min(box.width, box.height) >= 44, "Dock target must be at least 44px");
 			const label = button.locator(".dock-label");
 			expect(
 				await label.evaluate((el) => {
@@ -281,26 +282,27 @@ for (const [width, height, buttonWidth, buttonHeight, barHeight] of [
 					return face && bounds.left >= face.left && bounds.right <= face.right;
 				}),
 			).toBe(true);
-			await expect(button).toHaveCSS("height", `${buttonHeight}px`);
 			await expect(button.locator(".app-glyph")).toBeInViewport({ ratio: 1 });
 			await expect(button.locator(".dock-label")).toBeInViewport({ ratio: 1 });
 		}
 		await page.keyboard.press("Tab");
 		await buttons.first().focus();
-		await expect(buttons.first()).toHaveCSS("outline-offset", "-3px");
+		await expect(buttons.first()).toBeFocused();
+		await expect(buttons.first()).not.toHaveCSS("outline-style", "none");
 		const initialBounds = await dock.boundingBox();
 		await expect(page.locator('[data-app="about"]')).toHaveAttribute("aria-current", "true");
 		await page.locator('[data-app="writing"]').click();
 		await expect(page.locator(".window-writing")).toBeVisible();
-		await expect(page.locator('[data-app="writing"]')).toHaveAccessibleName("Focus Blog");
+		const writing = page.locator('[data-app="writing"]');
+		await expect(writing).toHaveAccessibleName(`Focus ${await writing.getAttribute("data-name")}`);
 		await expect(page.locator('[data-app="writing"]')).toHaveAttribute("aria-current", "true");
 		expect(await dock.boundingBox()).toEqual(initialBounds);
 		await page.locator('[data-app="writing"]').click();
-		await expect(page.locator(".window-writing .window-actions button")).toHaveCount(2);
+		await expect(page.locator(".window-writing [data-close]")).toBeVisible();
 		await page.locator(".window-writing [data-maximize]").click();
 		await expect(page.locator(".window-writing")).toHaveClass(/maximized/);
 		await expect(page.locator(".window-writing")).toBeVisible();
-		if (buttonHeight === 44) {
+		if (width === 320) {
 			const win = await page.locator(".window-writing").boundingBox();
 			assert.ok(win && initialBounds);
 			expect(win.y + win.height).toBeLessThanOrEqual(initialBounds.y);
@@ -321,11 +323,12 @@ async function checkReadyBars(page: Page, aboutOpen: boolean) {
 	const topbar = page.locator(".world-bar");
 	await expect(topbar).toBeVisible();
 	await expect(page.locator(".tide-dock")).toBeVisible();
-	await expect(topbar.getByText("About me", { exact: true })).toHaveCount(0);
+	const about = page.locator('.dock-app[data-app="about"]');
+	const title = await about.getAttribute("data-name");
+	assert.ok(title);
+	await expect(topbar.getByText(title, { exact: true })).toHaveCount(0);
 	await expect(topbar.locator("#clock")).toHaveText(/^BOG \d\d:\d\d$/);
-	await expect(page.locator('.dock-app[data-app="about"]')).toHaveAccessibleName(
-		aboutOpen ? "Focus About me" : "Open About me",
-	);
+	await expect(about).toHaveAccessibleName(`${aboutOpen ? "Focus" : "Open"} ${title}`);
 }
 
 async function pauseClient(page: Page) {

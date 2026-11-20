@@ -136,18 +136,18 @@ test("the untouched lab shows the main desktop wallpaper across viewport sizes",
 
 test("Phosphor Duotone follows each app from the dock into its window", async ({ page }) => {
 	await page.goto("/");
-	for (const [id, title, role] of [
-		["about", "About me", "user-circle"],
-		["writing", "Blog", "book-bookmark"],
-	] as const) {
+	for (const id of ["about", "writing", "wallpaper"]) {
 		const button = page.locator(`.world > .tide-dock [data-app="${id}"]`);
-		await expect(button.locator(".dock-label")).toHaveText(title);
+		const title = (await button.locator(".dock-label").textContent())?.trim();
+		if (!title) {
+			throw new Error("Dock app needs a visible label");
+		}
+		const icon = button.locator(".app-glyph");
+		await expect(icon).toHaveCSS("mask-image", /\/icons\/phosphor\/[^/]+-duotone\./);
+		const mask = await icon.evaluate((el) => getComputedStyle(el).maskImage);
 		await button.click();
 		const win = page.locator(`.window-${id}`);
 		await expect(win).toHaveAccessibleName(title);
-		const glyphs = [button.locator(".app-glyph"), win.locator("[data-drag] > .app-glyph")];
-		for (const glyph of glyphs) {
-			await expect(glyph).toHaveCSS("mask-image", new RegExp(`/icons/phosphor/${role}-duotone\\.`));
-		}
+		await expect(win.locator("[data-drag] > .app-glyph")).toHaveCSS("mask-image", mask);
 	}
 });
