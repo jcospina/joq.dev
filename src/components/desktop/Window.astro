@@ -1,5 +1,8 @@
 ---
+import "./Window.css";
 import { apps } from "../../apps/catalog";
+import Button from "../controls/Button.astro";
+import Typography from "../Typography.astro";
 import Icon from "./Icon.astro";
 
 interface Props {
@@ -35,10 +38,20 @@ const {
 			id={`${id}-move-help`}
 			hidden
 			>Arrow keys move; Enter maximizes.</span
-		><Icon name={icon} />
-		<h2 id={`${id}-title`}>{title}</h2>
+		>
 		<div class="window-actions">
-			<button
+			<Button
+				intent="icon"
+				size="xs"
+				type="button"
+				data-close
+				aria-label={`Close ${title}`}
+			>
+				<Icon name="x-bold" />
+			</Button>
+			<Button
+				intent="icon"
+				size="xs"
 				type="button"
 				data-maximize
 				aria-label={`Maximize ${title}`}
@@ -46,20 +59,23 @@ const {
 			>
 				<Icon name="arrows-out-simple-bold" />
 				<Icon name="arrows-in-simple-bold" />
-			</button>
-			<button
-				type="button"
-				data-close
-				aria-label={`Close ${title}`}
-			>
-				<Icon name="x-bold" />
-			</button>
+			</Button>
 		</div>
+		<Icon name={icon} />
+		<Typography
+			as="h2"
+			variant="md"
+			weight="semibold"
+			id={`${id}-title`}
+			>{title}</Typography
+		>
 	</header>
 	<div class="window-content"><slot /></div>
-	<button
+	<Button
+		intent="quiet"
+		size="xs"
 		type="button"
 		data-resize
 		aria-label={`Resize ${title} with arrow keys`}
-	></button>
+	></Button>
 </section>

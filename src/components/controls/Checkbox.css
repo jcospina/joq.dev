@@ -1,0 +1,33 @@
+.checkbox-field {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 34px;
+	cursor: pointer;
+}
+.checkbox-field input {
+	flex: none;
+	width: 17px;
+	height: 17px;
+	margin: 0;
+	cursor: inherit;
+}
+@media (forced-colors: none) {
+	.checkbox-field input {
+		appearance: none;
+		display: grid;
+		place-content: center;
+	}
+	.checkbox-field input:checked {
+		background: light-dark(var(--primary-glass-day), var(--primary-glass-night));
+		color: light-dark(var(--primary-ink-day), var(--primary-ink-night));
+	}
+	.checkbox-field input:checked::before {
+		content: "";
+		width: 9px;
+		height: 5px;
+		border-left: 2px solid;
+		border-bottom: 2px solid;
+		transform: translateY(-1px) rotate(-45deg);
+	}
+}

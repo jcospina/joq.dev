@@ -1,20 +1,16 @@
 ## UI/UX Experimentation
 
-You are the design team; I am the creative director. You research, design and self-critique on your own. I review the output visually and give notes. The pages you generate are the only deliverable. Don't write reports or briefs.
+You are the design team; I am the creative director. You research, design and self-critique on your own. I review the working experiment on the live desktop and give visual notes. Don't write reports or briefs.
 
 ### The Lab
 
-Experiments live in a disposable harness at `/lab`, separate from production code. It should let me:
+Use the live desktop at `/lab` for every experiment. Put the experiment controls on that desktop and wire them directly to the rendered component. I should be able to choose a candidate, use the real apps, and switch back to the current production baseline in the same workspace.
 
-- move quickly between candidates
-- view each candidate as a full page or inside a window on the desktop
-- compare candidates side by side
-- browse earlier rounds, which are never overwritten
-- always see the current design as a baseline
+Build a separate preview, comparison page, or lab app only when I explicitly ask for one.
 
-Each candidate carries a small toggleable **spec panel**: its name, its idea in one line, its key decisions (type, palette, material, motion), the references that inspired it (with links), and **what changed from its parent**. That panel is the documentation.
+Keep a small toggleable **spec panel** in the experiment controls. Include the candidate’s name, its idea in one line, its key decisions (type, palette, material, motion), its references with links, and **what changed from its parent**. That panel is the documentation.
 
-Keep each candidate's styles self-contained (scoped tokens/CSS variables), so candidates can sit next to each other without interfering.
+Scope candidate styles and behavior to the component under study on the lab desktop.
 
 ### Two modes: read my note first
 
@@ -26,7 +22,7 @@ For a new experiment, or when I ask for new directions, alternatives or a wildca
 - Research real references online first (portfolios, design galleries, type foundries, and sources outside the web: print, packaging, signage, industrial design, old operating systems). Don't design from memory.
 - Produce several (≈8–10) candidates that are genuinely different from each other: different ideas, not one idea in different colors.
 - Range from safe to wild.
-- Show each one as a style tile, an element collage (windows, cards, menus, a form) and a full desktop composition, all using the same content so comparison is fair.
+- Try each candidate on the same desktop components and content so the comparison is fair.
 
 **Refine: go narrow.**
 For any note about specific candidates or specific aspects ("color and motion only", "push B", "merge A's type with C").
@@ -50,8 +46,8 @@ For any note about specific candidates or specific aspects ("color and motion on
 - Don't default to the "average website": Inter/Roboto headings, Tailwind or Bootstrap blues and slates, purple gradients, blurry gradient blobs, centered hero + three cards, the same rounded card everywhere, emoji as decoration, generic white-10%-blur glass. Use any of these only on purpose.
 - Don't describe with empty adjectives (modern, clean, sleek). Show the decision instead.
 - Don't change more than the note asked for.
-- Don't ask me to review text. Show me pages.
-- Don't keep discarded variants, it is one lab only without rounds
+- Show me the working experiment for review.
+- Remove discarded variants from the lab.
 
 ### How I give notes
 
@@ -64,4 +60,5 @@ When I say **"lock <candidate>"**:
 1. Stress-test it: edge-case content, mobile, light/dark, reduced motion, contrast on glass.
 2. Turn it into the system: foundations, design tokens (primitive → semantic → component), and components built from small to large.
 3. Use the production tokens and components as the source of truth for the locked design.
-4. Delete the competing variants for the thing that is locked (i.e a color pallete is chosen, the rest can be discarded)
+4. Retire the competing variants for the decision that was locked.
+5. Once every decision in the experiment is locked and the selected work is promoted, reset the lab. Remove the finished experiment’s controls, specs, overrides, and temporary fixtures. The live desktop now uses the promoted production design as its baseline.

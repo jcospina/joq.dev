@@ -12,13 +12,22 @@ for (const [width, height] of [
 		await page.goto("/blog/");
 		await expect(page.locator("html")).toHaveClass("desktop-ready");
 		const win = page.locator(".window-writing");
-		const title = win.locator("[data-drag]");
+		const title = win.locator("[data-drag]").getByRole("heading");
+		const close = await win.getByRole("button", { name: "Close Blog" }).boundingBox();
+		const maximize = await win.getByRole("button", { name: "Maximize Blog" }).boundingBox();
+		const heading = await title.boundingBox();
+		const frame = await win.boundingBox();
+		assert.ok(close && maximize && heading && frame);
+		expect(close.x + close.width).toBeLessThanOrEqual(maximize.x);
+		expect(maximize.x + maximize.width).toBeLessThanOrEqual(heading.x);
+		expect(frame.x + frame.width - (heading.x + heading.width)).toBeCloseTo(close.x - frame.x, 0);
+		expect(heading.x).toBeGreaterThan(frame.x + frame.width / 2);
 		const bar = await page.locator(".world-bar").boundingBox();
 		if (!bar) {
 			throw new Error("Menu bar is missing");
 		}
 		async function dragTo(x: number, y: number) {
-			await title.hover({ position: { x: 20, y: 20 } });
+			await title.hover();
 			await page.mouse.down();
 			await page.mouse.move(x, y);
 			await page.mouse.up();
@@ -42,6 +51,15 @@ for (const [width, height] of [
 test("About and both bars paint the correct state on first visit and reload", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.addInitScript(() => {
+		function sampleFirstDockFrame() {
+			const face = document.querySelector('.dock-app[data-app="about"] .action-surface');
+			if (!face?.checkVisibility({ visibilityProperty: true })) {
+				requestAnimationFrame(sampleFirstDockFrame);
+				return;
+			}
+			face.setAttribute("data-first-opacity", getComputedStyle(face).opacity);
+		}
+		requestAnimationFrame(sampleFirstDockFrame);
 		document.addEventListener(
 			"windowmotion",
 			() => document.documentElement.setAttribute("data-observed-motion", ""),
@@ -63,20 +81,20 @@ test("About and both bars paint the correct state on first visit and reload", as
 			node.offsetWidth,
 			node.offsetHeight,
 		]);
-	const initialBounds = await bounds();
 	await checkPendingBars(page);
+	const initialBounds = await bounds();
 	start();
 	const html = page.locator("html");
 	await expect(html).toHaveClass("desktop-ready");
 	await checkReadyBars(page, true);
-	await expect(aboutTask).not.toHaveCSS("box-shadow", "none");
+	await expect(aboutTask.locator(".action-surface")).toHaveAttribute("data-first-opacity", "1");
 	expect(await bounds()).toEqual(initialBounds);
 	await expect(html).not.toHaveAttribute("data-observed-motion");
 	await page.unroute("**/*.js");
 
 	await about.locator("[data-close]").click();
 	await expect(aboutTask).toHaveAccessibleName("Open About me");
-	await expect(aboutTask).toHaveCSS("box-shadow", "none");
+	await expect(aboutTask).toHaveAttribute("aria-current", "false");
 	await expect(aboutTask).toBeFocused();
 	await page.locator("#daylight").focus();
 	await page.keyboard.press("F6");
@@ -90,14 +108,15 @@ test("About and both bars paint the correct state on first visit and reload", as
 	await expect(html).toHaveClass("desktop-ready");
 	await expect(about).toHaveCount(0);
 	await checkReadyBars(page, false);
-	await expect(aboutTask).toHaveCSS("box-shadow", "none");
+	await expect(aboutTask.locator(".action-surface")).toHaveAttribute("data-first-opacity", "0");
+	await expect(aboutTask).toHaveAttribute("aria-current", "false");
 	await expect(html).not.toHaveAttribute("data-observed-motion");
 	await aboutTask.click();
 	await expect(about).toBeVisible();
 	await expect(html).toHaveAttribute("data-observed-motion", "");
 });
 
-test("production apps retain routes and taskbar actions", async ({ page }) => {
+test("production apps retain routes and dock actions", async ({ page }) => {
 	const errors: string[] = [];
 	page.on("pageerror", (error) => errors.push(error.message));
 	await page.goto("/");
@@ -177,17 +196,41 @@ test("desktop scene renders with no missing local assets", async ({ page }) => {
 			.flatMap((el) => el.getAnimations())
 			.every((animation) => animation.playState === "finished"),
 	);
-	const mask = await page
-		.locator('[data-light-to="0"] .app-glyph')
-		.evaluate((el) => getComputedStyle(el).maskImage);
-	expect(mask).not.toBe("none");
-	expect(mask).toContain("/icons/phosphor/sun-duotone.");
+	await expect(page.locator('[data-light-to="0"] .app-glyph')).toHaveCSS(
+		"mask-image",
+		/\/icons\/phosphor\/sun-fill\./,
+	);
+	await expect(page.locator('[data-light-to="100"] .app-glyph')).toHaveCSS(
+		"mask-image",
+		/\/icons\/phosphor\/moon-fill\./,
+	);
 	const about = await page.locator(".window-about").boundingBox();
 	const desktop = await page.locator(".desktop").boundingBox();
 	assert.ok(desktop);
 	expect(about?.width).toBeCloseTo(desktop.width * 0.53, 0);
 	await page.screenshot({ path: "test-results/site-desktop.png" });
 	expect(failures).toEqual([]);
+});
+
+test("hovering the theme buttons rotates the sun and fills the moon", async ({ page }) => {
+	await page.goto("/");
+	const sun = page.getByRole("button", { name: "Switch to light mode" });
+	const rays = sun.locator(".app-glyph");
+	const moon = page.getByRole("button", { name: "Switch to dark mode" });
+	const slider = page.getByRole("slider");
+	const initialValue = await slider.inputValue();
+	await sun.hover();
+	await expect(rays).toHaveCSS("rotate", "135deg");
+	await moon.hover();
+	await expect(rays).toHaveCSS("rotate", "none");
+	await expect(moon).toHaveCSS("mask-position", "-30% 130%", { pseudo: "after" });
+	await slider.hover();
+	await expect(moon).toHaveCSS("mask-position", "50% 50%", { pseudo: "after" });
+	await expect(slider).toHaveValue(initialValue);
+
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await expect(rays).toHaveCSS("transition-duration", "0s");
+	await expect(moon).toHaveCSS("transition-duration", "0s", { pseudo: "after" });
 });
 
 test("the theme slider and Bogotá clock fit at every header breakpoint", async ({ page }) => {
@@ -203,10 +246,8 @@ test("the theme slider and Bogotá clock fit at every header breakpoint", async 
 		for (const control of controls) {
 			await expect(control).toBeInViewport({ ratio: 1 });
 		}
-		await expect(slider, `Theme slider at ${width}px`).toHaveCSS(
-			"width",
-			width < 768 ? "88px" : "176px",
-		);
+		await expect(slider, `Theme slider at ${width}px`).toHaveCSS("width", "100px");
+		await expect(slider).toHaveCSS("--slider-thumb-size", "12px");
 	}
 });
 
@@ -215,9 +256,7 @@ for (const [width, height, buttonWidth, buttonHeight, barHeight] of [
 	[1440, 900, 116, 48, 68],
 	[3840, 2160, 140, 56, 82],
 ] as const) {
-	test(`Taskbar shows icons and labels and fits a ${width} × ${height} viewport`, async ({
-		page,
-	}) => {
+	test(`Dock shows icons and labels and fits a ${width} × ${height} viewport`, async ({ page }) => {
 		await page.setViewportSize({ width, height });
 		await page.emulateMedia({ reducedMotion: "reduce" });
 		// Old lab preferences must not bring back removed layouts.
@@ -226,7 +265,7 @@ for (const [width, height, buttonWidth, buttonHeight, barHeight] of [
 		await expect(
 			page.locator("[data-appearance], [data-variant], .quest-paint, .story-art"),
 		).toHaveCount(0);
-		const dock = page.getByRole("navigation", { name: "Taskbar" });
+		const dock = page.getByRole("navigation", { name: "Dock" });
 		await expect(dock).toHaveCSS("height", `${barHeight}px`);
 		const buttons = dock.getByRole("button");
 		await expect(buttons).toHaveCount(2);
@@ -236,6 +275,9 @@ for (const [width, height, buttonWidth, buttonHeight, barHeight] of [
 			await expect(button.locator(".app-glyph")).toBeInViewport({ ratio: 1 });
 			await expect(button.locator(".dock-label")).toBeInViewport({ ratio: 1 });
 		}
+		await page.keyboard.press("Tab");
+		await buttons.first().focus();
+		await expect(buttons.first()).toHaveCSS("outline-offset", "-3px");
 		const initialBounds = await dock.boundingBox();
 		await expect(page.locator('[data-app="about"]')).toHaveAttribute("aria-current", "true");
 		await page.locator('[data-app="writing"]').click();
@@ -254,7 +296,7 @@ for (const [width, height, buttonWidth, buttonHeight, barHeight] of [
 			expect(win.y + win.height).toBeLessThanOrEqual(initialBounds.y);
 		}
 		await page.locator(".window-writing [data-close]").click();
-		await page.screenshot({ path: `test-results/taskbar-${width}.png` });
+		await page.screenshot({ path: `test-results/dock-${width}.png` });
 	});
 }
 

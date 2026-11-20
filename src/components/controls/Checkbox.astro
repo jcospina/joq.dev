@@ -1,0 +1,24 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Typography from "../Typography.astro";
+import "./InsetField.css";
+import "./Checkbox.css";
+
+type Props = Omit<HTMLAttributes<"input">, "type"> & { label: string };
+const { label, ...attributes } = Astro.props;
+---
+
+<Typography
+	as="label"
+	variant="sm"
+	weight="semibold"
+	class="inset-field checkbox-field"
+>
+	<input
+		type="checkbox"
+		class="cove-surface"
+		data-lit-scheme
+		{...attributes}
+	>
+	{label}
+</Typography>

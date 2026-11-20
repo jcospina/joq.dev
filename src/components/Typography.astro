@@ -1,0 +1,23 @@
+---
+import type { HTMLTag, Polymorphic } from "astro/types";
+
+type Variant = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl" | "6xl";
+
+type Weight = "regular" | "medium" | "semibold" | "bold";
+type MonoWeight = Extract<Weight, "regular" | "medium">;
+
+type TextStyle =
+	| { family?: "title" | "body"; weight?: Weight }
+	| { family: "code"; weight?: MonoWeight };
+
+type Props<Tag extends HTMLTag> = Polymorphic<{ as: Tag; variant: Variant }> & TextStyle;
+const { as: Element = "span", variant, weight, family, ...attributes } = Astro.props;
+---
+
+<Element
+	{...attributes}
+	data-typography={variant}
+	data-typography-weight={weight}
+	data-typography-family={family}
+	><slot /></Element
+>

@@ -1,0 +1,49 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Typography from "../Typography.astro";
+import Mark from "./Mark.astro";
+
+import "./Button.css";
+
+type ElementProps =
+	| (HTMLAttributes<"button"> & { href?: never })
+	| (HTMLAttributes<"a"> & { href: string });
+type Props = ElementProps & {
+	style?: never;
+	intent?: "primary" | "secondary" | "quiet" | "icon" | "danger";
+	icon?: string;
+	as?: "summary";
+	size?: "xs" | "sm" | "md" | "lg";
+};
+const {
+	as,
+	icon,
+	size = "md",
+	intent = "primary",
+	class: className,
+	style: _style,
+	...attributes
+} = Astro.props;
+const tag = typeof attributes.href === "string" ? "a" : (as ?? "button");
+---
+
+<Typography
+	as={tag}
+	variant={size}
+	data-size={size}
+	weight="semibold"
+	type={tag === "button" ? "button" : undefined}
+	data-intent={intent}
+	data-lit-surface
+	data-lit-scheme
+	class:list={["action", className]}
+	{...attributes}
+>
+	<span
+		class="action-surface cove-surface"
+		data-lit-surface
+		aria-hidden="true"
+	></span>
+	<span class="action-label"><slot /></span>
+	{icon && <Mark name={icon} />}
+</Typography>

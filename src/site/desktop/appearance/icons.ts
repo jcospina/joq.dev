@@ -11,19 +11,31 @@ const roles: Record<string, string> = {
 	"book-solid": "pen-nib",
 };
 
+export const loadErrorIcon = "warning-circle";
+
+const windowIcons = [loadErrorIcon, "arrows-out-simple-bold", "arrows-in-simple-bold", "x-bold"];
+
 export const systemIcons = [
+	...windowIcons,
 	"document",
 	"sliders-horizontal",
-	"sun",
-	"moon",
-	"arrows-out-simple-bold",
-	"arrows-in-simple-bold",
-	"x-bold",
+	"sun-fill",
+	"moon-fill",
 ];
+
+// Window chrome must work when the window HTML is available offline.
+export const windowIconMasks = Object.fromEntries(
+	windowIcons.map((name) => [
+		`--icon-${name}`,
+		`url("data:image/svg+xml,${encodeURIComponent(phosphorIcon(name).svg)}")`,
+	]),
+);
 
 export function phosphorIcon(role: string) {
 	const icon = roles[role] ?? role;
-	const name = /-(bold|duotone)$/.test(icon) ? icon : `${icon}-duotone`;
+	const name = /-(bold|duotone|fill|regular)$/.test(icon)
+		? icon.replace(/-regular$/, "")
+		: `${icon}-duotone`;
 	const glyph = icons.icons[name] ?? icons.icons[icons.aliases?.[name]?.parent ?? ""];
 	if (!glyph) {
 		throw new Error(`Unknown Phosphor icon: ${role}`);

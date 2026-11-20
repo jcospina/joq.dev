@@ -1,13 +1,19 @@
 ---
+import "./MenuBar.css";
+import Typography from "../Typography.astro";
 import Icon from "./Icon.astro";
 ---
 
 <header class="world-bar">
-	<a
+	<Typography
+		as="a"
+		variant="2xl"
+		family="title"
+		weight="semibold"
 		class="wordmark"
 		href="/"
 		aria-label="joq.dev home"
-		>joq<span>~</span></a
+		>joq<span>~</span></Typography
 	>
 	<slot />
 	<fieldset class="light-console">
@@ -18,10 +24,11 @@ import Icon from "./Icon.astro";
 			aria-label="Switch to light mode"
 			title="Light mode"
 		>
-			<Icon name="sun" />
+			<Icon name="sun-fill" />
 		</button>
 		<input
 			id="daylight"
+			data-lit-scheme
 			type="range"
 			min="0"
 			max="100"
@@ -35,7 +42,7 @@ import Icon from "./Icon.astro";
 			aria-label="Switch to dark mode"
 			title="Dark mode"
 		>
-			<Icon name="moon" />
+			<Icon name="moon-fill" />
 		</button>
 		<output
 			for="daylight"
@@ -43,8 +50,10 @@ import Icon from "./Icon.astro";
 			data-light-label
 		></output>
 	</fieldset>
-	<time
+	<Typography
+		as="time"
+		variant="xs"
 		id="clock"
 		title="Current time in Bogotá"
-	></time>
+	/>
 </header>

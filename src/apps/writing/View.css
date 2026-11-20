@@ -1,0 +1,52 @@
+.tidepool .window-writing {
+	--writing-left: 57%;
+	--writing-top: 3%;
+	--writing-width: 42%;
+	--writing-height: 375px;
+	left: var(--writing-left);
+	top: var(--writing-top);
+	width: var(--writing-width);
+	height: var(--writing-height);
+}
+@media (max-width: 1100px) {
+	.tidepool .window-writing {
+		--writing-left: 48%;
+		--writing-width: 350px;
+	}
+}
+@media (max-width: 800px) {
+	.tidepool .window-writing {
+		--writing-left: 24%;
+		--writing-width: 74%;
+	}
+}
+@media (max-width: 520px) {
+	.tidepool .window-writing {
+		--writing-left: 0;
+		--writing-top: 50px;
+		--writing-width: 100%;
+		--writing-height: 360px;
+	}
+}
+.writing-content {
+	--writing-padding: 26px 28px;
+	padding: var(--writing-padding);
+}
+.writing-content h3 {
+	margin: var(--ag-space-3) 0;
+}
+.writing-content p {
+	max-width: 40ch;
+	margin: 18px 0;
+}
+.writing-index {
+	text-decoration: none;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 13px 0;
+	border-top: 1px solid var(--line);
+}
+.writing-index span {
+	opacity: 0.65;
+}

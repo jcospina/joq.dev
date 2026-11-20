@@ -1,8 +1,19 @@
 ---
+import Button from "../../components/controls/Button.astro";
+import Dropdown from "../../components/controls/Dropdown.astro";
+import Switch from "../../components/controls/Switch.astro";
 import Window from "../../components/desktop/Window.astro";
 ---
 
 <Window id="publishing-test-app" title="Discovered app">
 	<h1>Discovered app</h1>
-	<button type="button" data-increment>Increment</button><output data-count>0</output>
+	<Button data-increment>Increment</Button><output data-count>0</output>
+	<Switch label="Focus mode" />
+	<Dropdown id="layout" field="layout" label="Reading layout" required placeholder="Choose a layout" options={[
+		{value: "comfortable", label: "Comfortable"},
+		{value: "compact", label: "Compact"},
+	]} />
+	<Button intent="secondary">Preview</Button>
+	<Button intent="quiet">Reset</Button>
+	<Button intent="danger">Remove</Button>
 </Window>

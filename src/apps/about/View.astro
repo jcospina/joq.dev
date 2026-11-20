@@ -1,5 +1,8 @@
 ---
+import "./View.css";
+import Button from "../../components/controls/Button.astro";
 import Window from "../../components/desktop/Window.astro";
+import Typography from "../../components/Typography.astro";
 ---
 
 <Window
@@ -9,13 +12,27 @@ import Window from "../../components/desktop/Window.astro";
 	classes="window-about"
 >
 	<div class="about-copy">
-		<small class="about-kicker">A little corner of the internet</small>
-		<h1>Juan Camilo<br>Ospina<span>.</span></h1>
-		<p>I build software.<br>I write to think.</p>
-		<a
-			class="action"
+		<Typography
+			as="small"
+			variant="xs"
+			>A little corner of the internet</Typography
+		>
+		<Typography
+			as="h1"
+			variant="5xl"
+			family="title"
+			weight="semibold"
+			>Juan Camilo<br>Ospina<span>.</span></Typography
+		>
+		<Typography
+			as="p"
+			variant="xl"
+			>I build software.<br>I write to think.</Typography
+		>
+		<Button
 			href="/blog/"
-			>Explore my writing <span>↗</span></a
+			icon="arrow-up-right-bold"
+			>Explore my writing</Button
 		>
 	</div>
 </Window>

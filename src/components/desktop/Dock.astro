@@ -1,5 +1,8 @@
 ---
+import "./Dock.css";
 import { apps } from "../../apps/catalog";
+import Button from "../controls/Button.astro";
+import Typography from "../Typography.astro";
 import Icon from "./Icon.astro";
 
 const destinations = apps.filter((app) => app.launcher);
@@ -7,11 +10,13 @@ const destinations = apps.filter((app) => app.launcher);
 
 <nav
 	class="tide-dock"
-	aria-label="Taskbar"
+	aria-label="Dock"
 >
 	<div class="dock-destinations">
 		{destinations.map((app) => (
-			<button
+			<Button
+				intent="quiet"
+				size="md"
 				type="button"
 				class="dock-app"
 				data-app={app.id}
@@ -20,8 +25,10 @@ const destinations = apps.filter((app) => app.launcher);
 				aria-label={`Open ${app.title}`}
 			>
 				<Icon name={app.icon} />
-				<span class="dock-label">{app.title}</span>
-			</button>
+				<Typography as="span" variant="md" weight="medium" class="dock-label">
+					{app.title}
+				</Typography>
+			</Button>
 		))}
 	</div>
 </nav>

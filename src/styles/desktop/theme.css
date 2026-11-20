@@ -1,16 +1,8 @@
-@import url("https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap");
 /* Animated material colors come from site/desktop/appearance/palette.ts.
    Astro emits daylight tokens before paint; the appearance controller updates them. */
 :root {
-	font-family: var(--body);
-	font-synthesis: none;
 	color: var(--page-ink);
 	background: var(--page-ground);
-	--shadow-window: #3446781f;
-	--shadow-thumb: #12285b44;
-	--body: "Hanken Grotesk", sans-serif;
-	--selection-ink: #fff;
-	--danger: #e66b77;
 	--ag-space-1: 4px;
 	--ag-space-2: 8px;
 	--ag-space-3: 12px;
@@ -19,22 +11,38 @@
 }
 
 .tidepool {
+	--topbar-height: 52px;
 	--glass-day-opacity: var(--material-window-opacity);
 	--glass-night-opacity: var(--material-window-opacity);
-	--glass-blur: var(--ag-blur);
+	--glass-blur: 5px;
 	--glass-saturation: 1.5;
 	--glass-day-tint: var(--paper-day);
 	--glass-night-tint: var(--paper-night);
-	--edge-color: color-mix(in srgb, var(--ink) 16%, var(--paper));
-	--depth-color: color-mix(in srgb, var(--shadow-window) 75%, transparent);
-	--chrome-line: #b4ae9833;
-	--ag-amber-800: #75451c;
-	--ag-radius-pane: 18px;
-	--ag-blur: 30px;
 	--material-window-opacity: 50%;
-	--material-chrome-opacity: 84%;
-	--elevation-cove:
-		inset 0 0.9px 2.7px -0.3px #15263031, inset 0 0.3px 0.6px #14222d30, 0 1px 1px #ffffff54;
+	--cove-radius: var(--ag-space-3);
+	--primary-glass-day: #33373e;
+	--primary-glass-night: #eec77e;
+	--primary-ink-day: var(--paper-day);
+	--primary-ink-night: #30200c;
+	--field-ink-day: #282c34;
+	--field-ink-night: #ffe7bb;
+	--field-ink: light-dark(var(--field-ink-day), var(--field-ink-night));
+	--control-well-day: color-mix(in srgb, var(--primary-glass-day) 32%, var(--paper-day));
+	--control-well-night: color-mix(in srgb, var(--primary-glass-night) 32%, var(--paper-night));
+	--field-alpha: 85%;
+	--field-fill: light-dark(
+		color-mix(in srgb, var(--control-well-day) var(--field-alpha), transparent),
+		color-mix(in srgb, var(--control-well-night) var(--field-alpha), transparent)
+	);
+	--material-blur: calc(6 * var(--glass-blur));
+	--field-frost: blur(var(--material-blur)) saturate(var(--glass-saturation));
+	--cove-wall: light-dark(color-mix(in srgb, var(--field-ink-day) 40%, transparent), #11141999);
+	--cove-reflection: light-dark(rgb(255 255 255 / 69%), rgb(255 249 226 / 56%));
+	--cove-rest: 0.65px;
+	--cove-hover: 2.2px;
+	--cove-press: 3.75px;
+	--cove-settle: 140ms ease-out;
+	--cove-engage: 80ms ease-out;
 	--material-window-day: color-mix(
 		in srgb,
 		var(--glass-day-tint) var(--glass-day-opacity),
@@ -45,10 +53,20 @@
 		var(--glass-night-tint) var(--glass-night-opacity),
 		transparent
 	);
-	--material-reading-day: var(--paper-day);
-	--material-reading-night: var(--paper-night);
 	--elevation-window: 0 20px 60px #0005;
-	--selection-background: var(--ag-amber-300);
-	--selection-ink: var(--ag-carbon-950);
-	--caret: var(--ag-amber-800);
+}
+
+/* Resolve depth at the painted face, where the control state and local light meet. */
+.cove-surface {
+	--cove-depth: var(--depth, var(--cove-rest));
+	--cove-shadow:
+		inset 0 var(--cove-depth) calc(2.5 * var(--cove-depth)) var(--cove-wall),
+		inset 0 calc(-1 * var(--cove-depth)) 1.5px var(--cove-reflection);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+	.tidepool {
+		--field-frost: none;
+		--field-alpha: 100%;
+	}
 }

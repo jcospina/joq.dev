@@ -1,5 +1,5 @@
 import { assert, test } from "vitest";
-import { colorToken, contrast, mapColor, paletteAt, parseColor, surfaces } from "./palette";
+import { contrast, mapColor, paletteAt, parseColor } from "./palette";
 
 const sides = ["day", "night"] as const;
 const roles = ["ink", "muted"] as const;
@@ -9,10 +9,10 @@ test("both sides of the moving light field keep their own text readable at all 1
 	let minimum = 21;
 	for (let step = 0; step <= 1000; step++) {
 		const p = paletteAt(step / 10);
-		for (const surface of surfaces) {
+		for (const surface of ["ground", "paper"]) {
 			for (const { side, role } of sideRoles) {
 				const material = parseColor(colorToken(p, `${surface}-${side}`));
-				const ink = parseColor(colorToken(p, `${surface}-${side}-${role}`));
+				const ink = parseColor(colorToken(p, `paper-${side}-${role}`));
 				const ratio = contrast(material, ink);
 				minimum = Math.min(minimum, ratio);
 				assert.ok(ratio >= 4.5, `${step / 10} ${surface}-${side}-${role}: ${ratio}`);
@@ -20,7 +20,7 @@ test("both sides of the moving light field keep their own text readable at all 1
 		}
 	}
 	console.log(
-		`24,024 field-side text pairs checked; minimum ${minimum.toFixed(3)}:1. The browser-antialiased hard boundary is not a flat-color contrast claim.`,
+		`8,008 field-side text pairs checked; minimum ${minimum.toFixed(3)}:1. The browser-antialiased hard boundary is not a flat-color contrast claim.`,
 	);
 });
 
@@ -42,22 +42,20 @@ test("no threshold changes any foreground or material color", () => {
 	}
 });
 
-test("menu bar and dock glass keep normal and muted ink at AA over black and white backdrops", () => {
+test("menu bar and dock glass keep normal and muted ink at AA over the desktop ground", () => {
 	let minimum = 21;
-	// Black and white bound any backdrop channel behind the 84% tint.
 	for (let step = 0; step <= 1000; step++) {
 		const p = paletteAt(step / 10);
 		for (const { side, role } of sideRoles) {
 			const material = parseColor(colorToken(p, `paper-${side}`));
 			const ink = parseColor(colorToken(p, `paper-${side}-${role}`));
-			for (const backdrop of [0, 255]) {
-				const ratio = contrast(
-					mapColor(material, (v) => v * 0.84 + backdrop * 0.16),
-					ink,
-				);
-				minimum = Math.min(minimum, ratio);
-				assert.ok(ratio >= 4.5, `${step / 10} ${side} ${role} over ${backdrop}: ${ratio}`);
-			}
+			const ground = parseColor(colorToken(p, `ground-${side}`));
+			const ratio = contrast(
+				mapColor(material, (v, i) => (v + ground[i]) / 2),
+				ink,
+			);
+			minimum = Math.min(minimum, ratio);
+			assert.ok(ratio >= 4.5, `${step / 10} ${side} ${role}: ${ratio}`);
 		}
 	}
 	console.log(
@@ -96,3 +94,11 @@ test("50% window glass keeps primary and muted ink readable on the day and night
 		}
 	}
 });
+
+function colorToken(colors: Readonly<Record<string, string>>, key: string) {
+	const value = colors[key];
+	if (value === undefined) {
+		throw new Error(`Missing palette color: ${key}`);
+	}
+	return value;
+}

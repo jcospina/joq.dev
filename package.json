@@ -39,6 +39,7 @@
 		"@iconify-json/ph": "^1.2.2",
 		"@playwright/test": "^1.65.0",
 		"@types/node": "^26.6.6",
+		"@types/three": "^0.187.0",
 		"astro": "^7.4.11",
 		"husky": "^9.1.7",
 		"jsdom": "^31.0.0",
@@ -48,5 +49,10 @@
 		"vite": "^8.3.8",
 		"vitest": "^5.1.0",
 		"wrangler": "^4.163.0"
+	},
+	"dependencies": {
+		"@ui-sdk/core": "0.1.0-beta.13",
+		"@ui-sdk/web": "0.1.0-beta.13",
+		"three": "^0.187.0"
 	}
 }

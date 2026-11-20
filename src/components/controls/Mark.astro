@@ -1,0 +1,18 @@
+---
+import "./Mark.css";
+import { phosphorIcon } from "../../site/desktop/appearance/icons";
+
+interface Props {
+	name: string;
+}
+const { name } = Astro.props;
+const { svg } = phosphorIcon(name);
+---
+
+<span
+	class="control-mark"
+	data-lit-surface
+	style={{ "--mark-mask": `url("data:image/svg+xml,${encodeURIComponent(svg)}")` }}
+	aria-hidden="true"
+	set:html={svg}
+/>

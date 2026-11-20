@@ -1,4 +1,7 @@
 ---
+import "./StatusContent.css";
+import Typography from "../Typography.astro";
+
 interface Props {
 	code: string;
 	title: string;
@@ -12,9 +15,34 @@ const { code, title, message } = Astro.props;
 		class="status-visual"
 		aria-hidden="true"
 	>
-		<span data-code={code}></span>
+		<Typography
+			as="span"
+			variant="6xl"
+			family="title"
+			weight="semibold"
+			data-code={code}
+		>
+			<span data-lit-ink>{code}</span>
+			<span data-lit-ink>{code}</span>
+		</Typography>
 	</div>
-	<h1>{title}</h1>
-	<p>{message}</p>
-	<div class="status-actions"><slot /></div>
+	<Typography
+		as="h1"
+		variant="4xl"
+		family="title"
+		weight="semibold"
+		>{title}</Typography
+	>
+	<Typography
+		as="p"
+		variant="md"
+		>{message}</Typography
+	>
+	<Typography
+		as="div"
+		variant="sm"
+		weight="medium"
+		class="status-actions"
+		><slot /></Typography
+	>
 </div>

@@ -87,19 +87,34 @@ function transitionDuration(event: TransitionEvent) {
 }
 
 function wrapText(world: HTMLElement) {
+	// A paragraph paints one gradient behind its glyphs, including inline links,
+	// emphasis and code. Its text keeps the browser's native line breaking.
+	for (const paragraph of world.querySelectorAll<HTMLElement>(
+		"[data-lit-prose] p:not([data-lit-ink])",
+	)) {
+		paragraph.dataset.litInk = "";
+	}
 	const walker = document.createTreeWalker(world, NodeFilter.SHOW_TEXT),
 		nodes: Text[] = [];
 	while (walker.nextNode()) {
 		const node = walker.currentNode as Text;
 		if (
 			!node.textContent?.trim() ||
-			node.parentElement?.closest("[data-lit-ink],svg,textarea,script,style,output,.sr-only")
+			node.parentElement?.closest("[data-lit-ink],svg,textarea,select,script,style,output,.sr-only")
 		) {
 			continue;
 		}
 		nodes.push(node);
 	}
-	for (const node of nodes) {
+	for (const text of nodes) {
+		// Keep collapsible whitespace in the surrounding line. Inside an inline-block
+		// the browser would discard it at either edge of the painted text.
+		const start = text.data.search(/[^ \t\r\n\f]/);
+		const node = start > 0 ? text.splitText(start) : text;
+		const end = node.data.search(/[ \t\r\n\f]+$/);
+		if (end > 0) {
+			node.splitText(end);
+		}
 		const span = document.createElement("span");
 		span.dataset.litInk = "";
 		node.replaceWith(span);
@@ -141,7 +156,7 @@ function observeSurfaces(
 
 function paintGeometry(world: HTMLElement) {
 	const targets =
-		"[data-lit-ink],.app-glyph,.window,.window-content,.world-bar,.tide-dock,.action,.dock-app,.desktop-caption";
+		"[data-lit-ink],[data-lit-surface],[data-lit-scheme],.app-glyph,.window,.window-content,.world-bar,.tide-dock,.action,.dock-app";
 	const area = world.getBoundingClientRect();
 	const x = area.left - lightConfig.originOffset,
 		y = area.top - lightConfig.originOffset;
@@ -159,5 +174,12 @@ function paintGeometry(world: HTMLElement) {
 	for (const [el, r] of data) {
 		el.style.setProperty("--lit-x", `${x - r.left}px`);
 		el.style.setProperty("--lit-y", `${y - r.top}px`);
+		// Native control chrome needs a single scheme. Sample its center in the same light field.
+		if (el.hasAttribute("data-lit-scheme")) {
+			const distance = Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y);
+			const night = distance <= radius;
+			el.style.colorScheme = night ? "dark" : "light";
+			el.style.setProperty("--lit-night", String(Number(night)));
+		}
 	}
 }

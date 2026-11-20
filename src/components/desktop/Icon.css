@@ -1,0 +1,24 @@
+.tidepool .app-glyph {
+	display: inline-block;
+	flex-shrink: 0;
+	filter: none;
+	stroke: none;
+	background-image: radial-gradient(
+		circle at var(--lit-x) var(--lit-y),
+		var(--night-ink) calc(var(--night-radius) - var(--light-edge)),
+		var(--day-ink) calc(var(--night-radius) + var(--light-edge))
+	);
+	background-attachment: scroll;
+	background-size: 100% 100%;
+	background-repeat: no-repeat;
+	mask-image: var(--icon-mask);
+	mask-size: contain;
+	mask-repeat: no-repeat;
+	mask-position: center;
+}
+@media (forced-colors: active) {
+	.tidepool .app-glyph {
+		background: CanvasText !important;
+		forced-color-adjust: none;
+	}
+}

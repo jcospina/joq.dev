@@ -1,3 +1,4 @@
+import "../../components/controls/dropdown";
 import { mountApp } from "../../apps/mount-app";
 import { readAppRegistry } from "../../apps/registry-data";
 import type { AppDefinition } from "../../apps/types";
@@ -50,58 +51,69 @@ function metadata(active: AppDefinition | undefined) {
 	});
 }
 
-const world = query(".world");
-const area = query("#desktop");
-const ownsNavigation = !area.hasAttribute("data-workspace");
-const motion = mountWindowMotion(world);
-const initialPath = area.dataset.initialPath;
-const desktop = createDesktop({
-	animateWindow: motion.animateWindow,
-	root: world,
-	desktop: area,
-	tasks: query("#tasks"),
-	focusFallback: world.querySelector<HTMLElement>(".tide-dock [data-open]") ?? area,
-	status: query("#desktop-status"),
-	apps: [...registry.values()],
-	...(initialPath === undefined ? {} : { initialPath }),
-	initialWindow: query("[data-window]", area),
-	windowTemplate: query<HTMLTemplateElement>("#window-template"),
-	errorTemplate: query<HTMLTemplateElement>("#window-error-template"),
-	history: ownsNavigation,
-	load: createHTMLLoader(document),
-	...(ownsNavigation
-		? {
-				onActiveChange: (app: { path: string } | undefined) =>
-					metadata(app && registry.get(app.path)),
-			}
-		: {}),
-	mount: (node, app) => {
-		const resource = registry.get(app.path);
-		return resource && mountApp(node, resource);
-	},
-});
-const cleanups = [
-	motion.destroy,
-	mountLight(world),
-	mountAfterglow(world),
-	mountDock(world, desktop),
-	mountClock(query<HTMLTimeElement>("#clock", world)),
-	mountIllumination(world),
-];
-const wallpaper = world.querySelector<HTMLCanvasElement>("[data-default-wallpaper]");
-if (wallpaper) {
-	const observer = new ResizeObserver(() => drawToFit(wallpaper, wallpaperSettings));
-	observer.observe(wallpaper);
-	cleanups.push(() => observer.disconnect());
+export function mountSiteDesktop() {
+	const world = query(".world");
+	const area = query("#desktop");
+	const ownsNavigation = !area.hasAttribute("data-workspace");
+	const motion = mountWindowMotion(world);
+	const initialPath = area.dataset.initialPath;
+	const desktop = createDesktop({
+		animateWindow: motion.animateWindow,
+		root: world,
+		desktop: area,
+		tasks: query("#tasks"),
+		focusFallback: world.querySelector<HTMLElement>(".tide-dock [data-open]") ?? area,
+		status: query("#desktop-status"),
+		apps: [...registry.values()],
+		...(initialPath === undefined ? {} : { initialPath }),
+		initialWindow: query("[data-window]", area),
+		windowTemplate: query<HTMLTemplateElement>("#window-template"),
+		errorTemplate: query<HTMLTemplateElement>("#window-error-template"),
+		history: ownsNavigation,
+		load: createHTMLLoader(document),
+		...(ownsNavigation
+			? {
+					onActiveChange: (app: { path: string } | undefined) =>
+						metadata(app && registry.get(app.path)),
+				}
+			: {}),
+		mount: (node, app) => {
+			const resource = registry.get(app.path);
+			return resource && mountApp(node, resource);
+		},
+	});
+	mountEffects(world, motion, desktop);
+	return desktop;
 }
-document.documentElement.classList.add("desktop-ready");
-window.addEventListener("pagehide", (event) => {
-	// A bfcache document resumes with its original listeners and state.
-	if (event.persisted) {
-		return;
+
+function mountEffects(
+	world: HTMLElement,
+	motion: ReturnType<typeof mountWindowMotion>,
+	desktop: ReturnType<typeof createDesktop>,
+) {
+	const cleanups = [
+		motion.destroy,
+		mountLight(world),
+		mountAfterglow(world),
+		mountDock(world, desktop),
+		mountClock(query<HTMLTimeElement>("#clock", world)),
+		mountIllumination(world),
+	];
+	const wallpaper = world.querySelector<HTMLCanvasElement>("[data-default-wallpaper]");
+	if (wallpaper) {
+		const observer = new ResizeObserver(() => drawToFit(wallpaper, wallpaperSettings));
+		observer.observe(wallpaper);
+		cleanups.push(() => observer.disconnect());
 	}
-	for (const cleanup of cleanups) {
-		cleanup();
-	}
-	desktop.destroy();
-});
+	document.documentElement.classList.add("desktop-ready");
+	window.addEventListener("pagehide", (event) => {
+		// A bfcache document resumes with its original listeners and state.
+		if (event.persisted) {
+			return;
+		}
+		for (const cleanup of cleanups) {
+			cleanup();
+		}
+		desktop.destroy();
+	});
+}

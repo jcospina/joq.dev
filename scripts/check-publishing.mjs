@@ -63,7 +63,15 @@ try {
 	run("node", ["scripts/check-desktop.mjs"]);
 	run(
 		"npx",
-		["playwright", "test", "--config", "playwright.site.config.ts", "publishing.spec.ts"],
+		[
+			"playwright",
+			"test",
+			"--config",
+			"playwright.site.config.ts",
+			"publishing.spec.ts",
+			"dropdown.spec.ts",
+			"carved-glass.spec.ts",
+		],
 		{ ...process.env, PUBLISHING_FIXTURES: "1" },
 	);
 } finally {

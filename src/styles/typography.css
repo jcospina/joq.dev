@@ -1,0 +1,118 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Open+Sans:ital,wght@0,400..700;1,400..700&family=Sora:wght@400..700&display=swap");
+
+:root {
+	--font-title: "Sora", system-ui, sans-serif;
+	--font-body: "Open Sans", system-ui, sans-serif;
+	--font-code: "DM Mono", ui-monospace, monospace;
+	--font-weight-regular: 400;
+	--font-weight-medium: 500;
+	--font-weight-semibold: 600;
+	--font-weight-bold: 700;
+	--font-title-tracking: -0.05em;
+
+	/* The fluid steps run from 320px to 1024px of available width at default zoom. */
+	--type-size-xs: 0.75rem;
+	--type-size-sm: 0.8125rem;
+	--type-size-md: 0.9375rem;
+	--type-size-lg: clamp(1.0625rem, 1.0057rem + 0.2841cqi, 1.1875rem);
+	--type-size-xl: clamp(1.25rem, 1.1648rem + 0.4261cqi, 1.4375rem);
+	--type-size-2xl: clamp(1.4375rem, 1.2955rem + 0.7102cqi, 1.75rem);
+	--type-size-3xl: clamp(1.75rem, 1.5511rem + 0.9943cqi, 2.1875rem);
+	--type-size-4xl: clamp(2.0625rem, 1.75rem + 1.5625cqi, 2.75rem);
+	--type-size-5xl: clamp(2.6875rem, 2.0909rem + 2.983cqi, 4rem);
+	--type-size-6xl: clamp(5.625rem, 4.7727rem + 4.2614cqi, 7.5rem);
+
+	font-family: var(--font-body);
+	font-synthesis: none;
+}
+
+[data-typography] {
+	font-family: var(--font-body);
+	font-weight: var(--font-weight-regular);
+}
+
+:where(:is(h1, h2, h3, h4, h5, h6):not([data-typography])) {
+	font-family: var(--font-title);
+	font-weight: var(--font-weight-semibold);
+	letter-spacing: var(--font-title-tracking);
+}
+
+:where(h1, h2, h3, h4, h5, h6) {
+	text-wrap: balance;
+}
+
+:where(pre, code, kbd, samp) {
+	font-family: var(--font-code);
+	font-weight: var(--font-weight-regular);
+}
+
+[data-typography="xs"],
+:where(small, figcaption) {
+	font-size: var(--type-size-xs);
+	line-height: 1.4;
+}
+[data-typography="sm"],
+:where(pre, code, kbd, samp) {
+	font-size: var(--type-size-sm);
+	line-height: 1.4;
+}
+[data-typography="md"],
+:where(body) {
+	font-size: var(--type-size-md);
+	line-height: 1.55;
+}
+[data-typography="lg"] {
+	font-size: var(--type-size-lg);
+	line-height: 1.68;
+}
+[data-typography="xl"] {
+	font-size: var(--type-size-xl);
+	line-height: 1.45;
+}
+[data-typography="2xl"],
+:where(h3, h4, h5, h6) {
+	font-size: var(--type-size-2xl);
+	line-height: 1.25;
+}
+[data-typography="3xl"],
+:where(h2) {
+	font-size: var(--type-size-3xl);
+	line-height: 1.18;
+}
+[data-typography="4xl"],
+:where(h1) {
+	font-size: var(--type-size-4xl);
+	line-height: 1.1;
+}
+[data-typography="5xl"] {
+	font-size: var(--type-size-5xl);
+	line-height: 1.04;
+}
+[data-typography="6xl"] {
+	font-size: var(--type-size-6xl);
+	line-height: 1;
+}
+
+[data-typography-family="title"] {
+	font-family: var(--font-title);
+	letter-spacing: var(--font-title-tracking);
+}
+[data-typography-family="body"] {
+	font-family: var(--font-body);
+}
+[data-typography-family="code"] {
+	font-family: var(--font-code);
+}
+
+[data-typography-weight="regular"] {
+	font-weight: var(--font-weight-regular);
+}
+[data-typography-weight="medium"] {
+	font-weight: var(--font-weight-medium);
+}
+[data-typography-weight="semibold"] {
+	font-weight: var(--font-weight-semibold);
+}
+[data-typography-weight="bold"] {
+	font-weight: var(--font-weight-bold);
+}

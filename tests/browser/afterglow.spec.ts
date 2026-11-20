@@ -73,6 +73,27 @@ test("mobile keeps the slider, dock, and Blog usable at both endpoints", async (
 	}
 });
 
+test("opening a window shows its glass from the first frame", async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await page.goto("/");
+	await expect(page.locator("html")).toHaveClass("desktop-ready");
+
+	await page.locator(".world").evaluate((world) => {
+		world.addEventListener("windowmotion", () => {
+			for (const animation of world.getAnimations({ subtree: true })) {
+				if (animation.id === "desktop-window") {
+					animation.pause();
+					animation.currentTime = 0;
+				}
+			}
+		});
+	});
+	await page.locator('[data-app="writing"]').click();
+	const win = page.locator(".window-writing");
+	await expect(win).toHaveCSS("opacity", "1");
+	await expect(win.locator(".window-content")).toHaveCSS("background-image", /radial-gradient/);
+});
+
 test("closing a window makes it inert during its retreat animation", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.goto("/blog/");
@@ -92,18 +113,24 @@ test("closing a window makes it inert during its retreat animation", async ({ pa
 	await expect(win).toHaveCount(0);
 });
 
-test("Soft Buoyancy uses the locked hover and press distances and respects reduced motion", async ({
-	page,
-}) => {
+test("Dock actions share the window icon depth and respect reduced motion", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.goto("/");
 	const control = page.locator('[data-app="writing"]');
+	const face = control.locator(".action-surface");
+	const iconShadow = await page
+		.locator(".window-about [data-close] .action-surface")
+		.evaluate((el) => getComputedStyle(el).boxShadow);
+	await expect(face).toHaveCSS("opacity", "0");
 	await control.hover();
-	await expect(control).toHaveCSS("translate", "0px -4px");
-	await expect(control).toHaveCSS("scale", "1.03");
+	await expect(face).toHaveCSS("opacity", "0.5");
+	await expect(face).toHaveCSS("box-shadow", iconShadow);
+	await expect(control).toHaveCSS("scale", "none");
+	await expect(control).toBeInViewport({ ratio: 0.999 });
 	await page.mouse.down();
-	await expect(control).toHaveCSS("translate", "0px 3px");
-	await expect(control).toHaveCSS("scale", "0.9");
+	await expect(face).toHaveCSS("opacity", "1");
+	await expect(face).toHaveCSS("box-shadow", iconShadow);
+	await expect(control).toHaveCSS("scale", "none");
 	await page.mouse.up();
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await expect(control).toHaveCSS("translate", "none");
@@ -114,15 +141,12 @@ test("the light field follows a control for its full CSS transition", async ({ p
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.goto("/");
 	await expect(page.locator("html")).toHaveClass("desktop-ready");
-	await page.locator(".world").evaluate((world: HTMLElement) => {
-		world.style.setProperty("--motion-control-duration", "1.2s");
-		world.style.setProperty("--control-hover-offset", "-20px");
-		world.style.setProperty("--control-hover-scale", "1");
-		world.style.setProperty("--control-ease", "linear");
-	});
 	const control = page.locator('[data-app="writing"]');
-	await control.hover();
-	await expect(control).toHaveCSS("translate", "0px -20px");
+	await control.evaluate((el: HTMLElement) => {
+		el.style.transition = "translate 350ms linear";
+		el.style.translate = "0 -4px";
+	});
+	await expect(control).toHaveCSS("translate", "0px -4px");
 	await expect
 		.poll(() =>
 			control.evaluate((el) => {

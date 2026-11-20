@@ -1,8 +1,13 @@
-import { day, dusk, lightConfig, night, nightLines, skyStops, sunset } from "./design-config";
+import {
+	day,
+	dusk,
+	groundStops,
+	lightConfig,
+	night,
+	nightPaperLine,
+	sunset,
+} from "./design-config";
 
-// Each side of the moving light field pairs its own contrast-safe material and ink.
-export const surfaces = ["ground", "sky", "paper", "well", "highlight", "accent"] as const;
-type Surface = (typeof surfaces)[number];
 type Color = [number, number, number];
 
 export function parseColor(color: string): Color {
@@ -41,64 +46,42 @@ function smooth(value: number) {
 	return t * t * (3 - 2 * t);
 }
 
-function surfaceTokens(key: Surface, t: number, cool: number) {
-	const d = parseColor(day[key]);
-	const n = mix(parseColor(dusk[key]), parseColor(night[key]), cool);
-	const { ink } = lightConfig;
-	const foreground =
-		key === "accent"
-			? { di: ink.accentDay, ni: ink.accentNight, dm: ink.accentDay, nm: ink.accentNight }
-			: { di: ink.day, ni: ink.night, dm: ink.dayMuted, nm: ink.nightMuted };
-	const { di, ni, dm, nm } = foreground;
-	return {
-		[`${key}-day`]: css(d),
-		[`${key}-night`]: css(n),
-		[`${key}-day-ink`]: di,
-		[`${key}-night-ink`]: ni,
-		[`${key}-day-muted`]: dm,
-		[`${key}-night-muted`]: nm,
-		[key]: css(mix(d, n, t)),
-		[`${key}-ink`]: css(mix(parseColor(di), parseColor(ni), t)),
-		[`${key}-muted`]: css(mix(parseColor(dm), parseColor(nm), t)),
-		[`${key}-line`]: css(mix(parseColor(ink.dayMuted), parseColor(nightLines[key]), t)),
-	};
-}
-
-function skyTokens(t: number) {
-	const end = skyStops.findIndex((stop) => stop.at >= t);
+function groundAt(t: number) {
+	const end = groundStops.findIndex((stop) => stop.at >= t);
 	const start = Math.max(0, end - 1);
-	const a = skyStops[start] ?? skyStops[0];
-	const b = skyStops[start + 1] ?? skyStops[1];
+	const a = groundStops[start] ?? groundStops[0];
+	const b = groundStops[start + 1] ?? groundStops[1];
 	const progress = smooth((t - a.at) / (b.at - a.at));
-	return {
-		ground: css(mix(parseColor(a.ground), parseColor(b.ground), progress)),
-		sky: css(mix(parseColor(a.sky), parseColor(b.sky), progress)),
-	};
+	return css(mix(parseColor(a.ground), parseColor(b.ground), progress));
 }
 
-export function paletteAt(value: number): Record<string, string> & { ground: string; sky: string } {
+export function paletteAt(value: number) {
 	const t = Math.max(0, Math.min(1, (Number.isFinite(value) ? value : 0) / 100));
 	const cool = smooth((t - 0.45) / 0.55);
-	const result: Record<string, string> = {};
-	for (const key of surfaces) {
-		Object.assign(result, surfaceTokens(key, t, cool));
-	}
-	return Object.assign(result, skyTokens(t), {
-		ink: colorToken(result, "paper-ink"),
-		muted: colorToken(result, "paper-muted"),
-		line: colorToken(result, "paper-line"),
-		"icon-fill": colorToken(result, "well"),
+	const nightSide = (surface: "paper" | "ground" | "accent") =>
+		mix(parseColor(dusk[surface]), parseColor(night[surface]), cool);
+	const paper = nightSide("paper");
+	const accent = nightSide("accent");
+	const { ink } = lightConfig;
+	return {
+		ground: groundAt(t),
+		"ground-day": day.ground,
+		"ground-night": css(nightSide("ground")),
+		"sky-day": day.sky,
+		paper: css(mix(parseColor(day.paper), paper, t)),
+		"paper-day": day.paper,
+		"paper-night": css(paper),
+		"paper-day-ink": ink.day,
+		"paper-night-ink": ink.night,
+		"paper-day-muted": ink.dayMuted,
+		"paper-night-muted": ink.nightMuted,
+		accent: css(mix(parseColor(day.accent), accent, t)),
+		"accent-day": day.accent,
+		"accent-night": css(accent),
+		ink: css(mix(parseColor(ink.day), parseColor(ink.night), t)),
+		line: css(mix(parseColor(ink.dayMuted), parseColor(nightPaperLine), t)),
 		"sun-warmth": String(Math.sin(Math.PI * t)),
-		"wallpaper-gold": skyStops[1].ground,
+		"wallpaper-gold": groundStops[1].ground,
 		"wallpaper-sunset": sunset.ground,
-		"cast-x": `${lightConfig.shadowTravel * (1 - 2 * t)}px`,
-	});
-}
-
-export function colorToken(colors: Readonly<Record<string, string>>, key: string) {
-	const value = colors[key];
-	if (value === undefined) {
-		throw new Error(`Missing palette color: ${key}`);
-	}
-	return value;
+	};
 }

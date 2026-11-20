@@ -1,0 +1,139 @@
+@property --action-tone {
+	syntax: "<percentage>";
+	inherits: true;
+	initial-value: 0%;
+}
+
+.switch-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	min-height: 34px;
+	cursor: pointer;
+}
+.switch-row:has(:disabled) {
+	color: light-dark(var(--paper-day-muted), var(--paper-night-muted));
+	cursor: default;
+}
+.switch-track {
+	position: relative;
+	isolation: isolate;
+	display: inline-flex;
+	flex: none;
+	margin-inline-end: 2px;
+	border-radius: var(--cove-radius);
+	--light-edge: 0px;
+	--depth: var(--cove-rest);
+	--settle: var(--cove-settle);
+	--track-day: var(--primary-glass-day);
+	--thumb-day: var(--primary-ink-day);
+	--track-night: var(--primary-glass-night);
+	--thumb-night: var(--primary-ink-night);
+	--track-opacity: 84%;
+	transition: --action-tone 140ms;
+}
+.switch-track:has(.switch-input:not(:checked)) {
+	--track-day: var(--control-well-day);
+	--track-night: var(--control-well-night);
+	--thumb-day: var(--field-ink-day);
+	--thumb-night: var(--field-ink-night);
+}
+.switch-track:has(:disabled) {
+	opacity: 0.54;
+}
+.switch-row:is(:hover, :focus-within) .switch-track:has(:enabled) {
+	--depth: var(--cove-hover);
+}
+.switch-row:hover .switch-track:has(:enabled) {
+	--action-tone: 12%;
+}
+.switch-row:active .switch-track:has(:enabled) {
+	--action-tone: 24%;
+	--depth: var(--cove-press);
+	--settle: var(--cove-engage);
+}
+.switch-surface {
+	position: absolute;
+	pointer-events: none;
+	inset: 0;
+	z-index: -1;
+	border-radius: inherit;
+	--field-day: color-mix(
+		in srgb,
+		color-mix(in srgb, var(--track-day), #001228 var(--action-tone)) var(--track-opacity),
+		transparent
+	);
+	--field-night: color-mix(
+		in srgb,
+		color-mix(in srgb, var(--track-night), #606779 var(--action-tone)) var(--track-opacity),
+		transparent
+	);
+	background-image: radial-gradient(
+		circle at var(--lit-x) var(--lit-y),
+		var(--field-night) calc(var(--night-radius) - var(--light-edge)),
+		var(--field-day) calc(var(--night-radius) + var(--light-edge))
+	);
+	backdrop-filter: var(--field-frost);
+	box-shadow: var(--cove-shadow);
+	transition: box-shadow var(--settle);
+}
+.switch-input {
+	appearance: none;
+	position: relative;
+	width: 44px;
+	height: 22px;
+	margin: 0;
+	border: 0;
+	border-radius: inherit;
+	background: transparent;
+	cursor: inherit;
+}
+.switch-input:focus-visible {
+	outline: var(--focus-outline);
+	outline-color: var(--field-ink);
+	outline-offset: var(--focus-offset);
+}
+.switch-input::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	--knob-start: 4px;
+	--knob-end: calc(100% - 18px);
+	clip-path: inset(4px var(--knob-end) 4px var(--knob-start) round calc(var(--cove-radius) - 3px));
+	background: radial-gradient(
+		circle at var(--lit-x) var(--lit-y),
+		var(--thumb-night) calc(var(--night-radius) - var(--light-edge)),
+		var(--thumb-day) calc(var(--night-radius) + var(--light-edge))
+	);
+	transition: clip-path 140ms ease-out;
+}
+.switch-input:checked::before {
+	--knob-start: calc(100% - 18px);
+	--knob-end: 4px;
+}
+@media (prefers-reduced-transparency: reduce) {
+	.switch-surface {
+		--track-opacity: 100%;
+		backdrop-filter: none;
+	}
+}
+@media (forced-colors: active) {
+	.switch-surface {
+		display: none;
+	}
+	.switch-input {
+		forced-color-adjust: none;
+		background: Canvas;
+		border: 1px solid ButtonText;
+	}
+	.switch-input::before {
+		background: ButtonText;
+	}
+	.switch-input:checked {
+		background: Highlight;
+	}
+	.switch-input:checked::before {
+		background: HighlightText;
+	}
+}

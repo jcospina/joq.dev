@@ -1,0 +1,11 @@
+.tidepool .window-status {
+	--status-width: min(var(--status-max-width, 480px), calc(100% - 24px));
+	top: min(10%, 72px);
+	left: calc((100% - var(--status-width)) / 2);
+	width: var(--status-width);
+	height: min(var(--status-max-height, 390px), 84%);
+}
+.window-not-found {
+	--status-max-width: 560px;
+	--status-max-height: 460px;
+}

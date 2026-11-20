@@ -1,11 +1,12 @@
 ---
 import AppView from "../apps/AppView.astro";
 import { apps, registry } from "../apps/catalog";
-import type { AppDefinition } from "../apps/types";
+import Button from "../components/controls/Button.astro";
 import Dock from "../components/desktop/Dock.astro";
 import MenuBar from "../components/desktop/MenuBar.astro";
 import StatusContent from "../components/desktop/StatusContent.astro";
 import Window from "../components/desktop/Window.astro";
+import { minimumWindowSize } from "../lib/desktop";
 import {
 	amber300,
 	carbon950,
@@ -13,16 +14,17 @@ import {
 	lightConfig,
 	sunset,
 } from "../site/desktop/appearance/design-config";
+import { loadErrorIcon, windowIconMasks } from "../site/desktop/appearance/icons";
 import { paletteAt } from "../site/desktop/appearance/palette";
-import "../styles/desktop/index.css";
+import "./DesktopLayout.css";
 
 interface Props {
 	path?: string;
-	workspaceApp?: AppDefinition;
+	workspace?: boolean;
 }
 
-const { workspaceApp, path = workspaceApp?.path ?? "/" } = Astro.props;
-const app = workspaceApp ?? registry.get(path === "/" ? "/about/" : path);
+const { workspace = false, path = "/" } = Astro.props;
+const app = registry.get(path === "/" ? "/about/" : path);
 if (!app) {
 	throw new Error(`Unknown desktop route: ${path}`);
 }
@@ -34,6 +36,9 @@ const canonical = new URL(path, "https://joq.dev");
 <html
 	lang="en"
 	style={{
+		...windowIconMasks,
+		"--window-min-width": `${minimumWindowSize.width}px`,
+		"--window-min-height": `${minimumWindowSize.height}px`,
 		"--page-ink": lightConfig.ink.day,
 		"--page-ground": day.ground,
 		"--focus": day.accent,
@@ -104,8 +109,8 @@ const canonical = new URL(path, "https://joq.dev");
 			id="desktop-help"
 			class="sr-only"
 		>
-			Use the taskbar to switch windows. Press F6 to cycle forwards and Shift+F6 to cycle backwards.
-			On a title bar, use the arrow keys to move the window or press Enter to maximize it. Use the
+			Use the dock to switch windows. Press F6 to cycle forwards and Shift+F6 to cycle backwards. On
+			a title bar, use the arrow keys to move the window or press Enter to maximize it. Use the
 			arrow keys on the resize handle to resize the window.
 		</p>
 		<main
@@ -133,9 +138,9 @@ const canonical = new URL(path, "https://joq.dev");
 					tabindex="-1"
 					aria-describedby="desktop-help"
 					data-initial-path={app.path}
-					data-workspace={workspaceApp ? "" : undefined}
+					data-workspace={workspace ? "" : undefined}
 				>
-					<slot name="initial-window">{!workspaceApp && <AppView app={app} />}</slot>
+					<AppView app={app} />
 				</div>
 				<Dock />
 				<nav
@@ -160,6 +165,7 @@ const canonical = new URL(path, "https://joq.dev");
 			</nav>
 			<p class="static-navigation">Enable JavaScript to use window controls.</p></noscript
 		>
+		<template id="client-retry-template"><Button size="sm">Retry controls</Button></template>
 		<template id="window-template"
 			><Window
 				content={false}
@@ -174,25 +180,25 @@ const canonical = new URL(path, "https://joq.dev");
 				content={false}
 				id="load-error"
 				title="Loading error"
-				icon="warning-circle"
+				icon={loadErrorIcon}
 				classes="window-status"
 			>
 				<StatusContent
-					code="ERR"
+					code="Oops!"
 					title="Couldn’t load this page"
 					message="Try again or open the page directly."
 				>
-					<button
-						type="button"
-						class="action"
+					<Button
+						size="sm"
 						data-retry
+						>Retry</Button
 					>
-						Retry
-					</button>
-					<a
+					<Button
+						size="sm"
+						intent="secondary"
 						href="/"
 						data-native
-						>Open as a page</a
+						>Open as a page</Button
 					>
 				</StatusContent>
 			</Window>
@@ -201,13 +207,12 @@ const canonical = new URL(path, "https://joq.dev");
 		<script
 			id="app-registry"
 			type="application/json"
-			set:html={JSON.stringify(workspaceApp ? [...apps, workspaceApp] : apps).replace(
-				/</g,
-				"\\u003c",
-			)}
+			set:html={JSON.stringify(apps).replace(/</g, "\\u003c")}
 		/>
 		<script>
-		import "../site/desktop/client";
+		import { mountSiteDesktop } from "../site/desktop/client";
+
+		mountSiteDesktop();
 		</script>
 	</body>
 </html>

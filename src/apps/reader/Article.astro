@@ -1,0 +1,101 @@
+---
+import "./Article.css";
+import type { MarkdownHeading } from "astro";
+import Button from "../../components/controls/Button.astro";
+import Window from "../../components/desktop/Window.astro";
+import Typography from "../../components/Typography.astro";
+import { defaultReadingSize } from "../../site/reading-sizes";
+import type { AppDefinition } from "../types";
+
+interface Props {
+	app: AppDefinition;
+	headings: MarkdownHeading[];
+	date: string;
+}
+const { app, headings, date } = Astro.props;
+const outline = headings.filter(({ depth }) => depth === 2 || depth === 3);
+---
+
+<Window
+	id={app.id}
+	title={app.title}
+	icon="document"
+	classes="window-article"
+>
+	<div class="reading-tools">
+		<Typography
+			as="span"
+			variant="xs"
+			>Juan Camilo Ospina · <time datetime={date}>{date}</time></Typography
+		>
+		<Button
+			intent="quiet"
+			size="sm"
+			type="button"
+			data-text-size
+			aria-label="Change reading text size"
+		>
+			Aa
+		</Button>
+	</div>
+	<div class="article-scroll">
+		{outline.length > 0 && (
+			<nav class="article-outline" aria-label={`${app.title} sections`}>
+				<Typography as="span" variant="xs">
+					IN THIS PIECE
+				</Typography>
+				{outline.map((heading) => (
+					<Typography
+						as="a"
+						variant="sm"
+						weight="medium"
+						href={`#${heading.slug}`}
+						data-depth={heading.depth}
+					>
+						{heading.text}
+					</Typography>
+				))}
+			</nav>
+		)}
+		<Typography
+			as="article"
+			variant={defaultReadingSize.variant}
+			family="body"
+			weight="regular"
+			class="article-document"
+		>
+			<header>
+				<Typography
+					as="h1"
+					variant="4xl"
+					family="title"
+					weight="semibold"
+					>{app.title}</Typography
+				>
+				<Typography
+					as="p"
+					variant="xl"
+					class="article-dek"
+					>{app.description}</Typography
+				>
+			</header>
+			<div
+				class="article-body"
+				data-lit-prose
+			>
+				<slot />
+			</div>
+			<slot name="controls" />
+			<footer class="article-end">
+				Thanks for reading.
+				<Button
+					href="/"
+					size="sm"
+					data-close
+					icon="arrow-up-right-bold"
+					>Back to the desktop</Button
+				>
+			</footer>
+		</Typography>
+	</div>
+</Window>

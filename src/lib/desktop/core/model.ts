@@ -60,9 +60,11 @@ export function reduce(state: DesktopState, action: Action): DesktopState {
 	}
 	return { ...state, windows, active, sequence };
 }
+export const minimumWindowSize = { width: 290, height: 230 } as const;
+
 export function clampRect(rect: Rect, width: number, height: number): Rect {
-	const w = Math.max(1, Math.min(width, Math.max(290, rect.width)));
-	const h = Math.max(1, Math.min(height, Math.max(230, rect.height)));
+	const w = Math.max(1, Math.min(width, Math.max(minimumWindowSize.width, rect.width)));
+	const h = Math.max(1, Math.min(height, Math.max(minimumWindowSize.height, rect.height)));
 	return {
 		x: Math.max(0, Math.min(width - w, rect.x)),
 		y: Math.max(0, Math.min(height - h, rect.y)),

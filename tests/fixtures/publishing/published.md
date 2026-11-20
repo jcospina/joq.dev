@@ -9,6 +9,8 @@ tags: [verification]
 
 PUBLISHED_BODY_SENTINEL. An introductory paragraph before the headings.
 
+The caption reads **late** _light_.
+
 ## A repeated heading
 
 A paragraph with **strong emphasis**, a [local link](/about/) and `inline code`.

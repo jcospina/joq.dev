@@ -25,9 +25,6 @@ function renderLight(
 	const label = `${phase}, ${Math.round(value)}% toward night`;
 	input.setAttribute("aria-valuetext", label);
 	output.textContent = label;
-	for (const button of world.querySelectorAll<HTMLButtonElement>("[data-light-to]")) {
-		button.setAttribute("aria-pressed", String(Number(button.dataset.lightTo) === value));
-	}
 }
 
 function savedLight() {

@@ -1,12 +1,35 @@
 /// <reference types="node" />
 import process from "node:process";
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
+
+async function expectReaderScale(article: Locator) {
+	const prose = article.locator(".article-document");
+	const textSize = () => prose.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+	await expect(prose).toHaveAttribute("data-typography", "lg");
+	const normal = await textSize();
+	let previous = normal;
+	for (const variant of ["xl", "2xl", "md", "lg"]) {
+		await article.locator("[data-text-size]").click();
+		await expect(prose).toHaveAttribute("data-typography", variant);
+		await expect(prose).toHaveCSS("font-family", /Open Sans/);
+		await expect(prose).toHaveCSS("font-weight", "400");
+		const size = await textSize();
+		if (variant === "md") {
+			expect(size).toBeLessThan(normal);
+		} else {
+			expect(size).toBeGreaterThan(previous);
+		}
+		previous = size;
+	}
+	expect(previous).toBe(normal);
+}
+
+test.skip(
+	!process.env.PUBLISHING_FIXTURES,
+	"Run npm run test:publishing to install temporary fixtures",
+);
 
 test.describe("publishing integration", () => {
-	test.skip(
-		!process.env.PUBLISHING_FIXTURES,
-		"Run npm run test:publishing to install temporary fixtures",
-	);
 	test("a discovered application and published article work through the desktop", async ({
 		page,
 	}) => {
@@ -19,8 +42,9 @@ test.describe("publishing integration", () => {
 		await expect(article).toHaveAttribute("data-client-state", "ready");
 		await expect(article.locator(".margin-note")).toHaveCount(2);
 		await expect(article.locator(".article-body blockquote")).toHaveCount(1);
-		await page.getByRole("button", { name: "Change reading text size" }).click();
-		await expect(article).toHaveAttribute("data-size", "20");
+		await expect(article.locator(".article-body h2").first()).toHaveCSS("font-family", /Sora/);
+		await expect(article.locator(".article-body pre code")).toHaveCSS("font-family", /DM Mono/);
+		await expectReaderScale(article);
 		const outline = article.locator(".article-outline a");
 		await outline.last().click();
 		await expect(page).toHaveURL(/#a-repeated-heading-1$/);
@@ -59,4 +83,24 @@ test.describe("publishing integration", () => {
 		await page.screenshot({ path: "test-results/article-mobile.png", fullPage: true });
 		await context.close();
 	});
+});
+
+test("inline emphasis keeps a word space at every light level", async ({ page }) => {
+	await page.goto("/blog/publishing-test-article/");
+	const caption = page.locator(".article-body p").filter({ hasText: "The caption reads" });
+	for (const width of [390, 1280]) {
+		await page.setViewportSize({ width, height: 840 });
+		for (const level of ["0", "50", "100"]) {
+			await page.locator("#daylight").fill(level);
+			const space = await caption.evaluate((p) => {
+				const bold = p.querySelector("strong");
+				const italic = p.querySelector("em");
+				if (!bold || !italic) {
+					throw new Error("Missing emphasis");
+				}
+				return italic.getBoundingClientRect().left - bold.getBoundingClientRect().right;
+			});
+			expect(space).toBeGreaterThan(2);
+		}
+	}
 });

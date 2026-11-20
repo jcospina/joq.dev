@@ -3,13 +3,12 @@ import type { WindowChange } from "../../../lib/desktop/browser";
 import { centeredRetreat, springLift } from "./design-config";
 
 const openFrames: Keyframe[] = [
-	{ opacity: 0, transform: `translateY(${springLift.startY}px) scale(${springLift.startScale})` },
+	{ transform: `translateY(${springLift.startY}px) scale(${springLift.startScale})` },
 	{
 		offset: springLift.peakOffset,
-		opacity: 1,
 		transform: `translateY(${springLift.peakY}px) scale(${springLift.peakScale})`,
 	},
-	{ opacity: 1, transform: "none" },
+	{ transform: "none" },
 ];
 
 // This Bézier represents 1 − (1 − t)² with a linear time axis.

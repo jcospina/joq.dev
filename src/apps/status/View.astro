@@ -1,4 +1,6 @@
 ---
+import "./View.css";
+import Button from "../../components/controls/Button.astro";
 import StatusContent from "../../components/desktop/StatusContent.astro";
 import Window from "../../components/desktop/Window.astro";
 import type { AppDefinition } from "../types";
@@ -10,13 +12,23 @@ const { app } = Astro.props as { app: AppDefinition };
 	id={app.id}
 	title={app.title}
 	icon={app.icon}
-	classes="window-status"
+	classes="window-status window-not-found"
 >
 	<StatusContent
 		code="404"
 		title={app.title}
 		message={app.description}
 	>
-		<a href="/blog/">Read the blog</a>
+		<Button
+			href="/"
+			size="sm"
+			>Return to the desktop</Button
+		>
+		<Button
+			href="/blog/"
+			size="sm"
+			intent="secondary"
+			>Read the blog</Button
+		>
 	</StatusContent>
 </Window>

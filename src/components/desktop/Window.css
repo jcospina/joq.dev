@@ -1,0 +1,170 @@
+.tidepool {
+	--window-radius: 18px;
+	--window-shadow: var(--elevation-window);
+	--window-active-shadow: var(--elevation-window);
+	--window-header-height: 49px;
+	--window-header-padding: 18px;
+	--window-header-gap: 10px;
+	--window-icon-size: 21px;
+	--content-gutter: var(--ag-space-3);
+	--content-radius: var(--ag-space-4);
+	--window-frame-blur: var(--glass-blur);
+	--content-day-surface: var(--material-window-day);
+	--content-night-surface: var(--material-window-night);
+	--content-shadow:
+		inset 0 0.9px 2.7px -0.3px #15263031, inset 0 0.3px 0.6px #14222d30, 0 1px 1px #ffffff54;
+	--content-top-gutter: 2px;
+	--control-gap: 5px;
+	--control-icon-size: 16px;
+}
+.window {
+	position: absolute;
+	display: flex;
+	flex-direction: column;
+	min-width: min(var(--window-min-width), 100%);
+	min-height: min(var(--window-min-height), 100%);
+	isolation: isolate;
+	border-radius: var(--window-radius);
+	box-shadow: var(--window-shadow);
+}
+/* Cut the inset out of the frame so both filters sample the desktop directly. */
+.window::before {
+	--left: var(--content-gutter);
+	--right: calc(100% - var(--content-gutter));
+	--top: calc(var(--window-header-height) + var(--content-top-gutter));
+	--bottom: calc(100% - var(--content-gutter));
+	--r: var(--content-radius);
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	pointer-events: none;
+	clip-path: shape(
+		evenodd from 0 0,
+		hline to 100%,
+		vline to 100%,
+		hline to 0,
+		close,
+		move to calc(var(--left) + var(--r)) var(--top),
+		hline to calc(var(--right) - var(--r)),
+		arc by var(--r) var(--r) of var(--r) cw,
+		vline to calc(var(--bottom) - var(--r)),
+		arc to calc(var(--right) - var(--r)) var(--bottom) of var(--r) cw,
+		hline to calc(var(--left) + var(--r)),
+		arc to var(--left) calc(var(--bottom) - var(--r)) of var(--r) cw,
+		vline to calc(var(--top) + var(--r)),
+		arc to calc(var(--left) + var(--r)) var(--top) of var(--r) cw,
+		close
+	);
+	backdrop-filter: blur(var(--window-frame-blur)) saturate(var(--glass-saturation));
+}
+.window.active {
+	box-shadow: var(--window-active-shadow);
+}
+/* Maximizing temporarily supersedes the window manager's saved inline rectangle. */
+.tidepool .window.maximized {
+	inset: 0 !important;
+	width: 100% !important;
+	height: 100% !important;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+}
+.window > * {
+	position: relative;
+	z-index: 1;
+}
+.window [data-drag] {
+	display: flex;
+	align-items: center;
+	flex-shrink: 0;
+	cursor: grab;
+	touch-action: none;
+	user-select: none;
+	border-bottom: 1px solid transparent;
+	min-height: var(--window-header-height);
+	padding-inline: var(--window-header-padding);
+	gap: var(--window-header-gap);
+}
+.window [data-drag]:active {
+	cursor: grabbing;
+}
+.window [data-drag] h2 {
+	min-width: 0;
+	margin: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.window header > .app-glyph {
+	margin-inline-start: auto;
+	width: var(--window-icon-size);
+	height: var(--window-icon-size);
+}
+.window-content {
+	backdrop-filter: blur(var(--material-blur)) saturate(var(--glass-saturation));
+	container-type: inline-size;
+	overflow: auto;
+	flex: 1;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	scrollbar-color: var(--line) transparent;
+	--day-surface: var(--content-day-surface);
+	--night-surface: var(--content-night-surface);
+	margin: var(--content-top-gutter) var(--content-gutter) var(--content-gutter);
+	border-radius: var(--content-radius);
+	box-shadow: var(--content-shadow);
+}
+@media (max-width: 700px) {
+	.tidepool {
+		--window-header-padding: var(--ag-space-3);
+	}
+}
+.tidepool .window::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	pointer-events: none;
+	background: radial-gradient(
+		circle at var(--sheen-x, 50%) var(--sheen-y, 35%),
+		#ffe3ad08,
+		transparent 64%
+	);
+	z-index: 0;
+}
+.window-actions {
+	display: flex;
+	flex: none;
+	gap: var(--control-gap);
+}
+.window-actions .app-glyph {
+	width: var(--control-icon-size);
+	height: var(--control-icon-size);
+}
+.window-actions [data-maximize][aria-pressed="false"] .app-glyph:last-child,
+.window-actions [data-maximize][aria-pressed="true"] .app-glyph:first-child {
+	display: none;
+}
+[data-pointer-focus] .window :is([data-drag], [data-resize]):focus {
+	outline: none;
+}
+.tidepool .window [data-resize] {
+	min-height: 0;
+	padding: 0;
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	width: 25px;
+	height: 25px;
+	border: 0;
+	background: transparent;
+	cursor: nwse-resize;
+	touch-action: none;
+}
+@media (forced-colors: active) {
+	.tidepool .window::before,
+	.tidepool .window::after {
+		display: none;
+	}
+}

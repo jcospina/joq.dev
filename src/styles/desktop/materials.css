@@ -7,17 +7,17 @@
 	--night-surface: var(--paper-night);
 	--day-ink: var(--paper-day-ink);
 	--night-ink: var(--paper-night-ink);
-	--day-muted: var(--paper-day-muted);
-	--night-muted: var(--paper-night-muted);
 }
 .tidepool * {
 	text-shadow: none;
 	background-origin: border-box;
 	background-repeat: no-repeat;
 }
-.tidepool [data-lit-ink] {
+.tidepool span[data-lit-ink] {
 	display: inline-block;
 	max-width: 100%;
+}
+.tidepool [data-lit-ink] {
 	background-image: radial-gradient(
 		circle at var(--lit-x) var(--lit-y),
 		var(--night-ink) calc(var(--night-radius) - var(--light-edge)),
@@ -40,69 +40,34 @@
 	max-width: none;
 	overflow: visible;
 }
-.tidepool :is(.window, .world-bar, .tide-dock) {
+.tidepool :is(.world-bar, .tide-dock) {
+	--glass-saturation: 1.25;
 	background-color: transparent;
 	backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+}
+.tidepool :where(.window, .world-bar, .tide-dock) {
 	--day-surface: var(--material-window-day);
 	--night-surface: var(--material-window-night);
 }
-.tidepool :is(.world-bar, .tide-dock) {
-	--glass-saturation: 1.25;
-	--day-surface: color-mix(
-		in srgb,
-		var(--glass-day-tint) var(--material-chrome-opacity),
-		transparent
-	);
-	--night-surface: color-mix(
-		in srgb,
-		var(--glass-night-tint) var(--material-chrome-opacity),
-		transparent
-	);
-}
-.tidepool
-	:is(.window, .world-bar, .tide-dock, .dock-app, .window-content, .desktop-caption, .action) {
+.tidepool .window::before,
+.tidepool :is(.world-bar, .tide-dock, .dock-app, .window-content) {
 	background-image: radial-gradient(
 		circle at var(--lit-x) var(--lit-y),
 		var(--night-surface) calc(var(--night-radius) - var(--light-edge)),
 		var(--day-surface) calc(var(--night-radius) + var(--light-edge))
 	);
 }
-.tidepool .about-copy .action {
-	--day-surface: var(--accent-day);
-	--night-surface: var(--accent-night);
-	--day-ink: var(--accent-day-ink);
-	--night-ink: var(--accent-night-ink);
-}
-.tidepool .app-glyph {
-	display: inline-block;
-	flex-shrink: 0;
-	filter: none;
-	stroke: none;
-	background-image: radial-gradient(
-		circle at var(--lit-x) var(--lit-y),
-		var(--night-ink) calc(var(--night-radius) - var(--light-edge)),
-		var(--day-ink) calc(var(--night-radius) + var(--light-edge))
-	);
-	background-attachment: scroll;
-	background-size: 100% 100%;
-	background-repeat: no-repeat;
-	mask-image: var(--icon-mask);
-	mask-size: contain;
-	mask-repeat: no-repeat;
-	mask-position: center;
-}
 .tidepool textarea::placeholder {
 	color: inherit;
 	opacity: 1;
 }
 .tidepool ::selection {
-	background: var(--selection-background);
-	color: var(--selection-ink);
-	-webkit-text-fill-color: var(--selection-ink);
+	background: var(--ag-amber-300);
+	color: var(--ag-carbon-950);
+	-webkit-text-fill-color: var(--ag-carbon-950);
 }
 @media (prefers-reduced-transparency: reduce) {
 	.tidepool {
-		--material-chrome-opacity: 100%;
 		--material-window-opacity: 100%;
 		--glass-day-opacity: 100%;
 		--glass-night-opacity: 100%;

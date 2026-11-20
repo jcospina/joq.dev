@@ -7,9 +7,9 @@ test("an HTTP 404 opens a desktop window and participates in window history", as
 	expect(response?.status()).toBe(404);
 	const statusWindow = page.getByRole("region", { name: "Page not found" });
 	await expect(statusWindow.getByRole("heading", { level: 1 })).toHaveText("Page not found");
-	await expect(page.getByRole("navigation", { name: "Taskbar" }).getByRole("button")).toHaveCount(
-		2,
-	);
+	await expect(statusWindow.getByRole("heading", { level: 1 })).toHaveCSS("font-family", /Sora/);
+	await expect(statusWindow.locator("[data-code]")).toHaveCSS("font-family", /Sora/);
+	await expect(page.getByRole("navigation", { name: "Dock" }).getByRole("button")).toHaveCount(2);
 	await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
 
 	const maximize = statusWindow.getByRole("button", { name: "Maximize Page not found" });
@@ -44,6 +44,38 @@ test("an HTTP 404 opens a desktop window and participates in window history", as
 	await expect(page).toHaveURL("/blog/");
 });
 
+test("both halves of the 404 share the heading’s light field", async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto(missingPath);
+	await expect(page.locator("html")).toHaveClass("desktop-ready");
+	await page.getByRole("slider", { name: "Light to dark appearance" }).fill("50");
+
+	const status = page.locator(".window-not-found");
+	const slices = status.locator("[data-code] [data-lit-ink]");
+	await expect(slices).toHaveText(["404", "404"]);
+	for (const slice of await slices.all()) {
+		await expect(slice).toHaveCSS(
+			"background-image",
+			/radial-gradient\(circle at .*rgb\(239, 189, 111\).*rgb\(40, 91, 141\)/,
+		);
+	}
+	const [top, bottom, heading] = await status
+		.locator(":is([data-code], h1) [data-lit-ink]")
+		.evaluateAll((parts) =>
+			parts.map((part) => {
+				const { left, top } = part.getBoundingClientRect();
+				const style = getComputedStyle(part);
+				return [
+					Math.round(left + parseFloat(style.getPropertyValue("--lit-x"))),
+					Math.round(top + parseFloat(style.getPropertyValue("--lit-y"))),
+					style.getPropertyValue("--night-radius"),
+				];
+			}),
+		);
+	expect(top).toEqual(heading);
+	expect(bottom).toEqual(heading);
+});
+
 test.describe("404 without JavaScript", () => {
 	test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 640 } });
 
@@ -76,4 +108,23 @@ test("an app load failure uses standard window controls and can retry", async ({
 	await expect(failure).toHaveCount(0);
 	await expect(page.locator(".window-writing .writing-content")).toBeVisible();
 	await expect(page).toHaveURL("/blog/");
+});
+
+test("the lab can recover a failed window with offline chrome", async ({ page, context }) => {
+	await page.goto("/lab/");
+	await page.route("**/blog/", (route) => route.fulfill({ status: 503 }), { times: 1 });
+	await page.getByRole("button", { name: "Open Blog" }).click();
+	const failure = page.locator("[data-load-error]");
+	await expect(failure.getByRole("heading", { level: 1 })).toHaveText("Couldn’t load this page");
+	await context.setOffline(true);
+	const maximize = failure.locator("[data-maximize]");
+	for (const icon of await failure.locator("[data-drag] .app-glyph").all()) {
+		await expect(icon).toHaveCSS("mask-image", /url\("data:image\/svg\+xml/);
+	}
+	await maximize.click();
+	await expect(maximize).toHaveAttribute("aria-pressed", "true");
+	await expect(maximize.locator(".app-glyph").last()).toBeVisible();
+	await context.setOffline(false);
+	await failure.getByRole("button", { name: "Retry" }).click();
+	await expect(page.locator(".window-writing .writing-content")).toBeVisible();
 });

@@ -1,0 +1,25 @@
+.control-mark {
+	display: inline-flex;
+	flex: none;
+	inline-size: 1em;
+	block-size: 1em;
+	pointer-events: none;
+}
+.control-mark svg {
+	width: 100%;
+	height: 100%;
+	fill: currentColor;
+}
+@media (forced-colors: none) {
+	.control-mark {
+		mask: var(--mark-mask) center / contain no-repeat;
+		background-image: radial-gradient(
+			circle at var(--lit-x) var(--lit-y),
+			var(--night-ink) calc(var(--night-radius) - var(--light-edge)),
+			var(--day-ink) calc(var(--night-radius) + var(--light-edge))
+		);
+	}
+	.control-mark svg {
+		visibility: hidden;
+	}
+}

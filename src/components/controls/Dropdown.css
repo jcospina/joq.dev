@@ -1,0 +1,171 @@
+cove-dropdown {
+	display: grid;
+	gap: 5px;
+	min-width: 0;
+	--dropdown-frost: var(--field-frost);
+	--dropdown-opacity: 84%;
+}
+cove-dropdown :is(ui-select, ui-select-trigger, .dropdown-native) {
+	min-width: 0;
+}
+.dropdown-sample-label {
+	--day-ink: var(--paper-day-muted);
+	--night-ink: var(--paper-night-muted);
+}
+.dropdown-error {
+	--day-ink: #79382c;
+	--night-ink: #e7a58e;
+}
+.dropdown-native select {
+	width: 100%;
+	min-height: 36px;
+	border: 0;
+	border-radius: var(--cove-radius);
+	padding-inline: 12px;
+	background: var(--field-fill);
+	backdrop-filter: var(--field-frost);
+	color: var(--field-ink);
+	box-shadow: var(--cove-shadow);
+}
+.tidepool .action.dropdown-trigger {
+	width: 100%;
+	min-width: 0;
+	justify-content: space-between;
+	text-align: start;
+	--depth: var(--cove-rest);
+	--settle: var(--cove-settle);
+	transition: none;
+}
+.tidepool .dropdown-trigger:enabled:is(:hover, :focus-visible) {
+	--depth: var(--cove-hover);
+}
+.tidepool .dropdown-trigger:enabled:is(:active, [aria-expanded="true"]) {
+	--depth: var(--cove-press);
+	--settle: var(--cove-engage);
+}
+.tidepool .dropdown-trigger:focus-visible {
+	outline-color: var(--field-ink);
+}
+.dropdown-trigger .action-label {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.tidepool .dropdown-trigger .control-mark {
+	width: 0.8em;
+	height: 0.8em;
+}
+ui-select:has(ui-select-content[data-open][data-side="bottom"]) .dropdown-trigger {
+	margin-block-end: calc(var(--pocket-height, 0px) + 6px);
+}
+.dropdown-list {
+	display: block;
+	box-sizing: border-box;
+	margin: 0;
+	width: max-content;
+	min-width: min(var(--anchor-width), var(--available-width));
+	max-width: min(260px, var(--available-width));
+	max-height: min(262px, var(--available-height));
+	overflow: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	padding: 6px;
+	border: 0;
+	border-radius: var(--cove-radius);
+	outline: 0;
+	--depth: calc(var(--cove-hover) + (var(--cove-press) - var(--cove-hover)) * var(--lit-night, 0));
+	--day-ink: var(--field-ink-day);
+	--night-ink: var(--field-ink-night);
+	color: light-dark(var(--day-ink), var(--night-ink));
+	transition: opacity var(--cove-settle);
+}
+.dropdown-list[data-ending-style] {
+	pointer-events: none;
+}
+.dropdown-list:is([data-starting-style], [data-ending-style]) {
+	opacity: 0;
+}
+.dropdown-option {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	min-height: 33px;
+	padding: 5px 9px;
+	border-radius: calc(var(--cove-radius) - 5px);
+	overflow-wrap: anywhere;
+	cursor: default;
+	--depth: var(--cove-hover);
+}
+.dropdown-option:active {
+	--depth: var(--cove-press);
+}
+.dropdown-check {
+	display: grid;
+	place-items: center;
+	flex: none;
+}
+@media (forced-colors: none) {
+	.tidepool .action.dropdown-trigger > .action-surface {
+		inset: 0;
+		box-shadow: var(--cove-shadow);
+		transition: box-shadow var(--settle);
+	}
+	.dropdown-list {
+		box-shadow: var(--cove-shadow);
+		backdrop-filter: var(--dropdown-frost);
+		--field-day: color-mix(in srgb, var(--control-well-day) var(--dropdown-opacity), transparent);
+		--field-night: color-mix(
+			in srgb,
+			var(--control-well-night) var(--dropdown-opacity),
+			transparent
+		);
+	}
+	.dropdown-option[data-highlighted] {
+		--field-day: var(--primary-glass-day);
+		--field-night: var(--primary-glass-night);
+		--day-ink: var(--primary-ink-day);
+		--night-ink: var(--primary-ink-night);
+	}
+	.dropdown-option:is([data-highlighted], :active) {
+		box-shadow: var(--cove-shadow);
+	}
+	.tidepool :is(.dropdown-list, .dropdown-option[data-highlighted]) {
+		background-color: transparent;
+		background-image: radial-gradient(
+			circle at var(--lit-x) var(--lit-y),
+			var(--field-night) calc(var(--night-radius) - var(--light-edge)),
+			var(--field-day) calc(var(--night-radius) + var(--light-edge))
+		);
+	}
+}
+@media (pointer: coarse) {
+	.dropdown-option {
+		min-height: 42px;
+	}
+}
+@media (prefers-reduced-transparency: reduce) {
+	cove-dropdown {
+		--dropdown-frost: none;
+		--dropdown-opacity: 100%;
+	}
+	.tidepool .action.dropdown-trigger {
+		--night-opacity: 100%;
+		--day-opacity: 100%;
+	}
+}
+@media (forced-colors: active) {
+	.dropdown-list {
+		color: CanvasText;
+		background: Canvas;
+		border: 1px solid CanvasText;
+	}
+	.dropdown-option[data-highlighted],
+	.dropdown-option[data-highlighted] [data-lit-ink] {
+		color: HighlightText;
+		-webkit-text-fill-color: HighlightText;
+		background: Highlight;
+		forced-color-adjust: none;
+	}
+}

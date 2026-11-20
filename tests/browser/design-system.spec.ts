@@ -15,11 +15,17 @@ test("Afterglow is the default without study assets", async ({ page }) => {
 	await page.goto("/?study=21");
 	await expect(page.locator("html")).toHaveClass("desktop-ready");
 	await expect(page.locator("[data-desktop-variant],#desktop-study-controls")).toHaveCount(0);
+	await expect(page.locator(".about-copy h1")).toHaveCSS("font-family", /Sora/);
+	await expect(page.locator(".about-copy p")).toHaveCSS("font-family", /Open Sans/);
+	await expect(page.locator(".dock-label").first()).toHaveCSS("font-family", /Open Sans/);
 	await expect(page.locator(".window-about")).toHaveCSS("border-radius", "18px");
 	await expect(page.locator(".window-about [data-drag]")).toHaveCSS("min-height", "49px");
 	await expect(page.locator(".window-about .window-content")).toHaveCSS("margin", "2px 12px 12px");
-	for (const selector of [".world-bar", ".tide-dock"]) {
-		await expect(page.locator(selector)).toHaveCSS("backdrop-filter", "blur(30px) saturate(1.25)");
+	const wallpaper = page.locator(".desktop-wallpaper");
+	await expect(wallpaper).toHaveAttribute("height", "720");
+	expect(await wallpaper.boundingBox()).toEqual({ x: 0, y: 0, width: 1280, height: 720 });
+	for (const bar of [page.locator(".world-bar"), page.locator(".tide-dock")]) {
+		await expect(bar).toHaveCSS("backdrop-filter", "blur(5px) saturate(1.25)");
 	}
 	await page.locator('[data-app="writing"]').click();
 	await page.mouse.move(900, 100);
@@ -50,24 +56,29 @@ test("design tokens update live and light remains aligned with inset content", a
 	await page.locator(".tidepool").evaluate((el) => {
 		const world = el as HTMLElement;
 		for (const [name, value] of Object.entries({
-			"glass-blur": "12px",
+			"glass-blur": "4px",
 			"glass-day-opacity": "85%",
 			"window-radius": "24px",
 			"window-header-height": "72px",
 			"content-gutter": "23px",
-			"task-height": "64px",
+			"dock-app-height": "64px",
 			"icon-about": "none",
 		})) {
 			world.style.setProperty(`--${name}`, value);
 		}
 	});
-	await expect(page.locator(".window-about")).toHaveCSS("border-radius", "24px");
-	await expect(page.locator(".window-about")).toHaveCSS(
+	const win = page.locator(".window-about");
+	await expect(win).toHaveCSS("border-radius", "24px");
+	await expect(win).toHaveCSS("backdrop-filter", "blur(4px) saturate(1.5)", { pseudo: "before" });
+	await expect(win.locator(".window-content")).toHaveCSS(
 		"backdrop-filter",
-		"blur(12px) saturate(1.5)",
+		"blur(24px) saturate(1.5)",
 	);
+	for (const bar of [page.locator(".world-bar"), page.locator(".tide-dock")]) {
+		await expect(bar).toHaveCSS("backdrop-filter", "blur(4px) saturate(1.25)");
+	}
 	await expect(page.locator(".dock-app").first()).toHaveCSS("height", "64px");
-	await expect(page.locator('[data-app="about"] > .app-glyph')).toHaveCSS("mask-image", "none");
+	await expect(page.locator('[data-app="about"] .app-glyph')).toHaveCSS("mask-image", "none");
 	await page.locator("#daylight").fill("54");
 	await expect
 		.poll(() =>
@@ -88,7 +99,6 @@ test("design tokens update live and light remains aligned with inset content", a
 		.toBeLessThan(1);
 	await expect(page.locator("#daylight")).toHaveValue("54");
 	await page.screenshot({ path: "test-results/configurable-light.png" });
-	const win = page.locator(".window-about");
 	const maximize = win.locator("[data-maximize]");
 	await maximize.click();
 	await expect(win).toHaveCSS("border-radius", "0px");

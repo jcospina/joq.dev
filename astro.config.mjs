@@ -4,6 +4,12 @@ import { marginNotes } from "./src/site/publishing/margin-notes.mjs";
 
 export default defineConfig({
 	output: "static",
-	redirects: { "/lab/wallpaper/": "/lab/" },
+	redirects: {
+		"/lab/reading-light/": "/lab/",
+		"/lab/wallpaper/": "/lab/",
+		"/lab/dock/": "/lab/",
+		"/lab/dock/desktop/": "/lab/",
+		"/lab/dock-window/": "/lab/",
+	},
 	markdown: { processor: satteri({ hastPlugins: [marginNotes] }) },
 });

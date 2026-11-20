@@ -1,5 +1,7 @@
 ---
 import "../styles/base.css";
+import Typography from "../components/Typography.astro";
+import "./BaseLayout.css";
 
 type Props = { title?: string; description?: string };
 
@@ -23,13 +25,23 @@ const { title = "joq.dev", description = "Personal site and writing by Juan Cami
 	</head>
 	<body>
 		<header class="site-header">
-			<a
+			<Typography
+				as="a"
+				variant="2xl"
+				family="title"
+				weight="semibold"
 				href="/"
 				class="site-mark"
-				>joq.dev</a
+				>joq.dev</Typography
 			>
 			<nav aria-label="Primary navigation">
-				<a href="/blog/">Blog</a>
+				<Typography
+					as="a"
+					variant="sm"
+					weight="medium"
+					href="/blog/"
+					>Blog</Typography
+				>
 			</nav>
 		</header>
 		<slot />

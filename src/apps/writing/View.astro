@@ -1,5 +1,7 @@
 ---
+import "./View.css";
 import Window from "../../components/desktop/Window.astro";
+import Typography from "../../components/Typography.astro";
 import { getPublishedArticles } from "../../site/publishing/articles";
 import type { AppDefinition } from "../types";
 
@@ -15,27 +17,37 @@ const articles = await getPublishedArticles();
 >
 	<div class="writing-content">
 		<h1 class="sr-only">{app.title}</h1>
-		<small class="meta">An open notebook</small>
+		<Typography
+			as="small"
+			variant="xs"
+			>An open notebook</Typography
+		>
 		{articles.length ? (
 			<nav aria-label="Published writing">
 				{articles.map((article) => (
-					<a class="writing-index" href={`/blog/${article.id}/`}>
+					<Typography
+						as="a"
+						variant="sm"
+						weight="medium"
+						class="writing-index"
+						href={`/blog/${article.id}/`}
+					>
 						{article.data.title} ↗
-					</a>
+					</Typography>
 				))}
 			</nav>
 		) : (
 			<>
-				<h3>
+				<Typography as="h3" variant="4xl" family="title" weight="semibold">
 					Good things
 					<br>
 					take a little time.
-				</h3>
-				<p>
+				</Typography>
+				<Typography as="p" variant="md">
 					No articles published yet.
 					<br>
 					There’s always something taking shape.
-				</p>
+				</Typography>
 			</>
 		)}
 	</div>

@@ -1,0 +1,11 @@
+.text-field {
+	display: grid;
+	gap: 5px;
+	min-width: 0;
+}
+.text-field input {
+	min-width: 0;
+	min-height: 37px;
+	padding: 6px 12px;
+	caret-color: var(--field-ink);
+}

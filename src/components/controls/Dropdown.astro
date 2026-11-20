@@ -1,0 +1,121 @@
+---
+import Typography from "../Typography.astro";
+import Button from "./Button.astro";
+import Mark from "./Mark.astro";
+import "./Dropdown.css";
+
+type Option = { value: string; label: string };
+interface Props {
+	id: string;
+	field?: string;
+	label: string;
+	options: readonly Option[];
+	name?: string;
+	defaultValue?: string;
+	placeholder?: string;
+	sample?: boolean;
+	disabled?: boolean;
+	required?: boolean;
+}
+
+const { id, field, label, options, name, defaultValue, placeholder, sample, disabled, required } =
+	Astro.props;
+const invalid = Boolean(required && !defaultValue);
+const hint = `${id}-hint`;
+const labelType = sample
+	? ({ variant: "xs", family: "code" } as const)
+	: ({ variant: "sm", weight: "semibold" } as const);
+---
+
+<cove-dropdown data-dropdown={field}>
+	<Typography
+		as="label"
+		{...labelType}
+		class:list={{ "dropdown-sample-label": sample }}
+		for={id}
+		>{label}</Typography
+	>
+	<span
+		data-lit-scheme
+		class="dropdown-native"
+	>
+		<Typography
+			as="select"
+			variant="sm"
+			weight="semibold"
+			class="cove-surface"
+			id={id}
+			name={name}
+			disabled={disabled}
+			required={required}
+			aria-invalid={invalid || undefined}
+			aria-describedby={required ? hint : undefined}
+		>
+			{placeholder && <option value="">{placeholder}</option>}
+			{options.map((option) => (
+				<option value={option.value} selected={option.value === defaultValue}>
+					{option.label}
+				</option>
+			))}
+		</Typography>
+	</span>
+
+	<ui-select
+		data-custom-choice
+		default-value={defaultValue}
+		placeholder={placeholder}
+		required={required}
+		disabled={disabled}
+		virtual-focus
+		modal="false"
+		hidden
+	>
+		<ui-select-trigger>
+			<Button
+				size="sm"
+				intent="secondary"
+				icon="caret-down-bold"
+				id={`${id}-trigger`}
+				class="dropdown-trigger"
+				aria-label={label}
+				aria-describedby={required ? hint : undefined}
+				aria-invalid={invalid || undefined}
+				><ui-select-value /></Button
+			>
+		</ui-select-trigger>
+		<ui-select-content
+			data-lit-surface
+			class="dropdown-list cove-surface"
+			data-lit-scheme
+			side="bottom"
+			align="start"
+			side-offset="6"
+			collision-padding="12"
+		>
+			{options.map((option) => (
+				<ui-select-item
+					value={option.value}
+					data-lit-surface
+					class="dropdown-option cove-surface"
+					data-typography="sm"
+					data-typography-weight="semibold"
+				>
+					<span>{option.label}</span>
+					<ui-select-item-indicator class="dropdown-check">
+						<Mark name="check-bold" />
+					</ui-select-item-indicator>
+				</ui-select-item>
+			))}
+		</ui-select-content>
+	</ui-select>
+
+	{required && (
+		<Typography as="span" variant="xs" class="dropdown-error" id={hint} hidden={!invalid}>
+			{placeholder ?? "Choose an option"}.
+		</Typography>
+	)}
+</cove-dropdown>
+
+<script>
+import "./dropdown";
+</script>

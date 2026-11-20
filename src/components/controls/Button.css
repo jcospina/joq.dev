@@ -1,0 +1,155 @@
+@property --cut-pressure {
+	syntax: "<number>";
+	inherits: true;
+	initial-value: 0;
+}
+
+.tidepool .action {
+	--button-height: 2.75rem;
+	--day-face: var(--control-well-day);
+	--night-face: var(--control-well-night);
+	--day-label: var(--field-ink-day);
+	--night-label: var(--field-ink-night);
+	--day-ink: var(--day-label);
+	--night-ink: var(--night-label);
+	--day-opacity: var(--field-alpha);
+	--night-opacity: var(--field-alpha);
+	--cut-weight: 0.58;
+	--cut-pressure: 0;
+	--cut-duration: 180ms;
+	position: relative;
+	isolation: isolate;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.55em;
+	min-height: var(--button-height);
+	max-width: 100%;
+	padding: 0.25em 0.95em;
+	border: 0;
+	border-radius: var(--cove-radius);
+	background: none;
+	color: light-dark(var(--day-label), var(--night-label));
+	text-align: center;
+	overflow-wrap: anywhere;
+	text-decoration: none;
+	transition: --cut-pressure var(--cut-duration) cubic-bezier(0.18, 0.72, 0.24, 1);
+}
+.tidepool .action[data-size="xs"] {
+	--button-height: 1.75rem;
+}
+.tidepool .action[data-size="sm"] {
+	--button-height: 2.25rem;
+}
+.tidepool .action[data-size="lg"] {
+	--button-height: 3.125rem;
+}
+.tidepool .action[data-intent="primary"] {
+	--day-face: var(--primary-glass-day);
+	--night-face: var(--primary-glass-night);
+	--day-label: var(--primary-ink-day);
+	--night-label: var(--primary-ink-night);
+	--cut-weight: 1;
+	--night-opacity: 84%;
+}
+.tidepool .action[data-intent="icon"] {
+	width: var(--button-height);
+	height: var(--button-height);
+	padding: 0;
+	gap: 0;
+	border-radius: var(--ag-space-2);
+}
+@media (prefers-reduced-transparency: no-preference) {
+	.tidepool .action:is([data-intent="icon"], [data-intent="quiet"]) {
+		--day-opacity: 38%;
+		--night-opacity: var(--day-opacity);
+	}
+}
+.tidepool .action[data-intent="danger"] {
+	--day-face: color-mix(in srgb, #f2ada8 84%, var(--primary-glass-day));
+	--night-face: color-mix(in srgb, #633332 90%, var(--primary-glass-night));
+	--day-label: #402323;
+	--night-label: #fff0ea;
+	--cut-weight: 0.82;
+	--night-opacity: 84%;
+}
+.tidepool details[open] > summary.action,
+.tidepool
+	.action:not(:disabled):is(
+		:hover:not([data-state]),
+		:focus-visible:not([data-state]),
+		[data-state="hover"],
+		[data-state="focus"]
+	) {
+	--cut-pressure: 1;
+}
+.tidepool
+	.action[data-intent="quiet"]:not(:disabled):is([aria-current="true"], [aria-pressed="true"]) {
+	--cut-pressure: 2;
+}
+.tidepool .action:not(:disabled):is(:active:not([data-state]), [data-state="press"]) {
+	--cut-pressure: 2;
+	--cut-duration: 85ms;
+}
+.tidepool .action > .action-surface {
+	position: absolute;
+	z-index: -1;
+	inset: 0;
+	border-radius: inherit;
+	pointer-events: none;
+	backdrop-filter: var(--field-frost);
+	--field-day: color-mix(in srgb, var(--day-face) var(--day-opacity), transparent);
+	--field-night: color-mix(in srgb, var(--night-face) var(--night-opacity), transparent);
+	--d: calc(
+		(var(--cove-rest) + (var(--cove-hover) - var(--cove-rest)) * var(--cut-pressure)) *
+		var(--cut-weight)
+	);
+	box-shadow:
+		inset 0 var(--d) calc(var(--d) * 2.5) light-dark(#18312f63, #091513a8),
+		inset 0 calc(-1 * var(--d)) 1.5px var(--cove-reflection);
+}
+.tidepool .action:is([data-intent="icon"], [data-intent="quiet"]) > .action-surface {
+	/* Fade the whole pressed face so hover shows half its tint, frost, and inset. */
+	--d: calc(var(--cove-press) * 0.22);
+	opacity: calc(var(--cut-pressure) / 2);
+	box-shadow:
+		inset 0 var(--d) 2px light-dark(#18312f29, #09151347),
+		inset 0 calc(-1 * var(--d)) 1px #ffffff33;
+}
+.tidepool .action :is([data-lit-ink], .control-mark) {
+	--field-day: var(--day-label);
+	--field-night: var(--night-label);
+}
+.action-label:has(.app-glyph) {
+	display: contents;
+}
+@media (forced-colors: none) {
+	.tidepool .action :is(.action-surface, [data-lit-ink], .control-mark) {
+		background-image: radial-gradient(
+			circle at var(--lit-x) var(--lit-y),
+			var(--field-night) calc(var(--night-radius) - var(--light-edge)),
+			var(--field-day) calc(var(--night-radius) + var(--light-edge))
+		);
+	}
+}
+.tidepool .action:is(:focus-visible, [data-state="focus"]) {
+	outline: var(--focus-outline);
+	outline-color: var(--field-ink);
+	outline-offset: var(--focus-offset);
+}
+.tidepool .action:disabled {
+	opacity: 0.54;
+}
+@media (prefers-reduced-transparency: reduce) {
+	.tidepool .action:is([data-intent="primary"], [data-intent="danger"]) {
+		--night-opacity: 100%;
+	}
+}
+@media (forced-colors: active) {
+	.tidepool .action {
+		border: 1px solid ButtonText;
+	}
+	.tidepool .action > .action-surface {
+		display: none;
+	}
+}

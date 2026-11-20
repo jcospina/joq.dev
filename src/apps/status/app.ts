@@ -5,7 +5,7 @@ export const notFound = {
 	path: "/status/404/",
 	title: "Page not found",
 	description: "You are looking something that does not exist (yet)",
-	icon: "link-break",
+	icon: "link-break-regular",
 	kind: "status",
 } satisfies Resource;
 

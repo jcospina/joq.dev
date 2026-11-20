@@ -2,57 +2,6 @@
 	--focus-outline: 2px solid var(--ink);
 	--focus-offset: 3px;
 }
-.tidepool :is(.dock-app, .window-actions button):focus-visible {
-	outline: var(--focus-outline);
-	outline-offset: var(--focus-offset);
-}
-.tidepool .dock-app:focus-visible {
-	outline-offset: -3px;
-}
-/* Reserve the bars' final layout while the client sets their contents and lighting. */
-html[data-desktop-start]:not(.desktop-ready) :is(.world-bar, .tide-dock),
-html[data-desktop-start="restore"]:not(.desktop-ready) .desktop > [data-window] {
-	visibility: hidden;
-}
-/* Keep the document readable when scripting is disabled or enhancement fails. */
-html:not(.desktop-ready, [data-desktop-start]) {
-	#experience {
-		height: auto;
-		min-height: 100svh;
-		overflow: visible;
-	}
-	.world {
-		min-height: 100svh;
-		overflow: visible;
-	}
-	.desktop {
-		position: relative;
-		inset: auto;
-		padding: 2rem 1rem;
-	}
-	.window {
-		position: relative;
-		inset: auto;
-		width: min(100%, 48rem);
-		height: auto;
-		min-height: 24rem;
-		margin: auto;
-		animation: none;
-	}
-	:is(.world-bar, .tide-dock, .desktop-caption, .window-actions, [data-resize]) {
-		display: none;
-	}
-}
-.static-navigation {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: center;
-	gap: 1rem;
-	padding: 1rem;
-}
-.static-navigation a {
-	color: inherit;
-}
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,
@@ -62,40 +11,6 @@ html:not(.desktop-ready, [data-desktop-start]) {
 		scroll-behavior: auto !important;
 	}
 }
-@media print {
-	#experience,
-	.world {
-		height: auto !important;
-		overflow: visible !important;
-	}
-	.desktop {
-		position: static !important;
-	}
-	.window {
-		position: static !important;
-		width: auto !important;
-		height: auto !important;
-		box-shadow: none !important;
-		animation: none !important;
-	}
-	.window-content {
-		overflow: visible;
-	}
-	.desktop-wallpaper,
-	.world-bar,
-	.tide-dock,
-	.desktop-caption,
-	.window-actions,
-	[data-resize] {
-		display: none !important;
-	}
-	.tidepool [data-lit-ink],
-	.tidepool textarea {
-		color: black !important;
-		-webkit-text-fill-color: black !important;
-		background-image: none !important;
-	}
-}
 @media (forced-colors: active) {
 	.tidepool :is(.window, .world-bar, .tide-dock, .dock-app, .window-content) {
 		background: Canvas !important;
@@ -103,22 +18,10 @@ html:not(.desktop-ready, [data-desktop-start]) {
 		box-shadow: none;
 		backdrop-filter: none;
 	}
-	.desktop-wallpaper {
-		display: none;
-	}
-
 	.tidepool [data-lit-ink],
 	.tidepool textarea {
 		background-image: none;
 		color: CanvasText;
 		-webkit-text-fill-color: CanvasText;
-	}
-	.tidepool .app-glyph {
-		background: CanvasText !important;
-		forced-color-adjust: none;
-	}
-
-	.tidepool .window::after {
-		display: none;
 	}
 }

@@ -1,0 +1,37 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Typography from "../Typography.astro";
+
+import "./Switch.css";
+
+type Props = Omit<HTMLAttributes<"input">, "type" | "role" | "class"> & { label: string };
+const { label, ...attrs } = Astro.props;
+const switchRole = "switch";
+---
+
+<Typography
+	as="label"
+	variant="sm"
+	weight="semibold"
+	class="switch-row"
+>
+	<span>{label}</span>
+	<span
+		class="switch-track"
+		data-lit-scheme
+	>
+		<span
+			class="switch-surface cove-surface"
+			data-lit-surface
+			aria-hidden="true"
+		></span>
+		<input
+			type="checkbox"
+			role={switchRole}
+			data-lit-surface
+			data-lit-scheme
+			class="switch-input"
+			{...attrs}
+		>
+	</span>
+</Typography>

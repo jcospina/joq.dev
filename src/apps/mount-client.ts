@@ -2,12 +2,19 @@ import type { AppClient, AppDefinition } from "./types";
 
 function showError(node: HTMLElement, retry: () => void) {
 	node.dataset.clientState = "error";
-	const error = node.ownerDocument.createElement("p");
+	const doc = node.ownerDocument;
+	const error = doc.createElement("p");
 	error.setAttribute("role", "alert");
 	error.textContent = "Interactive controls could not load. Your content is still available.";
-	const button = node.ownerDocument.createElement("button");
-	button.type = "button";
-	button.textContent = "Retry controls";
+	const template = doc.querySelector<HTMLTemplateElement>("#client-retry-template");
+	const prototype = template?.content.querySelector("button");
+	const button = prototype
+		? (prototype.cloneNode(true) as HTMLButtonElement)
+		: doc.createElement("button");
+	if (!prototype) {
+		button.type = "button";
+		button.textContent = "Retry controls";
+	}
 	button.addEventListener("click", retry);
 	(node.querySelector(".window-content") ?? node).append(error, button);
 	return () => {
