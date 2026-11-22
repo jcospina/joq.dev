@@ -1,6 +1,6 @@
-import { parseColor } from "../../site/desktop/appearance/palette";
-import { drawPrint } from "../../site/desktop/wallpaper/draw";
-import type { Wallpaper } from "../../site/desktop/wallpaper/live";
+import { parseColor } from "../../site/appearance/palette";
+import { drawPrint } from "../../site/wallpaper/draw";
+import type { Wallpaper } from "../../site/wallpaper/live";
 
 type Stop = { at: number; color: string };
 function atOrigin(a: Stop, b: Stop) {

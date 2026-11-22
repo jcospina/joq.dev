@@ -125,11 +125,9 @@
 }
 @media (forced-colors: none) {
 	.tidepool .action :is(.action-surface, [data-lit-ink], .control-mark) {
-		background-image: radial-gradient(
-			circle at var(--lit-x) var(--lit-y),
-			var(--field-night) calc(var(--night-radius) - var(--light-edge)),
-			var(--field-day) calc(var(--night-radius) + var(--light-edge))
-		);
+		--light-color-night: var(--field-night);
+		--light-color-day: var(--field-day);
+		background-image: var(--light-gradient);
 	}
 }
 .tidepool .action:is(:focus-visible, [data-state="focus"]) {

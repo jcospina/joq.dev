@@ -4,18 +4,34 @@ import { expect, type Locator, test } from "@playwright/test";
 
 import { readingSizes } from "../../src/site/reading-sizes";
 
+async function expectEndnoteNavigation(article: Locator) {
+	const ref = article.locator(".note-reference").first();
+	await ref.click();
+	await expect(article.locator(".collected-notes .margin-note").first()).toBeFocused();
+	await article.locator(".note-back").first().click();
+	await expect(ref).toBeFocused();
+	expect(await ref.evaluate((el: HTMLElement) => el.tabIndex)).toBe(0);
+}
+
 async function expectReaderScale(article: Locator) {
 	const prose = article.locator(".article-document");
 	const textSize = () => prose.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
 	const normal = await textSize();
 	const sizes = new Set<number>();
-	for (const _ of readingSizes) {
-		await article.locator("[data-text-size]").click();
+	const page = article.page();
+	const settings = page.getByRole("button", { name: "Reading settings" });
+	if (await settings.isVisible()) {
+		await settings.click();
+	}
+	for (const size of readingSizes) {
+		await page.getByRole("radio", { name: size.label, exact: true }).check();
 		sizes.add(await textSize());
 	}
 	expect(sizes.size).toBe(readingSizes.length);
 	expect(Math.min(...sizes)).toBeLessThan(normal);
 	expect(Math.max(...sizes)).toBeGreaterThan(normal);
+	await page.getByRole("radio", { name: "Default" }).check();
+	await article.page().keyboard.press("Escape");
 	expect(await textSize()).toBe(normal);
 }
 
@@ -43,15 +59,17 @@ test.describe("publishing integration", () => {
 			el.style.setProperty("--font-code", "monospace");
 			el.style.setProperty("--font-body", "sans-serif");
 		});
+		await expect(article.locator(".article-opening h1")).toHaveCSS("font-family", "serif");
 		await expect(article.locator(".article-body h2").first()).toHaveCSS("font-family", "serif");
 		await expect(article.locator(".article-body pre code")).toHaveCSS("font-family", "monospace");
 		await expect(article.locator(".article-document")).toHaveCSS("font-family", "sans-serif");
+		await expectEndnoteNavigation(article);
 		await expectReaderScale(article);
-		const outline = article.locator(".article-outline a");
+		const outline = article.locator('.article-outline a[href$="#a-repeated-heading-1"]');
 		await outline.last().click();
 		await expect(page).toHaveURL(/#a-repeated-heading-1$/);
 		await page.reload();
-		await expect(page.locator(".article-body h2").last()).toBeInViewport();
+		await expect(page.locator('.article-body h2[id$="a-repeated-heading-1"]')).toBeInViewport();
 		const appButton = page.locator('[data-app="publishing-test-app"]');
 		await expect(appButton.locator(".app-glyph")).toHaveCSS("mask-image", /camera-duotone/);
 		await appButton.click();
@@ -77,6 +95,10 @@ test.describe("publishing integration", () => {
 		await page.goto("http://127.0.0.1:14323/blog/publishing-test-article/");
 		await expect(page.locator("h1")).toHaveText("Publishing integration fixture");
 		await expect(page.locator(".margin-note strong")).toHaveText("rich margin note");
+		await page.locator(".note-reference").first().click();
+		await expect(page.locator(".collected-notes > aside").first()).toBeInViewport();
+		await page.locator(".note-back").first().click();
+		await expect(page.locator(".note-reference").first()).toBeFocused();
 		await page.locator(".article-outline a").last().click();
 		await expect(page.locator(".article-body h2").last()).toBeInViewport();
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
@@ -87,13 +109,53 @@ test.describe("publishing integration", () => {
 	});
 });
 
-test("inline emphasis keeps a word space at every light level", async ({ page }) => {
-	await page.goto("/blog/publishing-test-article/");
-	const caption = page.locator(".article-body p").filter({ hasText: "The caption reads" });
-	for (const width of [390, 1280]) {
+test("a folder-discovered app opens from the mobile navbar and mounts its controller", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("/");
+	const nav = page.getByRole("navigation", { name: "Primary navigation" });
+	const link = nav.getByRole("link", { name: "Discovered app" });
+	await link.click();
+	await expect(link).toHaveAttribute("aria-current", "page");
+	const app = page.locator("[data-window]");
+	await expect(app).toHaveCount(1);
+	await app.getByRole("button", { name: "Increment" }).click();
+	await expect(app.locator("[data-count]")).toHaveText("1");
+	await page.goBack();
+	await expect(nav.getByRole("link", { name: "About me" })).toHaveAttribute("aria-current", "page");
+});
+
+test("mobile articles scroll as pages and return to the blog", async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 710 });
+	await page.goto("/blog/");
+	await page.getByRole("link", { name: "Publishing integration fixture" }).click();
+	const article = page.locator(".window-article");
+	await expect(article).toHaveAttribute("data-client-state", "ready");
+	await expectReaderScale(article);
+	await article.getByRole("button", { name: "Contents" }).click();
+	await article.locator(".article-outline a").last().click();
+	await expect(article.locator(".article-body h2").last()).toBeInViewport();
+	expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+	await expect(page.getByRole("navigation", { name: "Primary navigation" })).toBeInViewport();
+	await page.getByRole("link", { name: "Back to blog" }).click();
+	await expect(page).toHaveURL("/blog/");
+});
+
+for (const width of [390, 1280]) {
+	test(`inline emphasis keeps a word space at every light level at ${width}px`, async ({
+		page,
+	}) => {
+		const caption = page.locator(".article-body p").filter({ hasText: "The caption reads" });
 		await page.setViewportSize({ width, height: 840 });
+		await page.goto("/blog/publishing-test-article/");
 		for (const level of ["0", "50", "100"]) {
-			await page.locator("#daylight").fill(level);
+			await page.evaluate((value) => localStorage.setItem("joq-tidepool-light", value), level);
+			await page.reload();
+			await expect(page.locator(".world")).toHaveCSS(
+				"--light-progress",
+				String(Number(level) / 100),
+			);
 			const space = await caption.evaluate((p) => {
 				const bold = p.querySelector("strong");
 				const italic = p.querySelector("em");
@@ -104,5 +166,5 @@ test("inline emphasis keeps a word space at every light level", async ({ page })
 			});
 			expect(space).toBeGreaterThan(2);
 		}
-	}
-});
+	});
+}

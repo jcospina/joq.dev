@@ -69,11 +69,9 @@
 		color-mix(in srgb, var(--track-night), #606779 var(--action-tone)) var(--track-opacity),
 		transparent
 	);
-	background-image: radial-gradient(
-		circle at var(--lit-x) var(--lit-y),
-		var(--field-night) calc(var(--night-radius) - var(--light-edge)),
-		var(--field-day) calc(var(--night-radius) + var(--light-edge))
-	);
+	--light-color-night: var(--field-night);
+	--light-color-day: var(--field-day);
+	background-image: var(--light-gradient);
 	backdrop-filter: var(--field-frost);
 	box-shadow: var(--cove-shadow);
 	transition: box-shadow var(--settle);
@@ -101,11 +99,9 @@
 	--knob-start: 4px;
 	--knob-end: calc(100% - 18px);
 	clip-path: inset(4px var(--knob-end) 4px var(--knob-start) round calc(var(--cove-radius) - 3px));
-	background: radial-gradient(
-		circle at var(--lit-x) var(--lit-y),
-		var(--thumb-night) calc(var(--night-radius) - var(--light-edge)),
-		var(--thumb-day) calc(var(--night-radius) + var(--light-edge))
-	);
+	--light-color-night: var(--thumb-night);
+	--light-color-day: var(--thumb-day);
+	background: var(--light-gradient);
 	transition: clip-path 140ms ease-out;
 }
 .switch-input:checked::before {

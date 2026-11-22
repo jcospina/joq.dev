@@ -49,11 +49,12 @@ test("the selected glass reverses from its visible position", async ({ page }) =
 	expect(result.restart).toBeCloseTo(result.midway, 1);
 });
 
-test("reduced motion switches apps immediately on the reset lab desktop", async ({ page }) => {
+test("reduced motion switches apps immediately on the lab desktop", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto("/lab/?motion=catch");
 	await expect(page.getByRole("button", { name: "Dock motion" })).toHaveCount(0);
 	const dock = page.getByRole("navigation", { name: "Dock" });
+	await dock.locator('[data-app="about"]').click();
 	await expect(dock.locator('[data-app="about"]')).toHaveAttribute("aria-current", "true");
 	await dock.locator('[data-app="writing"]').press("Enter");
 	await expect(dock.locator('[data-app="writing"]')).toHaveAttribute("aria-current", "true");

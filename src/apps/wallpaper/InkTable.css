@@ -7,11 +7,9 @@
 	padding: 8px 12px;
 	color: var(--field-ink);
 	border-radius: var(--cove-radius);
-	background-image: radial-gradient(
-		circle at var(--lit-x) var(--lit-y),
-		var(--material-window-night) calc(var(--night-radius) - var(--light-edge)),
-		var(--material-window-day) calc(var(--night-radius) + var(--light-edge))
-	);
+	--light-color-night: var(--material-window-night);
+	--light-color-day: var(--material-window-day);
+	background-image: var(--light-gradient);
 	backdrop-filter: var(--field-frost);
 	box-shadow:
 		inset 0 1px 1px var(--cove-reflection),

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { markdownToHtml } from "satteri";
 import { expect, test } from "vitest";
-import { marginNotes } from "./margin-notes.mjs";
+import { classicEndnotes } from "./endnotes.mjs";
 import { articleId, articleSchema } from "./schema";
 
 test("frontmatter validates dates and defaults to unpublished", () => {
@@ -37,7 +37,7 @@ test("margin notes preserve rich content and leave other blockquotes and code al
 > [!MARGIN]
 \`\`\`
 `,
-		{ hastPlugins: [marginNotes] },
+		{ hastPlugins: [classicEndnotes] },
 	);
 	expect(html.match(/<aside/g)).toHaveLength(2);
 	expect(html).toContain("<strong>bold</strong>");
@@ -47,4 +47,22 @@ test("margin notes preserve rich content and leave other blockquotes and code al
 	expect(html.match(/<blockquote/g)).toHaveLength(2);
 	expect(html).toContain("[!IMPORTANT]");
 	expect(html).toContain("&gt; [!MARGIN]");
+});
+
+test("endnote references are paired for leading, adjacent and nested notes", () => {
+	const markdown =
+		"> [!MARGIN]\n> First.\n\nText.\n\n> [!MARGIN]\n> Outer.\n>\n> > [!MARGIN]\n> > Nested.\n\n> [!MARGIN]\n> Adjacent.";
+	const { html } = markdownToHtml(markdown, { hastPlugins: [classicEndnotes] });
+	expect(html.match(/class="collected-notes"/g)).toHaveLength(1);
+	expect(html.match(/class="margin-note"/g)).toHaveLength(4);
+	expect(html.match(/Nested\./g)).toHaveLength(1);
+	for (const n of [1, 2, 3, 4]) {
+		for (const anchor of ["endnote", "reference"]) {
+			expect(html).toContain(`id="${anchor}:${n}"`);
+			expect(html).toContain(`href="#${anchor}:${n}"`);
+		}
+	}
+	expect(markdownToHtml("Plain article.", { hastPlugins: [classicEndnotes] }).html).not.toContain(
+		"collected-notes",
+	);
 });

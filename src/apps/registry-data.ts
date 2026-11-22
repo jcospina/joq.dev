@@ -11,6 +11,7 @@ function isApp(value: unknown): value is AppDefinition {
 	}
 	return (
 		(app.launcher === undefined || typeof app.launcher === "boolean") &&
+		(app.desktopOnly === undefined || typeof app.desktopOnly === "boolean") &&
 		(app.kind === undefined || app.kind === "article" || app.kind === "status") &&
 		(app.published === undefined || typeof app.published === "string") &&
 		(app.contentId === undefined || typeof app.contentId === "string")

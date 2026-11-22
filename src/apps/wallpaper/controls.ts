@@ -1,4 +1,4 @@
-import { type Key, knobs } from "../../site/desktop/wallpaper/settings";
+import { type Key, knobs } from "../../site/wallpaper/settings";
 
 function pair(name: string, x: Key, y: Key) {
 	return { name, x, y };

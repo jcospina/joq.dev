@@ -1,0 +1,43 @@
+---
+import "./Navigation.css";
+import { apps } from "../../apps/catalog";
+import { currentLink } from "../../site/mobile/current-link";
+import Icon from "../desktop/Icon.astro";
+import Typography from "../Typography.astro";
+
+interface Props {
+	path: string;
+}
+const { path } = Astro.props;
+---
+
+<nav
+	class="mobile-nav"
+	data-shell-only="mobile"
+	aria-label="Primary navigation"
+>
+	{apps
+		.filter((item) => item.launcher && !item.desktopOnly)
+		.map((item) => (
+			<Typography
+				as="a"
+				variant="md"
+				weight="semibold"
+				href={item.path}
+				aria-current={currentLink(path, item.path)}
+			>
+				{item.title}
+			</Typography>
+		))}
+</nav>
+<button
+	type="button"
+	class="mobile-theme"
+	hidden
+	data-shell-only="mobile"
+	aria-label="Dark mode"
+	aria-pressed="false"
+>
+	<Icon name="sun-fill" />
+	<Icon name="moon-fill" />
+</button>

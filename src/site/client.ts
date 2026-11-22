@@ -1,0 +1,50 @@
+import "../components/controls/dropdown";
+import { query } from "./dom";
+import { mobileViewport } from "./viewport";
+
+export async function mountSite() {
+	const html = document.documentElement;
+	const area = query("#desktop");
+	const viewport = matchMedia(mobileViewport);
+	const live = html.hasAttribute("data-live-site");
+	const mobile = live && viewport.matches;
+	const lifetime = new AbortController();
+	const options = { signal: lifetime.signal };
+	let unmount: (() => void) | undefined;
+	function dispose() {
+		lifetime.abort();
+		unmount?.();
+	}
+	function syncViewport() {
+		if (mobile !== viewport.matches) {
+			// Stop geometry writes before a narrow viewport can overwrite saved desktop rectangles.
+			dispose();
+			location.reload();
+		}
+	}
+	if (live) {
+		viewport.addEventListener("change", syncViewport, options);
+		window.addEventListener("pageshow", syncViewport, options);
+	}
+	window.addEventListener(
+		"pagehide",
+		(event) => {
+			if (!event.persisted) {
+				dispose();
+			}
+		},
+		options,
+	);
+	html.dataset.desktopMounting = "";
+	try {
+		const shell = mobile ? await import("./mobile/client") : await import("./desktop/client");
+		if (!lifetime.signal.aborted) {
+			unmount = shell.mount(query(".world"), area);
+		}
+	} catch (error) {
+		dispose();
+		delete html.dataset.desktopStart;
+		delete html.dataset.desktopMounting;
+		throw error;
+	}
+}

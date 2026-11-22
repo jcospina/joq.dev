@@ -1,0 +1,43 @@
+.window-article {
+	.note-reference {
+		display: inline-block;
+		padding-inline: 0.22em;
+		font: 600 0.72em / 1 var(--font-code);
+		vertical-align: super;
+	}
+	.collected-notes {
+		border-block-start: 1px solid var(--hairline);
+		padding-block: 0.8rem;
+		margin-block: 2rem 1rem;
+	}
+	.collected-notes .endnotes-title {
+		margin: 0 0 1rem;
+		font: 500 0.82rem / 1.4 var(--font-code);
+	}
+	.margin-note {
+		display: grid;
+		grid-template-columns: minmax(1.4em, max-content) minmax(0, 1fr);
+		gap: 0.25rem 0.65rem;
+		align-items: baseline;
+		margin-block: 1.2rem;
+		font: 0.88rem / 1.55 var(--font-body);
+		scroll-margin-block: 1rem;
+	}
+	.note-number {
+		--day-ink: var(--reader-accent-day);
+		--night-ink: var(--reader-accent-night);
+		font: 500 0.8rem / 1.4 var(--font-code);
+	}
+	.note-copy > :first-child {
+		margin-block-start: 0;
+	}
+	.note-copy > :last-child {
+		margin-block-end: 0;
+	}
+	.note-back {
+		grid-column: 2;
+		justify-self: start;
+		font: 0.75rem / 1.5 var(--font-body);
+		padding-block: 0.2rem;
+	}
+}

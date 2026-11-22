@@ -13,11 +13,7 @@
 @media (forced-colors: none) {
 	.control-mark {
 		mask: var(--mark-mask) center / contain no-repeat;
-		background-image: radial-gradient(
-			circle at var(--lit-x) var(--lit-y),
-			var(--night-ink) calc(var(--night-radius) - var(--light-edge)),
-			var(--day-ink) calc(var(--night-radius) + var(--light-edge))
-		);
+		background-image: var(--light-gradient);
 	}
 	.control-mark svg {
 		visibility: hidden;

@@ -72,7 +72,7 @@ test("design tokens update live and light remains aligned with inset content", a
 	await expect(win).toHaveCSS("backdrop-filter", "blur(4px) saturate(1.5)", { pseudo: "before" });
 	await expect(win.locator(".window-content")).toHaveCSS(
 		"backdrop-filter",
-		"blur(24px) saturate(1.5)",
+		"blur(16px) saturate(1.5)",
 	);
 	for (const bar of [page.locator(".world-bar"), page.locator(".tide-dock")]) {
 		await expect(bar).toHaveCSS("backdrop-filter", "blur(4px) saturate(1.25)");
@@ -104,7 +104,7 @@ test("design tokens update live and light remains aligned with inset content", a
 	await expect(win).toHaveCSS("border-radius", "0px");
 	await expect(win).toHaveCSS("border-width", "0px");
 	await expect(win).toHaveCSS("box-shadow", "none");
-	expect(await win.boundingBox()).toEqual(await page.locator(".desktop").boundingBox());
+	expect(await win.boundingBox()).toEqual(await page.locator(".world").boundingBox());
 	await maximize.click();
 	await expect(win).toHaveCSS("border-radius", "24px");
 });
@@ -117,7 +117,7 @@ test("tablet window geometry follows the theme and long titles leave controls re
 	await page.goto("/");
 	const win = page.locator(".window-about");
 	await expect(win).toHaveCSS("width", "470px");
-	await page.setViewportSize({ width: 320, height: 700 });
+	await page.setViewportSize({ width: 769, height: 700 });
 	await win.locator("h2").evaluate((heading) => {
 		heading.textContent =
 			"What I learned from building a headless desktop with Astro and TypeScript";

@@ -1,0 +1,25 @@
+---
+import Button from "../controls/Button.astro";
+import Typography from "../Typography.astro";
+
+interface Props {
+	title: string;
+}
+const { title } = Astro.props;
+---
+
+<section
+	class="mobile-unavailable window-content mobile-page-inset"
+	data-shell-only="mobile"
+>
+	<Typography
+		as="h1"
+		variant="4xl"
+		family="title"
+		weight="semibold"
+	>
+		{title}
+	</Typography>
+	<p>Open this page on a larger screen to use {title}.</p>
+	<Button href="/blog/">Read the blog</Button>
+</section>

@@ -46,6 +46,11 @@ export function mountDock(world: HTMLElement, desktop: ReturnType<typeof createD
 	const abort = new AbortController();
 	const { signal } = abort;
 	const slideTo = glassSlide(signal);
+	query(".dock-reveal", world).addEventListener(
+		"click",
+		() => query(".tide-dock .dock-app", world).focus({ preventScroll: true }),
+		{ signal },
+	);
 	function sync() {
 		const { windows, active } = desktop.getState();
 		const activePath = windows.find((win) => win.id === active)?.path;

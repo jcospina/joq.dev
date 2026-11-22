@@ -1,4 +1,4 @@
-import type { Wallpaper } from "../../site/desktop/wallpaper/live";
+import type { Wallpaper } from "../../site/wallpaper/live";
 import { type Chart, limits, type Pair } from "./controls";
 
 export interface Point {

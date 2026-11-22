@@ -54,25 +54,6 @@ test("pointer sheen follows the system motion preference", async ({ page }) => {
 	await expect.poll(sheen).not.toBe("");
 });
 
-test("mobile keeps the slider, dock, and Blog usable at both endpoints", async ({ page }) => {
-	await page.setViewportSize({ width: 390, height: 844 });
-	await page.emulateMedia({ reducedMotion: "reduce" });
-	await page.goto("/");
-	for (const v of ["0", "100"]) {
-		await page.locator("#daylight").fill(v);
-		await expect(page.locator("#daylight")).toBeInViewport();
-		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-		await expect(page.locator(".about-copy .action")).toBeInViewport();
-	}
-	await page.locator('[data-app="writing"]').click();
-	await expect(page.locator(".window-writing .writing-content")).toBeVisible();
-	await page.locator(".window-writing [data-maximize]").click();
-	await expect(page.locator(".window-writing")).toHaveClass(/maximized/);
-	for (const button of await page.locator(".dock-app").all()) {
-		await expect(button).toBeInViewport();
-	}
-});
-
 test("opening a window shows its glass from the first frame", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.goto("/");

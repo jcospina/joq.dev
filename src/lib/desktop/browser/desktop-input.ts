@@ -202,9 +202,9 @@ function pointerdown(api: Desktop, event: PointerEvent) {
 }
 
 function canDrag(api: Desktop, target: Element, handle: HTMLElement, id: string) {
-	const isButton = target.closest("button") !== null;
+	const interactive = target.closest("button, input, a, select, summary") !== null;
 	const maximized = api.state.windows.find((win) => win.id === id)?.maximized;
-	return (!isButton || handle.hasAttribute("data-resize")) && !maximized;
+	return (!interactive || handle.hasAttribute("data-resize")) && !maximized;
 }
 
 function focusin(api: Desktop, event: FocusEvent) {
@@ -221,7 +221,7 @@ function doubleClick(api: Desktop, event: MouseEvent) {
 	if (
 		target instanceof api.window.Element &&
 		target.closest("[data-drag]") &&
-		!target.closest("button")
+		!target.closest("button, input, a, select, summary")
 	) {
 		const id = target.closest<HTMLElement>("[data-instance]")?.dataset.instance;
 		if (id) {

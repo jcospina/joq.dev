@@ -289,7 +289,9 @@ export class Desktop {
 				(el) => el.id === `${this.#prefix}-${id}-${fragment}` || el.id === fragment,
 			);
 		if (target) {
-			target.tabIndex = -1;
+			if (target.tabIndex < 0) {
+				target.tabIndex = -1;
+			}
 			target.scrollIntoView({ block: "start" });
 			target.focus({ preventScroll: true });
 		}

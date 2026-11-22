@@ -1,0 +1,95 @@
+/* App views can supply either control beside their shared content. These visibility
+   rules also apply to static HTML, before either shell has mounted. */
+@media not screen and (max-width: 768px) {
+	[data-shell-only="mobile"] {
+		display: none !important;
+	}
+}
+html:not([data-live-site]) [data-shell-only="mobile"] {
+	display: none !important;
+}
+
+@media screen and (max-width: 768px) {
+	html[data-live-site] {
+		scroll-padding-top: var(--mobile-bar-height);
+		--mobile-bar-height: 60px;
+		--mobile-gutter: clamp(20px, 6vw, 40px);
+
+		#experience,
+		.world {
+			height: auto;
+			min-height: 100dvh;
+			overflow: visible;
+			visibility: visible;
+		}
+
+		.world {
+			display: block;
+			--topbar-height: var(--mobile-bar-height);
+		}
+
+		.world::before {
+			content: "";
+			position: fixed;
+			inset: 0;
+			background: inherit;
+		}
+
+		.desktop-wallpaper {
+			position: fixed;
+		}
+
+		[data-shell-only="desktop"] {
+			display: none !important;
+		}
+
+		.window::before,
+		.window::after {
+			display: none;
+		}
+
+		.world-bar {
+			position: sticky;
+			top: 0;
+			display: flex;
+			visibility: visible;
+			padding-inline: var(--mobile-gutter);
+			gap: clamp(12px, 4vw, 24px);
+		}
+
+		#desktop {
+			position: relative;
+			inset: auto;
+			padding: 0;
+			pointer-events: auto;
+		}
+
+		#desktop .window {
+			position: relative;
+			inset: auto;
+			width: 100%;
+			height: auto;
+			min-height: 0;
+			margin: 0;
+			border: 0;
+			border-radius: 0;
+			box-shadow: none;
+		}
+
+		#desktop[data-desktop-only] > .window {
+			display: none;
+		}
+
+		#desktop .window-content {
+			min-height: calc(100dvh - var(--mobile-bar-height));
+			margin: 0;
+			overflow: visible;
+			border-radius: 0;
+			box-shadow: none;
+		}
+
+		.mobile-page-inset {
+			padding: clamp(40px, 10svh, 96px) var(--mobile-gutter) 40px;
+		}
+	}
+}

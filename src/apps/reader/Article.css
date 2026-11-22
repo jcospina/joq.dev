@@ -1,12 +1,10 @@
+@import "./Mobile.css";
+
 .tidepool .window-article {
-	width: min(800px, 95%);
-	height: 80%;
-	left: 3%;
-	top: 5%;
-}
-.window-article .window-content {
-	--day-surface: var(--paper-day);
-	--night-surface: var(--paper-night);
+	width: min(1030px, 94%);
+	height: 81%;
+	left: max(3%, calc((100% - 1030px) / 2));
+	top: 3.5%;
 }
 /* Build-rendered Markdown stays readable in both initial and fetched windows. */
 .article-scroll {
@@ -19,6 +17,10 @@
 .article-body :is(h2, h3, h4, h5, h6) {
 	margin-block: 1.6em 0.6em;
 	scroll-margin-top: 1rem;
+}
+.article-body :is(h2, h3)[id] {
+	/* This inset also sets the reading line for the contents rail. */
+	scroll-margin-top: min(5rem, 10dvh);
 }
 .article-body p {
 	margin-block: 0.9em;
@@ -33,7 +35,7 @@
 	padding: 1rem;
 	border-radius: 6px;
 }
-.article-body :is(blockquote, .margin-note) {
+.article-body blockquote {
 	margin: 1.2em 0;
 	padding: 0.2em 1em;
 	border-inline-start: 2px solid currentColor;
@@ -50,29 +52,29 @@
 .article-end {
 	margin-top: 2rem;
 }
-.article-outline a[data-depth="3"] {
-	padding-inline-start: 0.7em;
-}
-.article-document {
-	max-width: 70ch;
-	margin: auto;
-	padding: var(--ag-space-6);
-}
-.article-outline,
-.reading-tools {
-	padding: var(--ag-space-4);
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--ag-space-3);
-}
 .article-body a,
-.article-body a [data-lit-ink],
-.article-outline a [data-lit-ink] {
+.article-body a [data-lit-ink] {
 	text-decoration: underline;
 	text-decoration-color: var(--ink);
 }
 
-.article-body .margin-note {
-	font-size: var(--type-size-md);
-	line-height: 1.55;
+.article-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.85em;
+	margin: 0 0 1em;
+	padding: 0;
+	list-style: none;
+	font: 500 var(--type-size-xs) / 1.4 var(--font-code);
+}
+.article-hero {
+	margin: 1.5em 0;
+}
+.article-hero img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+.article-hero figcaption {
+	margin-block-start: 0.6em;
 }

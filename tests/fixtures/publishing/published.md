@@ -1,10 +1,9 @@
 ---
-
 title: Publishing integration fixture
 description: A temporary article used only by the publishing verification suite.
 published: 2026-11-16
 draft: false
-tags: [verification]
+tags: [ verification ]
 ---
 
 PUBLISHED_BODY_SENTINEL. An introductory paragraph before the headings.

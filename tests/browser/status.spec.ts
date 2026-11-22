@@ -103,20 +103,21 @@ test("an app load failure uses standard window controls and can retry", async ({
 	await expect(page).toHaveURL("/blog/");
 });
 
-test("the lab can recover a failed window with offline chrome", async ({ page, context }) => {
-	await page.goto("/lab/");
+test("an offline window retains its controls when maximized", async ({ page, context }) => {
+	await page.goto("/");
 	await page.route("**/blog/", (route) => route.fulfill({ status: 503 }), { times: 1 });
 	await page.locator('[data-app="writing"]').click();
 	const failure = page.locator("[data-load-error]");
 	await expect(failure.getByRole("heading", { level: 1 })).toHaveAccessibleName(/\S/);
 	await context.setOffline(true);
-	const maximize = failure.locator("[data-maximize]");
-	for (const icon of await failure.locator("[data-drag] .app-glyph").all()) {
+	const chrome = failure.locator("[data-drag]");
+	const zoom = chrome.locator("[data-maximize]");
+	for (const icon of await chrome.locator(".app-glyph").all()) {
 		await expect(icon).toHaveCSS("mask-image", /url\("data:image\/svg\+xml/);
 	}
-	await maximize.click();
-	await expect(maximize).toHaveAttribute("aria-pressed", "true");
-	await expect(maximize.locator(".app-glyph").last()).toBeVisible();
+	await zoom.click();
+	await expect(failure.locator("[data-maximize]")).toHaveAttribute("aria-pressed", "true");
+	await expect(chrome.locator("[data-maximize]").locator(".app-glyph").last()).toBeVisible();
 	await context.setOffline(false);
 	await failure.locator("[data-retry]").click();
 	await expect(page.locator(".window-writing .writing-content")).toBeVisible();

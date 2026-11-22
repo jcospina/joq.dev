@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { expect, type Locator, test } from "@playwright/test";
+import { type CDPSession, expect, type Locator, test } from "@playwright/test";
 
 test("the visible wallpaper follows the slider and restores the same drawing", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
@@ -37,14 +37,17 @@ const chrome = async (dock: Locator) =>
 		];
 	});
 
-test("the live lab uses the production desktop and window material", async ({ page }) => {
-	const media = await page.context().newCDPSession(page);
-	await media.send("Emulation.setEmulatedMedia", {
+const setTransparency = (session: CDPSession, value: string) =>
+	session.send("Emulation.setEmulatedMedia", {
 		features: [
 			{ name: "prefers-reduced-motion", value: "reduce" },
-			{ name: "prefers-reduced-transparency", value: "no-preference" },
+			{ name: "prefers-reduced-transparency", value },
 		],
 	});
+
+test("the live lab uses the production desktop and window material", async ({ page }) => {
+	const media = await page.context().newCDPSession(page);
+	await setTransparency(media, "no-preference");
 	await page.goto("/");
 	const productionChrome = await chrome(page.locator(".tide-dock"));
 	const win = page.locator(".window-about");
@@ -65,7 +68,7 @@ test("the live lab uses the production desktop and window material", async ({ pa
 		);
 	}
 	const content = win.locator(".window-content");
-	await expect(content).toHaveCSS("backdrop-filter", "blur(30px) saturate(1.5)");
+	await expect(content).toHaveCSS("backdrop-filter", "blur(20px) saturate(1.5)");
 	await expect(content).toHaveCSS("border-radius", "16px");
 	await expect(content).toHaveCSS("box-shadow", /0px 0\.9px 2\.7px -0\.3px inset/);
 	await expect(content).toHaveCSS("margin", "2px 12px 12px");
@@ -78,23 +81,16 @@ test("the live lab uses the production desktop and window material", async ({ pa
 	await expect(page.locator("#desktop [data-window]")).toHaveCount(1);
 	await expect(page.getByRole("button", { name: "Open Design lab" })).toHaveCount(0);
 	await expect(lab.locator(".window-content")).toHaveCSS("margin", "2px 12px 12px");
-	for (const side of ["day", "night"]) {
-		await expect(lab.locator(".window-content")).toHaveCSS(
-			`--${side}-surface`,
-			await lab.evaluate(
-				(el, side) => getComputedStyle(el).getPropertyValue(`--material-window-${side}`),
-				side,
-			),
-		);
-	}
+	await expect(lab.locator(".window-content")).toHaveCSS(
+		"background-image",
+		/ \/ 0\.85\).* \/ 0\.85\)/,
+	);
 	await expect(lab).toHaveCSS("backdrop-filter", "blur(5px) saturate(1.5)", { pseudo: "before" });
 	await expect(lab.locator(".window-content")).toHaveCSS(
 		"backdrop-filter",
-		"blur(30px) saturate(1.5)",
+		"blur(20px) saturate(1.5)",
 	);
-	await media.send("Emulation.setEmulatedMedia", {
-		features: [{ name: "prefers-reduced-transparency", value: "reduce" }],
-	});
+	await setTransparency(media, "reduce");
 	await expect(lab).toHaveCSS("--glass-day-opacity", "100%");
 	await expect(lab).toHaveCSS("backdrop-filter", "blur(0px) saturate(1.5)", { pseudo: "before" });
 	await expect(lab.locator(".window-content")).toHaveCSS(
@@ -105,6 +101,48 @@ test("the live lab uses the production desktop and window material", async ({ pa
 	await expect(page.locator(".window-writing")).toBeVisible();
 	await expect(page).toHaveURL(labPath);
 	await expect(lab).toHaveCSS("--glass-night-opacity", "100%");
+});
+
+test("Blog and article share the reading surface and respect reduced transparency", async ({
+	page,
+}) => {
+	const media = await page.context().newCDPSession(page);
+	await setTransparency(media, "no-preference");
+	await page.goto("/blog/");
+	await expect(page.locator("html")).toHaveClass(/desktop-ready/);
+	await page.getByRole("link", { name: "Reading the Moon in shadow" }).click();
+	const blog = page.locator(".window-writing .window-content");
+	const article = page.locator(".window-article .window-content");
+	for (const pane of [blog, article]) {
+		await expect(pane).toHaveCSS("background-image", / \/ 0\.85\).* \/ 0\.85\)/);
+		await expect(pane).toHaveCSS("backdrop-filter", "blur(20px) saturate(1.5)");
+	}
+
+	await page.getByRole("button", { name: "Night tone", exact: true }).click();
+	await page.locator(".tidepool").evaluate((world) => {
+		world.style.setProperty("--window-content-opacity", "72%");
+		world.style.setProperty("--window-content-blur", "12px");
+	});
+	for (const pane of [blog, article]) {
+		await expect(pane).toHaveCSS("background-image", / \/ 0\.72\).* \/ 0\.72\)/);
+		await expect(pane).toHaveCSS("backdrop-filter", "blur(12px) saturate(1.5)");
+	}
+	const frame = page.locator(".window-writing");
+	await expect(frame).toHaveCSS("background-image", / \/ 0\.5\).* \/ 0\.5\)/, { pseudo: "before" });
+	await expect(frame).toHaveCSS("backdrop-filter", "blur(5px) saturate(1.5)", { pseudo: "before" });
+	for (const chrome of [page.locator(".world-bar"), page.locator(".tide-dock")]) {
+		await expect(chrome).toHaveCSS("background-image", / \/ 0\.5\).* \/ 0\.5\)/);
+		await expect(chrome).toHaveCSS("backdrop-filter", "blur(5px) saturate(1.25)");
+	}
+
+	await setTransparency(media, "reduce");
+	for (const pane of [blog, article]) {
+		await expect(pane).toHaveCSS(
+			"background-image",
+			/color\(srgb [\d. ]+\).*color\(srgb [\d. ]+\)/,
+		);
+		await expect(pane).toHaveCSS("backdrop-filter", "blur(0px) saturate(1.5)");
+	}
 });
 
 const hash = async (canvas: Locator) =>

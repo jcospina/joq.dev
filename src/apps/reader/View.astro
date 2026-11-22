@@ -4,7 +4,7 @@ import type { AppDefinition } from "../types";
 import Article from "./Article.astro";
 
 const { app } = Astro.props as { app: AppDefinition };
-const entry = app.contentId ? await getEntry("articles", app.contentId) : undefined;
+const entry = app.contentId && (await getEntry("articles", app.contentId));
 if (!entry || entry.data.draft) {
 	throw new Error(`Missing published article: ${app.path}`);
 }
@@ -16,5 +16,7 @@ const date = entry.data.published.toISOString().slice(0, 10);
 	app={app}
 	headings={headings}
 	date={date}
+	tags={entry.data.tags}
+	hero={entry.data.hero}
 	><Content /></Article
 >

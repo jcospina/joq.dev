@@ -1,0 +1,40 @@
+.tidepool {
+	--topbar-padding: 0 var(--ag-space-6);
+	--topbar-gap: var(--ag-space-6);
+	--topbar-shadow: inset 0 -1px 0 #b4ae9833;
+}
+.tidepool .world-bar {
+	position: relative;
+	z-index: 45;
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	height: var(--topbar-height);
+	padding: var(--topbar-padding);
+	gap: var(--topbar-gap);
+	border: 0;
+	box-shadow: var(--topbar-shadow);
+}
+.tidepool .wordmark {
+	text-decoration: none;
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	margin-right: var(--ag-space-1);
+}
+@media (max-width: 1100px) {
+	.tidepool {
+		--topbar-gap: 14px;
+	}
+}
+@media (max-width: 1000px) {
+	.tidepool {
+		--topbar-padding: 0 var(--ag-space-4);
+	}
+}
+@media (max-width: 700px) {
+	.tidepool {
+		--topbar-padding: 0 10px;
+		--topbar-gap: var(--ag-space-2);
+	}
+}

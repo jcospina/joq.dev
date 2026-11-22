@@ -1,6 +1,6 @@
-import { defaultPalette, palettes } from "../../../apps/wallpaper/palettes";
 import { readPreference, wallpaperKey, writePreference } from "../preferences";
 import { drawToFit } from "./draw";
+import { defaultPalette, palettes } from "./palettes";
 import { defaults, knobs, type Settings } from "./settings";
 
 export interface Wallpaper {

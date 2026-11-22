@@ -1,7 +1,7 @@
 import { lightConfig } from "./design-config";
 // Native text and controls remain the single source of truth. Each material and
 // glyph samples one shared radial light field in viewport coordinates.
-export function mountIllumination(world: HTMLElement) {
+export function mountIllumination(world: HTMLElement, viewport: HTMLElement = world) {
 	const abort = new AbortController();
 	let queued = false,
 		frame = 0,
@@ -15,7 +15,7 @@ export function mountIllumination(world: HTMLElement) {
 		if (!alive) {
 			return;
 		}
-		paintGeometry(world);
+		paintGeometry(world, viewport);
 		if (performance.now() < animateUntil) {
 			frame = requestAnimationFrame(geometry);
 		}
@@ -44,7 +44,10 @@ export function mountIllumination(world: HTMLElement) {
 		schedule();
 	};
 	const resize = new ResizeObserver(schedule);
-	resize.observe(world);
+	resize.observe(viewport);
+	if (viewport !== world) {
+		window.addEventListener("scroll", schedule, { signal: abort.signal, passive: true });
+	}
 	bindGeometryEvents(world, abort.signal, schedule, geometry);
 	const trackMotion = (duration: number) => {
 		animateUntil = Math.max(animateUntil, performance.now() + duration);
@@ -154,10 +157,10 @@ function observeSurfaces(
 	}
 }
 
-function paintGeometry(world: HTMLElement) {
+function paintGeometry(world: HTMLElement, viewport: HTMLElement) {
 	const targets =
 		"[data-lit-ink],[data-lit-surface],[data-lit-scheme],.app-glyph,.window,.window-content,.world-bar,.tide-dock,.action,.dock-app";
-	const area = world.getBoundingClientRect();
+	const area = viewport.getBoundingClientRect();
 	const x = area.left - lightConfig.originOffset,
 		y = area.top - lightConfig.originOffset;
 	const t = Number(world.style.getPropertyValue("--light-progress")) || 0;

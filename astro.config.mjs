@@ -1,6 +1,6 @@
 import { satteri } from "@astrojs/markdown-satteri";
 import { defineConfig } from "astro/config";
-import { marginNotes } from "./src/site/publishing/margin-notes.mjs";
+import { classicEndnotes } from "./src/site/publishing/endnotes.mjs";
 
 export default defineConfig({
 	output: "static",
@@ -14,5 +14,5 @@ export default defineConfig({
 		"/lab/dock/desktop/": "/lab/",
 		"/lab/dock-window/": "/lab/",
 	},
-	markdown: { processor: satteri({ hastPlugins: [marginNotes] }) },
+	markdown: { processor: satteri({ hastPlugins: [classicEndnotes] }) },
 });

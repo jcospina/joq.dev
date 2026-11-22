@@ -1,5 +1,6 @@
 ---
 import "./View.css";
+import { Image } from "astro:assets";
 import Window from "../../components/desktop/Window.astro";
 import Typography from "../../components/Typography.astro";
 import { getPublishedArticles } from "../../site/publishing/articles";
@@ -7,6 +8,7 @@ import type { AppDefinition } from "../types";
 
 const { app } = Astro.props as { app: AppDefinition };
 const articles = await getPublishedArticles();
+const dates = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
 ---
 
 <Window
@@ -15,25 +17,44 @@ const articles = await getPublishedArticles();
 	icon={app.icon}
 	classes="window-writing"
 >
-	<div class="writing-content">
-		<h1 class="sr-only">{app.title}</h1>
+	<div class="writing-content mobile-page-inset">
 		<Typography
-			as="small"
-			variant="xs"
-			>An open notebook</Typography
+			as="h1"
+			variant="3xl"
+			family="title"
+			weight="semibold"
+			>{app.title}</Typography
 		>
 		{articles.length ? (
 			<nav aria-label="Published writing">
-				{articles.map((article) => (
-					<Typography
-						as="a"
-						variant="sm"
-						weight="medium"
-						class="writing-index"
-						href={`/blog/${article.id}/`}
-					>
-						{article.data.title} ↗
-					</Typography>
+				{articles.map(({ id, data }) => (
+					<a class="writing-index" href={`/blog/${id}/`} aria-label={data.title}>
+						{data.hero && (
+							<Image
+								class="writing-thumbnail"
+								src={data.hero.src}
+								alt=""
+								widths={[144, 288]}
+								sizes="120px"
+							/>
+						)}
+						<div class="writing-entry">
+							<Typography as="small" variant="xs" family="code" class="writing-meta">
+								<time datetime={data.published.toISOString().slice(0, 10)}>
+									{dates.format(data.published)}
+								</time>
+								{data.tags?.map((tag) => (
+									<span>{tag}</span>
+								))}
+							</Typography>
+							<Typography as="h2" variant="xl" family="title" weight="semibold">
+								{data.title}
+							</Typography>
+							<Typography as="p" variant="sm">
+								{data.description}
+							</Typography>
+						</div>
+					</a>
 				))}
 			</nav>
 		) : (

@@ -3,8 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 for (const [width, height] of [
 	[1440, 900],
-	[768, 480],
-	[390, 844],
+	[769, 480],
 ] as const) {
 	test(`windows can be dragged to the desktop edges at ${width}px`, async ({ page }) => {
 		await page.setViewportSize({ width, height });
@@ -146,32 +145,6 @@ test("reduced-motion light controls", async ({ page }) => {
 	await expect(page.locator("#daylight")).toHaveValue("0");
 });
 
-for (const width of [320, 390]) {
-	test(`mobile layouts keep controls and windows reachable at ${width}px`, async ({ page }) => {
-		await page.setViewportSize({ width, height: 844 });
-		await page.goto("/");
-		const about = page.locator(".window-about");
-		await about.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
-		const bounds = await about.boundingBox();
-		if (!bounds) {
-			throw new Error("About window is missing");
-		}
-		expect(bounds.x).toBeGreaterThanOrEqual(0);
-		expect(bounds.x + bounds.width).toBeLessThanOrEqual(width + 1);
-		await page.screenshot({ path: `test-results/site-mobile-${width}.png` });
-		const apps = page.locator(".dock-app[data-open]");
-		const next = apps.nth(1);
-		const path = await next.getAttribute("data-open");
-		assert.ok(path);
-		await apps.first().focus();
-		await page.keyboard.press("ArrowRight");
-		await expect(next).toBeFocused();
-		await page.keyboard.press("Enter");
-		await expect(page).toHaveURL(path);
-		await expect(next).toHaveAttribute("aria-current", "true");
-	});
-}
-
 test("static routes are readable without JavaScript", async ({ browser }) => {
 	const context = await browser.newContext({ javaScriptEnabled: false });
 	const page = await context.newPage();
@@ -240,7 +213,7 @@ test("the theme slider and Bogotá clock fit at every header breakpoint", async 
 	await expect(page.locator("#launcher-toggle, #launcher")).toHaveCount(0);
 	await expect(clock).toHaveText(/^BOG \d\d:\d\d$/);
 	const controls = [bar.getByRole("link"), ...(await bar.getByRole("button").all()), slider, clock];
-	for (const width of [320, 390, 700, 701, 767, 768, 1000, 1001, 1100, 1101, 1440]) {
+	for (const width of [769, 1000, 1001, 1100, 1101, 1440]) {
 		await page.setViewportSize({ width, height: 800 });
 		for (const control of controls) {
 			await expect(control).toBeInViewport({ ratio: 1 });
@@ -252,7 +225,7 @@ test("the theme slider and Bogotá clock fit at every header breakpoint", async 
 });
 
 for (const [width, height] of [
-	[320, 640],
+	[769, 580],
 	[1440, 900],
 	[3840, 2160],
 ] as const) {
@@ -302,11 +275,23 @@ for (const [width, height] of [
 		await page.locator(".window-writing [data-maximize]").click();
 		await expect(page.locator(".window-writing")).toHaveClass(/maximized/);
 		await expect(page.locator(".window-writing")).toBeVisible();
-		if (width === 320) {
-			const win = await page.locator(".window-writing").boundingBox();
-			assert.ok(win && initialBounds);
-			expect(win.y + win.height).toBeLessThanOrEqual(initialBounds.y);
-		}
+		expect(await page.locator(".window-writing").boundingBox()).toEqual({
+			x: 0,
+			y: 0,
+			width,
+			height,
+		});
+		await expect(dock).not.toBeInViewport();
+		await page.mouse.move(width / 2, height - 2);
+		await expect(dock).toBeInViewport({ ratio: 1 });
+		await buttons.first().hover();
+		await expect(dock).toBeInViewport({ ratio: 1 });
+		await page.mouse.move(width / 2, height / 2);
+		await expect(dock).not.toBeInViewport();
+		await page.getByRole("button", { name: "Show Dock" }).focus();
+		await page.keyboard.press("Enter");
+		await expect(buttons.first()).toBeFocused();
+		await expect(dock).toBeInViewport({ ratio: 1 });
 		await page.locator(".window-writing [data-close]").click();
 		await page.screenshot({ path: `test-results/dock-${width}.png` });
 	});
@@ -326,7 +311,7 @@ async function checkReadyBars(page: Page, aboutOpen: boolean) {
 	const about = page.locator('.dock-app[data-app="about"]');
 	const title = await about.getAttribute("data-name");
 	assert.ok(title);
-	await expect(topbar.getByText(title, { exact: true })).toHaveCount(0);
+	await expect(topbar.locator("[data-app-name]")).toHaveText(aboutOpen ? title : "");
 	await expect(topbar.locator("#clock")).toHaveText(/^BOG \d\d:\d\d$/);
 	await expect(about).toHaveAccessibleName(`${aboutOpen ? "Focus" : "Open"} ${title}`);
 }
@@ -339,3 +324,25 @@ async function pauseClient(page: Page) {
 	});
 	return gate.resolve;
 }
+
+test("maximized window controls scroll with the app header", async ({ page }) => {
+	await page.setViewportSize({ width: 900, height: 415 });
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto("/wallpaper-studio/");
+	const win = page.locator(".window-wallpaper.active");
+	const actions = win.locator(".window-actions");
+	await actions.locator("[data-maximize]").click();
+	const initial = await actions.boundingBox();
+	const topbar = await page.locator(".world-bar").boundingBox();
+	assert.ok(topbar);
+	expect((await win.locator("[data-drag]").boundingBox())?.y).toBe(topbar.y + topbar.height);
+	await page.mouse.move(8, 350);
+	await page.mouse.wheel(0, 350);
+	await expect.poll(() => win.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+	assert.ok(initial);
+	expect((await actions.boundingBox())?.y).toBeLessThan(initial.y);
+	await page.mouse.wheel(0, -350);
+	await expect.poll(() => win.evaluate((el) => el.scrollTop)).toBe(0);
+	await actions.locator("[data-maximize]").click();
+	await expect(win).not.toHaveClass(/maximized/);
+});

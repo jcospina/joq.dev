@@ -1,4 +1,4 @@
-import { amber300, day, lightConfig } from "../../site/desktop/appearance/design-config";
+import { amber300, day, lightConfig } from "../appearance/design-config";
 
 export const defaultPalette = {
 	name: "Desktop",

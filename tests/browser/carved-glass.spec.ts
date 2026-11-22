@@ -53,8 +53,10 @@ test("Graphite / Honey recesses its secondary and destructive actions and keeps 
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto("/publishing-test-app/");
 	const main = page.locator(".window-content");
-	for (const light of ["0", "100"]) {
-		await page.locator("#daylight").fill(light);
+	for (const dark of [false, true]) {
+		if (dark) {
+			await page.getByRole("button", { name: "Dark mode" }).click();
+		}
 		for (const intent of ["secondary", "quiet", "danger"]) {
 			const selector = `[data-intent="${intent}"]:not(:disabled)`;
 			const btn = main

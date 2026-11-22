@@ -3,11 +3,7 @@
 	flex-shrink: 0;
 	filter: none;
 	stroke: none;
-	background-image: radial-gradient(
-		circle at var(--lit-x) var(--lit-y),
-		var(--night-ink) calc(var(--night-radius) - var(--light-edge)),
-		var(--day-ink) calc(var(--night-radius) + var(--light-edge))
-	);
+	background-image: var(--light-gradient);
 	background-attachment: scroll;
 	background-size: 100% 100%;
 	background-repeat: no-repeat;

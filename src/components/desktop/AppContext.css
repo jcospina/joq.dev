@@ -1,0 +1,40 @@
+.desk-context[hidden],
+.desk-context [hidden] {
+	display: none;
+}
+@media (min-width: 769px) {
+	.desk-context:not([hidden]) {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		min-width: 0;
+		font: 500 0.8rem / 1.35 var(--font-body);
+	}
+	.world-bar:has(.desk-context:not([hidden])) {
+		gap: clamp(0.4rem, 1vw, 1rem);
+	}
+	.app-signature {
+		font-weight: 650;
+		white-space: nowrap;
+	}
+	.desk-page-slot {
+		position: absolute;
+		left: 50%;
+		transform: translateX(-50%);
+		display: flex;
+		align-items: center;
+		gap: 0.3rem;
+	}
+	.desk-page-slot:empty {
+		display: none;
+	}
+}
+@media (min-width: 769px) and (max-width: 1050px) {
+	.world-bar:has(.page-commands) {
+		--slider-width: clamp(35px, 6vw, 70px);
+		gap: 0.3rem;
+	}
+	.world-bar:has(.page-commands) #clock {
+		display: none;
+	}
+}

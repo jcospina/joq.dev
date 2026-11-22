@@ -1,0 +1,18 @@
+---
+import "./SiteHeader.css";
+import Typography from "./Typography.astro";
+---
+
+<header class="world-bar">
+	<Typography
+		as="a"
+		variant="2xl"
+		family="title"
+		weight="semibold"
+		class="wordmark"
+		href="/"
+		aria-label="joq.dev home"
+		>joq<span>~</span></Typography
+	>
+	<slot />
+</header>

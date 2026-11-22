@@ -133,11 +133,9 @@ ui-select:has(ui-select-content[data-open][data-side="bottom"]) .dropdown-trigge
 	}
 	.tidepool :is(.dropdown-list, .dropdown-option[data-highlighted]) {
 		background-color: transparent;
-		background-image: radial-gradient(
-			circle at var(--lit-x) var(--lit-y),
-			var(--field-night) calc(var(--night-radius) - var(--light-edge)),
-			var(--field-day) calc(var(--night-radius) + var(--light-edge))
-		);
+		--light-color-night: var(--field-night);
+		--light-color-day: var(--field-day);
+		background-image: var(--light-gradient);
 	}
 }
 @media (pointer: coarse) {

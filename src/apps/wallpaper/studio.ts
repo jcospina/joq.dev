@@ -1,11 +1,11 @@
-import { readWallpaper, setWallpaper, type Wallpaper } from "../../site/desktop/wallpaper/live";
-import { colorMix, type Settings } from "../../site/desktop/wallpaper/settings";
 import { query } from "../../site/dom";
+import { readWallpaper, setWallpaper, type Wallpaper } from "../../site/wallpaper/live";
+import { palettes } from "../../site/wallpaper/palettes";
+import { colorMix, type Settings } from "../../site/wallpaper/settings";
 import { type ChartView, type Point, paintChart } from "./chart";
 import { type Chart, charts, type InkChannel, inkChannels, limits, type Pair } from "./controls";
 import { saveWallpaper } from "./export";
 import { bindChart } from "./gestures";
-import { palettes } from "./palettes";
 
 interface Session {
 	art: Wallpaper;

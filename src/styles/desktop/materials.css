@@ -8,6 +8,27 @@
 	--day-ink: var(--paper-day-ink);
 	--night-ink: var(--paper-night-ink);
 }
+/* Resolve the gradient on each painted face so its local coordinates and colors apply. */
+:where(
+	[data-lit-ink],
+	[data-lit-surface],
+	[data-lit-scheme],
+	.app-glyph,
+	.window-content,
+	.world-bar,
+	.tide-dock,
+	.dock-app
+),
+:where(.window)::before,
+:where(.switch-input)::before {
+	--light-color-night: var(--night-ink);
+	--light-color-day: var(--day-ink);
+	--light-gradient: radial-gradient(
+		circle at var(--lit-x) var(--lit-y),
+		var(--light-color-night) calc(var(--night-radius) - var(--light-edge)),
+		var(--light-color-day) calc(var(--night-radius) + var(--light-edge))
+	);
+}
 .tidepool * {
 	text-shadow: none;
 	background-origin: border-box;
@@ -18,11 +39,7 @@
 	max-width: 100%;
 }
 .tidepool [data-lit-ink] {
-	background-image: radial-gradient(
-		circle at var(--lit-x) var(--lit-y),
-		var(--night-ink) calc(var(--night-radius) - var(--light-edge)),
-		var(--day-ink) calc(var(--night-radius) + var(--light-edge))
-	);
+	background-image: var(--light-gradient);
 	background-attachment: scroll;
 	background-size: 100% 100%;
 	background-repeat: no-repeat;
@@ -51,11 +68,9 @@
 }
 .tidepool .window::before,
 .tidepool :is(.world-bar, .tide-dock, .dock-app, .window-content) {
-	background-image: radial-gradient(
-		circle at var(--lit-x) var(--lit-y),
-		var(--night-surface) calc(var(--night-radius) - var(--light-edge)),
-		var(--day-surface) calc(var(--night-radius) + var(--light-edge))
-	);
+	--light-color-night: var(--night-surface);
+	--light-color-day: var(--day-surface);
+	background-image: var(--light-gradient);
 }
 .tidepool textarea::placeholder {
 	color: inherit;
@@ -72,5 +87,9 @@
 		--glass-day-opacity: 100%;
 		--glass-night-opacity: 100%;
 		--glass-blur: 0px;
+	}
+	.window-content {
+		--window-content-opacity: 100%;
+		--window-content-blur: 0px;
 	}
 }

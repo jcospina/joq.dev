@@ -2,10 +2,14 @@
 import AppView from "../apps/AppView.astro";
 import { apps, registry } from "../apps/catalog";
 import Button from "../components/controls/Button.astro";
+import AppContext from "../components/desktop/AppContext.astro";
 import Dock from "../components/desktop/Dock.astro";
 import MenuBar from "../components/desktop/MenuBar.astro";
 import StatusContent from "../components/desktop/StatusContent.astro";
 import Window from "../components/desktop/Window.astro";
+import MobileNavigation from "../components/mobile/Navigation.astro";
+import Unavailable from "../components/mobile/Unavailable.astro";
+import SiteHeader from "../components/SiteHeader.astro";
 import { minimumWindowSize } from "../lib/desktop";
 import {
 	amber300,
@@ -15,11 +19,14 @@ import {
 	lightConfig,
 	night,
 	sunset,
-} from "../site/desktop/appearance/design-config";
+} from "../site/appearance/design-config";
+import { paletteAt, parseColor } from "../site/appearance/palette";
 import { loadErrorIcon, windowIconMasks } from "../site/desktop/appearance/icons";
-import { paletteAt, parseColor } from "../site/desktop/appearance/palette";
-import { layoutKey, lightKey, wallpaperKey } from "../site/desktop/preferences";
+import { layoutKey } from "../site/desktop/preferences";
+import { lightKey, wallpaperKey } from "../site/preferences";
+import { mobileViewport } from "../site/viewport";
 import "./DesktopLayout.css";
+import "./MobileLayout.css";
 
 interface Props {
 	path?: string;
@@ -38,6 +45,7 @@ const canonical = new URL(path, "https://joq.dev");
 <!doctype html>
 <html
 	lang="en"
+	data-live-site
 	style={{
 		...Object.fromEntries(Object.entries(paletteAt(0)).map(([key, value]) => [`--${key}`, value])),
 		...windowIconMasks,
@@ -58,6 +66,11 @@ const canonical = new URL(path, "https://joq.dev");
 		<meta
 			name="viewport"
 			content="width=device-width,initial-scale=1"
+		>
+		<meta
+			name="theme-color"
+			media={mobileViewport}
+			content={day.ground}
 		>
 		<title>{title}</title>
 		<meta
@@ -144,6 +157,7 @@ const canonical = new URL(path, "https://joq.dev");
 		>
 		<p
 			id="desktop-help"
+			data-shell-only="desktop"
 			class="sr-only"
 		>
 			Use the dock to switch windows. Press F6 to cycle forwards and Shift+F6 to cycle backwards. On
@@ -165,16 +179,22 @@ const canonical = new URL(path, "https://joq.dev");
 						aria-hidden="true"
 					></canvas>
 				</slot>
-				<MenuBar><slot name="desktop-actions" /></MenuBar>
+				<SiteHeader>
+					<AppContext />
+					<MobileNavigation path={app.path} />
+					<MenuBar />
+				</SiteHeader>
 				<div
 					id="desktop"
 					class="desktop"
 					tabindex="-1"
 					aria-describedby="desktop-help"
 					data-initial-path={app.path}
+					data-desktop-only={app.desktopOnly || undefined}
 					data-workspace={workspace ? "" : undefined}
 				>
 					<AppView app={app} />
+					{!workspace && app.desktopOnly && <Unavailable title={app.title} />}
 				</div>
 				<Dock />
 				<nav
@@ -193,11 +213,17 @@ const canonical = new URL(path, "https://joq.dev");
 		<noscript
 			><nav
 				class="static-navigation"
+				data-shell-only="desktop"
 				aria-label="Applications"
 			>
 				{apps.filter((app) => app.launcher).map((app) => <a href={app.path}>{app.title}</a>)}
 			</nav>
-			<p class="static-navigation">Enable JavaScript to use window controls.</p></noscript
+			<p
+				class="static-navigation"
+				data-shell-only="desktop"
+			>
+				Enable JavaScript to use window controls.
+			</p></noscript
 		>
 		<template id="client-retry-template"><Button size="sm">Retry controls</Button></template>
 		<template id="window-template"
@@ -244,9 +270,9 @@ const canonical = new URL(path, "https://joq.dev");
 			set:html={JSON.stringify(apps).replace(/</g, "\\u003c")}
 		/>
 		<script>
-		import { mountSiteDesktop } from "../site/desktop/client";
+		import { mountSite } from "../site/client";
 
-		mountSiteDesktop();
+		void mountSite();
 		</script>
 	</body>
 </html>

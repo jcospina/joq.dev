@@ -36,6 +36,7 @@ const { app } = Astro.props as { app: AppDefinition };
 				size="xs"
 				icon="arrow-u-up-left-bold"
 				aria-label="Undo"
+				data-context-action="Undo"
 				data-undo
 				disabled
 			/>
@@ -44,6 +45,7 @@ const { app } = Astro.props as { app: AppDefinition };
 				size="xs"
 				icon="shuffle-bold"
 				aria-label="New seed"
+				data-context-action="New seed"
 				data-seed
 			/>
 			<Button
@@ -51,6 +53,7 @@ const { app } = Astro.props as { app: AppDefinition };
 				size="xs"
 				icon="download-simple-bold"
 				aria-label="Download PNG"
+				data-context-action="Download PNG"
 				data-save
 			/>
 		</div>

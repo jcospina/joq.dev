@@ -6,6 +6,7 @@ export interface AppDefinition extends DesktopApp {
 	description: string;
 	icon: string;
 	launcher?: boolean;
+	desktopOnly?: boolean;
 	kind?: "article" | "status";
 	published?: string;
 	contentId?: string;

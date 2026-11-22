@@ -28,7 +28,8 @@ test("studio uses the desktop window lifecycle and edits the wallpaper beneath t
 		String(page.viewportSize()?.width),
 	);
 	const original = await art(page);
-	const strip = () => page.screenshot({ clip: { x: 200, y: 2, width: 320, height: 42 } });
+	// Sample the glass between the focused app name and its centered commands.
+	const strip = () => page.screenshot({ clip: { x: 275, y: 2, width: 240, height: 42 } });
 	const glass = await strip();
 	await page.locator('[data-app="wallpaper"]').click();
 	const win = page.locator("#desktop .window-wallpaper");

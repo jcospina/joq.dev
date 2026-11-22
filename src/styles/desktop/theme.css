@@ -1,4 +1,4 @@
-/* Animated material colors come from site/desktop/appearance/palette.ts.
+/* Animated material colors come from site/appearance/palette.ts.
    Astro emits daylight tokens before paint; the appearance controller updates them. */
 :root {
 	color: var(--page-ink);
@@ -19,6 +19,10 @@
 	--glass-day-tint: var(--paper-day);
 	--glass-night-tint: var(--paper-night);
 	--material-window-opacity: 50%;
+	--window-content-opacity: 85%;
+	--window-content-blur: calc(4 * var(--glass-blur));
+	--window-content-day: var(--glass-day-tint);
+	--window-content-night: var(--glass-night-tint);
 	--cove-radius: var(--ag-space-3);
 	--primary-glass-day: #33373e;
 	--primary-glass-night: #eec77e;
@@ -34,8 +38,7 @@
 		color-mix(in srgb, var(--control-well-day) var(--field-alpha), transparent),
 		color-mix(in srgb, var(--control-well-night) var(--field-alpha), transparent)
 	);
-	--material-blur: calc(6 * var(--glass-blur));
-	--field-frost: blur(var(--material-blur)) saturate(var(--glass-saturation));
+	--field-frost: blur(calc(6 * var(--glass-blur))) saturate(var(--glass-saturation));
 	--cove-wall: light-dark(color-mix(in srgb, var(--field-ink-day) 40%, transparent), #11141999);
 	--cove-reflection: light-dark(rgb(255 255 255 / 69%), rgb(255 249 226 / 56%));
 	--cove-rest: 0.65px;

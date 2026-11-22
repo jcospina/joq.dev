@@ -1,0 +1,32 @@
+@media screen and (max-width: 768px) {
+	html[data-live-site] {
+		.article-scroll {
+			overflow: visible;
+		}
+
+		.article-body .astro-code [data-lit-ink] {
+			display: inline;
+			color: light-dark(var(--day-ink), var(--night-ink));
+			background-image: none;
+			-webkit-text-fill-color: currentColor;
+		}
+
+		.article-end {
+			display: grid;
+			justify-items: start;
+			gap: var(--ag-space-3);
+		}
+	}
+}
+/* Keep the compact outline out of the page flow while the cached reader remounts.
+   Back can then restore its document offset before the controller is ready. */
+@media screen and (max-width: 768px) {
+	html.mobile-ready .window-article[data-client-state="loading"]:not([data-spread]) {
+		.article-outline {
+			display: none;
+		}
+		[data-contents] {
+			display: inline-flex;
+		}
+	}
+}

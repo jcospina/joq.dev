@@ -1,4 +1,4 @@
-import { defaultPalette } from "../../../apps/wallpaper/palettes";
+import { defaultPalette } from "./palettes";
 import { colorMix, type Settings } from "./settings";
 
 const { sin, cos, floor } = Math;
