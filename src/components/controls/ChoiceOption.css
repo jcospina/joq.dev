@@ -1,0 +1,63 @@
+.choice-group {
+	button.choice-option {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		min-width: calc(1.9 * var(--choice-unit));
+		min-height: var(--choice-height, 2rem);
+		gap: calc(0.35 * var(--choice-unit));
+		padding: calc(0.25 * var(--choice-unit)) calc(0.45 * var(--choice-unit));
+		border: 0;
+		border-radius: 1rem;
+		color: inherit;
+		background: transparent;
+		font: 500 0.8rem / 1.35 var(--font-body);
+		white-space: nowrap;
+		cursor: pointer;
+	}
+	button.choice-option:hover {
+		background: color-mix(in srgb, currentColor 8%, transparent);
+	}
+	[data-choice-icon] {
+		width: calc(0.95 * var(--choice-unit));
+		height: calc(0.95 * var(--choice-unit));
+	}
+	[data-choice-label] {
+		display: var(--choice-label-display, none);
+		font: inherit;
+	}
+	:is([aria-pressed="true"], [aria-current="true"]) [data-choice-label] {
+		display: inline;
+	}
+}
+.choice-option {
+	position: relative;
+}
+[data-choice-face] {
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	pointer-events: none;
+	box-shadow: var(--choice-ring);
+	opacity: 0;
+}
+.choice-option:is([aria-current="true"], [aria-pressed="true"], :has(:checked))
+	> [data-choice-face] {
+	opacity: 1;
+}
+@container app (width <= 1024px) {
+	.choice-group[data-mobile-layout="wrap"] button.choice-option {
+		flex: 1 0 auto;
+		min-height: 2.75rem;
+		padding: 0.25rem 0.35rem;
+		gap: 0.25rem;
+		font-size: 0.78rem;
+	}
+}
+@media (forced-colors: active) {
+	.choice-option:is([aria-pressed="true"], [aria-current="true"], :has(:checked)) {
+		outline: 1px solid Highlight;
+		outline-offset: -1px;
+	}
+}

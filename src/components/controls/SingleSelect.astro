@@ -1,0 +1,16 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import "./SingleSelect.css";
+
+type Props = HTMLAttributes<"div"> & { state: "aria-current" | "aria-pressed" | "radio" };
+const { state, class: className, ...attributes } = Astro.props;
+const Group = state === "radio" ? "fieldset" : "div";
+---
+
+<Group
+	data-selection={state}
+	class:list={["choice-group", className]}
+	{...attributes}
+>
+	<slot />
+</Group>

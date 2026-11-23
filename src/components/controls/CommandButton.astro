@@ -1,0 +1,16 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import "./CommandButton.css";
+
+type Props = HTMLAttributes<"button"> & { size?: "xs" | "sm" | "md" };
+const { class: className, size = "md", ...attributes } = Astro.props;
+---
+
+<button
+	type="button"
+	data-size={size}
+	class:list={["command-button", className]}
+	{...attributes}
+>
+	<slot />
+</button>

@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 for (const [width, height] of [
 	[1440, 900],
-	[769, 480],
+	[1025, 480],
 ] as const) {
 	test(`windows can be dragged to the desktop edges at ${width}px`, async ({ page }) => {
 		await page.setViewportSize({ width, height });
@@ -51,7 +51,7 @@ test("About and both bars paint the correct state on first visit and reload", as
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.addInitScript(() => {
 		function sampleFirstDockFrame() {
-			const face = document.querySelector('.dock-app[data-app="about"] .action-surface');
+			const face = document.querySelector('.dock-app[data-app="about"] [data-choice-face]');
 			if (!face?.checkVisibility({ visibilityProperty: true })) {
 				requestAnimationFrame(sampleFirstDockFrame);
 				return;
@@ -86,7 +86,7 @@ test("About and both bars paint the correct state on first visit and reload", as
 	const html = page.locator("html");
 	await expect(html).toHaveClass("desktop-ready");
 	await checkReadyBars(page, true);
-	await expect(aboutTask.locator(".action-surface")).toHaveAttribute("data-first-opacity", "1");
+	await expect(aboutTask.locator("[data-choice-face]")).toHaveAttribute("data-first-opacity", "1");
 	expect(await bounds()).toEqual(initialBounds);
 	await expect(html).not.toHaveAttribute("data-observed-motion");
 	await page.unroute("**/*.js");
@@ -107,7 +107,7 @@ test("About and both bars paint the correct state on first visit and reload", as
 	await expect(html).toHaveClass("desktop-ready");
 	await expect(about).toHaveCount(0);
 	await checkReadyBars(page, false);
-	await expect(aboutTask.locator(".action-surface")).toHaveAttribute("data-first-opacity", "0");
+	await expect(aboutTask.locator("[data-choice-face]")).toHaveAttribute("data-first-opacity", "0");
 	await expect(aboutTask).toHaveAttribute("aria-current", "false");
 	await expect(html).not.toHaveAttribute("data-observed-motion");
 	await aboutTask.click();
@@ -213,7 +213,7 @@ test("the theme slider and Bogotá clock fit at every header breakpoint", async 
 	await expect(page.locator("#launcher-toggle, #launcher")).toHaveCount(0);
 	await expect(clock).toHaveText(/^BOG \d\d:\d\d$/);
 	const controls = [bar.getByRole("link"), ...(await bar.getByRole("button").all()), slider, clock];
-	for (const width of [769, 1000, 1001, 1100, 1101, 1440]) {
+	for (const width of [1025, 1100, 1101, 1440]) {
 		await page.setViewportSize({ width, height: 800 });
 		for (const control of controls) {
 			await expect(control).toBeInViewport({ ratio: 1 });
@@ -225,19 +225,14 @@ test("the theme slider and Bogotá clock fit at every header breakpoint", async 
 });
 
 for (const [width, height] of [
-	[769, 580],
+	[1025, 580],
 	[1440, 900],
 	[3840, 2160],
 ] as const) {
 	test(`Dock shows icons and labels and fits a ${width} × ${height} viewport`, async ({ page }) => {
 		await page.setViewportSize({ width, height });
 		await page.emulateMedia({ reducedMotion: "reduce" });
-		// Old lab preferences must not bring back removed layouts.
-		await page.addInitScript(() => localStorage.setItem("joq-desktop-dock", "quest-borderless"));
-		await page.goto("/?dock=quest-gallery");
-		await expect(
-			page.locator("[data-appearance], [data-variant], .quest-paint, .story-art"),
-		).toHaveCount(0);
+		await page.goto("/");
 		const dock = page.getByRole("navigation", { name: "Dock" });
 		await expect(dock).toBeInViewport({ ratio: 1 });
 		const buttons = dock.getByRole("button");
@@ -298,7 +293,7 @@ for (const [width, height] of [
 }
 
 async function checkPendingBars(page: Page) {
-	for (const bar of [page.locator(".world-bar"), page.locator(".tide-dock")]) {
+	for (const bar of [page.locator(".world-bar"), page.locator(".desktop-dock")]) {
 		await expect(bar).toBeAttached();
 		await expect(bar).toHaveCSS("visibility", "hidden");
 	}
@@ -307,7 +302,7 @@ async function checkPendingBars(page: Page) {
 async function checkReadyBars(page: Page, aboutOpen: boolean) {
 	const topbar = page.locator(".world-bar");
 	await expect(topbar).toBeVisible();
-	await expect(page.locator(".tide-dock")).toBeVisible();
+	await expect(page.locator(".desktop-dock")).toBeVisible();
 	const about = page.locator('.dock-app[data-app="about"]');
 	const title = await about.getAttribute("data-name");
 	assert.ok(title);
@@ -326,7 +321,7 @@ async function pauseClient(page: Page) {
 }
 
 test("maximized window controls scroll with the app header", async ({ page }) => {
-	await page.setViewportSize({ width: 900, height: 415 });
+	await page.setViewportSize({ width: 1025, height: 415 });
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto("/wallpaper-studio/");
 	const win = page.locator(".window-wallpaper.active");

@@ -6,12 +6,18 @@ export function showAppActions(app: HTMLElement, slot: HTMLElement) {
 	const template = app.querySelector<HTMLTemplateElement>("template[data-context-actions]");
 	if (template) {
 		const copy = template.content.cloneNode(true) as DocumentFragment;
+		for (const child of copy.children) {
+			if (child instanceof HTMLButtonElement) {
+				child.classList.add("command-button");
+			}
+		}
 		nodes.push(...copy.children);
 		slot.append(copy);
 	}
 	const buttons = sources.map((source) => {
 		const button = document.createElement("button");
 		button.type = "button";
+		button.className = "command-button";
 		button.textContent = source.dataset.contextAction ?? source.textContent;
 		button.addEventListener("click", () => source.click(), { signal: lifetime.signal });
 		slot.append(button);

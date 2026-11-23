@@ -1,10 +1,12 @@
 import "../components/controls/dropdown";
 import { query } from "./dom";
+import { keepLabLinks } from "./lab";
 import { mobileViewport } from "./viewport";
 
 export async function mountSite() {
 	const html = document.documentElement;
 	const area = query("#desktop");
+	keepLabLinks(document);
 	const viewport = matchMedia(mobileViewport);
 	const live = html.hasAttribute("data-live-site");
 	const mobile = live && viewport.matches;

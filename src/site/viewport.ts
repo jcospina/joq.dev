@@ -1,1 +1,2 @@
-export const mobileViewport = "(max-width: 768px)";
+// Selects the site shell. App content responds independently to the space inside its window.
+export const mobileViewport = "(width <= 1024px)";

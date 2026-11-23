@@ -18,6 +18,7 @@ const root = mkdtempSync(join(tmpdir(), "joq hooks "));
 after(() => rmSync(root, { recursive: true, force: true }));
 mkdirSync(join(root, "scripts"));
 cpSync(join(repo, "scripts/hooks"), join(root, "scripts/hooks"), { recursive: true });
+cpSync(join(repo, "scripts/biome"), join(root, "scripts/biome"), { recursive: true });
 cpSync(join(repo, "biome.json"), join(root, "biome.json"));
 cpSync(join(repo, ".gitignore"), join(root, ".gitignore"));
 symlinkSync(join(repo, "node_modules"), join(root, "node_modules"));

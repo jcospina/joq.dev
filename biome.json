@@ -3,6 +3,25 @@
 	"vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
 	"files": { "ignoreUnknown": true },
 	"markdown": { "parser": { "frontmatter": true } },
+	"plugins": [
+		{ "path": "./scripts/biome/typescript-source.grit", "includes": ["src/**/*.{js,jsx,mjs,cjs}"] },
+		{
+			"path": "./scripts/biome/app-layout.grit",
+			"includes": [
+				"src/apps/**/*.css",
+				"src/components/controls/**/*.css",
+				"src/components/desktop/StatusContent.css"
+			]
+		},
+		{
+			"path": "./scripts/biome/app-stylesheet.grit",
+			"includes": ["src/apps/**/*.css", "!src/apps/*/View.css"]
+		},
+		{
+			"path": "./scripts/biome/app-layout-js.grit",
+			"includes": ["src/apps/**/*.{astro,ts,tsx,js,jsx,mjs}", "!src/apps/**/*.test.*"]
+		}
+	],
 	"formatter": {
 		"enabled": true,
 		"formatWithErrors": false,
@@ -85,5 +104,24 @@
 		"actions": {
 			"source": { "organizeImports": { "level": "on", "options": { "sortBareImports": false } } }
 		}
-	}
+	},
+	"overrides": [
+		{
+			"includes": ["src/apps/*/View.css"],
+			"linter": { "rules": { "style": { "noExcessiveLinesPerFile": "off" } } }
+		},
+		{
+			"includes": ["src/apps/**/*.astro"],
+			"linter": {
+				"rules": {
+					"correctness": {
+						"noRestrictedElements": {
+							"level": "error",
+							"options": { "elements": { "style": "Keep app styling in View.css." } }
+						}
+					}
+				}
+			}
+		}
+	]
 }

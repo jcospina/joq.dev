@@ -27,7 +27,7 @@ const labelType = sample
 	: ({ variant: "sm", weight: "semibold" } as const);
 ---
 
-<cove-dropdown data-dropdown={field}>
+<glass-dropdown data-dropdown={field}>
 	<Typography
 		as="label"
 		{...labelType}
@@ -43,7 +43,7 @@ const labelType = sample
 			as="select"
 			variant="sm"
 			weight="semibold"
-			class="cove-surface"
+			class="inset-surface"
 			id={id}
 			name={name}
 			disabled={disabled}
@@ -85,7 +85,7 @@ const labelType = sample
 		</ui-select-trigger>
 		<ui-select-content
 			data-lit-surface
-			class="dropdown-list cove-surface"
+			class="dropdown-list inset-surface"
 			data-lit-scheme
 			side="bottom"
 			align="start"
@@ -96,7 +96,7 @@ const labelType = sample
 				<ui-select-item
 					value={option.value}
 					data-lit-surface
-					class="dropdown-option cove-surface"
+					class="dropdown-option inset-surface"
 					data-typography="sm"
 					data-typography-weight="semibold"
 				>
@@ -114,7 +114,7 @@ const labelType = sample
 			{placeholder ?? "Choose an option"}.
 		</Typography>
 	)}
-</cove-dropdown>
+</glass-dropdown>
 
 <script>
 import "./dropdown";

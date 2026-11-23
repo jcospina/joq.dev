@@ -1,5 +1,5 @@
-import { day, night } from "../appearance/design-config";
 import { mountLight } from "../appearance/light";
+import { day, night } from "../appearance/palette-colors";
 import { query } from "../dom";
 
 export function mountThemeToggle(world: HTMLElement) {

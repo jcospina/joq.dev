@@ -31,7 +31,11 @@ function followLink(api: Desktop, event: MouseEvent, link: HTMLAnchorElement, id
 	if (api.useHistory && fragment && win) {
 		event.preventDefault();
 		api.dispatch({ type: "focus", id: win.id }, false);
-		history.pushState(api.historyData(), "", `${win.path}#${encodeURIComponent(fragment)}`);
+		history.pushState(
+			api.historyData(),
+			"",
+			`${win.path}${api.options.historySearch ?? ""}#${encodeURIComponent(fragment)}`,
+		);
 		api.followHash();
 		return true;
 	}

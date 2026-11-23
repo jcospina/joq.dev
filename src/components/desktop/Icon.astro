@@ -4,6 +4,7 @@ import { phosphorIcon } from "../../site/desktop/appearance/icons";
 
 interface Props {
 	name?: string;
+	"data-choice-icon"?: boolean;
 }
 const { name = "document" } = Astro.props;
 const { asset } = phosphorIcon(name);
@@ -11,6 +12,8 @@ const { asset } = phosphorIcon(name);
 
 <span
 	class="app-glyph"
+	data-lit-surface
 	aria-hidden="true"
+	data-choice-icon={Astro.props["data-choice-icon"]}
 	style={`--icon-mask:var(--icon-${name},url('/icons/phosphor/${asset}.svg'))`}
 ></span>

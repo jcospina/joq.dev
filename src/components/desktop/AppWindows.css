@@ -1,0 +1,177 @@
+/* Desktop frame geometry and window actions. Inner app content lives in its View.css. */
+.frosted-glass .window-about {
+	--about-width: 53%;
+	--about-height: 460px;
+	--about-left: 0%;
+	--about-top: 3%;
+	left: var(--about-left);
+	top: var(--about-top);
+	width: var(--about-width);
+	height: var(--about-height);
+}
+@media (min-width: 1600px) {
+	.frosted-glass .window-about {
+		--about-width: 620px;
+		--about-height: 470px;
+	}
+}
+@media (max-width: 1100px) {
+	.frosted-glass .window-about {
+		--about-width: 470px;
+	}
+}
+@media (max-width: 800px) {
+	.frosted-glass .window-about {
+		--about-width: min(470px, 96%);
+	}
+}
+@media (max-width: 520px) {
+	.frosted-glass .window-about {
+		--about-width: 100%;
+		--about-top: 0;
+		--about-height: 400px;
+	}
+}
+
+.frosted-glass .window-writing {
+	--writing-left: 57%;
+	--writing-top: 3%;
+	--writing-width: 42%;
+	--writing-height: 375px;
+	left: var(--writing-left);
+	top: var(--writing-top);
+	width: var(--writing-width);
+	height: var(--writing-height);
+}
+@media (max-width: 1100px) {
+	.frosted-glass .window-writing {
+		--writing-left: 48%;
+		--writing-width: 350px;
+	}
+}
+@media (max-width: 800px) {
+	.frosted-glass .window-writing {
+		--writing-left: 24%;
+		--writing-width: 74%;
+	}
+}
+@media (max-width: 520px) {
+	.frosted-glass .window-writing {
+		--writing-left: 0;
+		--writing-top: 50px;
+		--writing-width: 100%;
+		--writing-height: 360px;
+	}
+}
+
+.frosted-glass .window-wallpaper {
+	top: 4%;
+	left: max(2%, calc(100% - 584px));
+	width: min(556px, 96%);
+	height: min(515px, 82%);
+}
+
+@media (max-width: 700px) {
+	.frosted-glass .window-wallpaper {
+		left: 2%;
+		top: 2%;
+		height: min(515px, 95%);
+	}
+}
+
+html:not(.desktop-ready, [data-desktop-start]) .atlas-studio {
+	display: none;
+}
+
+.frosted-glass .window-status {
+	--status-width: min(var(--status-max-width, 480px), calc(100% - 24px));
+	top: min(10%, 72px);
+	left: calc((100% - var(--status-width)) / 2);
+	width: var(--status-width);
+	height: min(var(--status-max-height, 390px), 84%);
+}
+.window-not-found {
+	--status-max-width: 560px;
+	--status-max-height: 460px;
+}
+
+.frosted-glass .window-article {
+	--reader-frame-width: calc(1030px + 2 * var(--content-gutter));
+	width: min(var(--reader-frame-width), 94%);
+	height: 81%;
+	left: max(3%, calc((100% - var(--reader-frame-width)) / 2));
+	top: 3.5%;
+}
+
+.window-article > [data-drag] > :is(h2, .app-glyph) {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+.window-article.maximized:has(> .window-actions) {
+	--frame-tab-drop: var(--space-1);
+	--frame-tab-padding-y: 3px;
+	--frame-tab-radius: 9px;
+	--reader-outline-inset: 1.25rem;
+
+	> .window-actions {
+		position: absolute;
+		z-index: 2;
+		top: calc(var(--topbar-height) + var(--frame-tab-drop));
+		left: 0;
+		padding: var(--frame-tab-padding-y) 7px var(--frame-tab-padding-y) 5px;
+		border-radius: 0 var(--frame-tab-radius) var(--frame-tab-radius) 0;
+		--light-color-night: var(--material-window-night);
+		--light-color-day: var(--material-window-day);
+		background-image: var(--frame-sheen), var(--light-gradient);
+		backdrop-filter: blur(var(--window-frame-blur)) saturate(var(--glass-saturation));
+		box-shadow: 0 3px 9px #0002;
+	}
+
+	&::before,
+	&::after,
+	> [data-drag],
+	> [data-resize] {
+		display: none;
+	}
+	> .window-content {
+		margin: 0;
+		border-radius: 0;
+		box-shadow: none;
+	}
+	.article-opening {
+		padding-block-start: calc(var(--topbar-height) + var(--pad));
+	}
+	.article-scroll {
+		scroll-padding-top: var(--topbar-height);
+	}
+	.opening-kicker {
+		/* Reserve the tab's row at the top of the cover. */
+		padding-block-start: calc(1.75rem + 0.4rem);
+	}
+	.opening-kicker .article-tags {
+		margin: 0;
+	}
+	&[data-spread="wide"] .reader-spread > .article-outline {
+		top: calc(var(--topbar-height) + var(--reader-outline-inset));
+	}
+	/* At these widths the sticky contents rail shares the tab's horizontal space. */
+	@media (max-width: 89rem) {
+		--reader-outline-inset: calc(
+			var(--frame-tab-drop) +
+			1.75rem +
+			2 *
+			var(--frame-tab-padding-y) +
+			var(--space-2)
+		);
+	}
+	@media (forced-colors: active) {
+		> .window-actions {
+			background: Canvas;
+			outline: 1px solid ButtonText;
+		}
+	}
+}

@@ -16,6 +16,17 @@ export interface AppModule {
 	order?: number;
 	resources: Resource[] | (() => Promise<Resource[]>);
 }
+export interface ToolbarHost {
+	slot: HTMLElement;
+	narrow: MediaQueryList;
+}
+export type MountToolbar = (host: ToolbarHost) => () => void;
+
+export interface MountedApp {
+	mountToolbar?: MountToolbar;
+	destroy?(): void;
+}
+
 export interface AppClient {
-	mount(node: HTMLElement): void | (() => void);
+	mount(node: HTMLElement): void | (() => void) | MountedApp;
 }

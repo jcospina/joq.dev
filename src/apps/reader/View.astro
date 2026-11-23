@@ -1,7 +1,8 @@
 ---
+import "./View.css";
 import { getEntry, render } from "astro:content";
 import type { AppDefinition } from "../types";
-import Article from "./Article.astro";
+import Article from "./article/Article.astro";
 
 const { app } = Astro.props as { app: AppDefinition };
 const entry = app.contentId && (await getEntry("articles", app.contentId));

@@ -1,0 +1,9 @@
+:root {
+	--space-1: 4px;
+	--space-2: 8px;
+	--space-3: 12px;
+	--space-4: 16px;
+	--space-6: 24px;
+	--button-height-xs: 1.75rem;
+	--button-height-sm: 2.25rem;
+}

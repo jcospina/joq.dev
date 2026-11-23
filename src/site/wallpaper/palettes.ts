@@ -1,8 +1,8 @@
-import { amber300, day, lightConfig } from "../appearance/design-config";
+import { amber300, day, ink } from "../appearance/palette-colors";
 
 export const defaultPalette = {
 	name: "Desktop",
-	base: [day.sky, day.paper, lightConfig.ink.dayMuted],
+	base: [day.sky, day.paper, ink.dayMuted],
 	primary: day.accent,
 	secondary: amber300,
 };

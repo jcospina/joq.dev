@@ -1,0 +1,153 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import type { MarkdownHeading } from "astro";
+import Button from "../../../components/controls/Button.astro";
+import CommandButton from "../../../components/controls/CommandButton.astro";
+import Window from "../../../components/desktop/Window.astro";
+import Typography from "../../../components/Typography.astro";
+import { defaultReadingSize } from "../../../site/reading-sizes";
+import type { AppDefinition } from "../../types";
+import ReadingControls from "../controls/ReadingControls.astro";
+import { readingMinutes } from "./reading-time";
+import { wordCounts } from "./word-counts";
+
+interface Props {
+	app: AppDefinition;
+	headings: MarkdownHeading[];
+	date: string;
+	tags?: string[];
+	hero?: CollectionEntry<"articles">["data"]["hero"];
+}
+const { app, headings, date, tags = [], hero } = Astro.props;
+const html = await Astro.slots.render("default");
+const counts = wordCounts(html);
+const minutes = readingMinutes(counts.reduce((total, words) => total + words, 0));
+const outline = headings.filter(({ depth }) => depth === 2 || depth === 3);
+---
+
+<Window
+	id={app.id}
+	title={app.title}
+	icon="document"
+	classes="window-article"
+>
+	<div class="article-scroll">
+		<Typography
+			as="article"
+			variant={defaultReadingSize.variant}
+			family="body"
+			weight="regular"
+			class="article-document"
+			data-word-counts={JSON.stringify(counts)}
+		>
+			<ReadingControls group={`${app.id}-size`} />
+			<header
+				class="article-opening"
+				data-lit-surface
+				data-lit-scheme
+			>
+				<div
+					class="opening-copy"
+					data-lit-surface
+					data-lit-scheme
+				>
+					<div class="opening-kicker">
+						{tags.length > 0 && (
+							<ul class="article-tags" aria-label="Tags">
+								{tags.map((tag) => (
+									<li>{tag}</li>
+								))}
+							</ul>
+						)}
+					</div>
+					<Typography
+						as="h1"
+						data-lit-ink
+						variant="5xl"
+						family="title"
+						weight="semibold"
+						>{app.title}</Typography
+					>
+					<Typography
+						as="p"
+						variant="xl"
+						class="article-dek"
+						data-lit-ink
+						>{app.description}</Typography
+					>
+					<div class="article-meta">
+						<Typography
+							as="span"
+							data-byline
+							variant="xs"
+							>Juan Camilo Ospina ·
+							<time datetime={date}
+								>{new Intl.DateTimeFormat("en", {
+									month: "short",
+									day: "numeric",
+									year: "numeric",
+									timeZone: "UTC",
+								}).format(new Date(date))}</time
+							>
+							· <span data-read-time>{minutes} min read</span></Typography
+						>
+						{outline.length > 0 && (
+							<CommandButton class="reader-pill" size="xs" data-contents aria-expanded="false">
+								Contents
+							</CommandButton>
+						)}
+					</div>
+				</div>
+				{hero && (
+					<figure class="article-hero" data-lit-surface data-lit-scheme>
+						<Image
+							src={hero.src}
+							alt={hero.alt}
+							widths={[480, 800, 1200, 1600]}
+							sizes="min(100vw, 900px)"
+							loading="eager"
+						/>
+						<figcaption data-lit-ink>
+							{hero.caption} <a href={hero.source}>{hero.credit}</a>
+						</figcaption>
+					</figure>
+				)}
+			</header>
+			<div class="reader-spread">
+				{outline.length > 0 && (
+					<nav class="article-outline reader-flyout" aria-label={`${app.title} sections`}>
+						<Typography as="span" variant="xs">
+							IN THIS PIECE
+						</Typography>
+						{outline.map((heading) => (
+							<Typography
+								as="a"
+								variant="sm"
+								weight="medium"
+								href={`#${heading.slug}`}
+								data-depth={heading.depth}
+							>
+								{heading.text}
+							</Typography>
+						))}
+					</nav>
+				)}
+				<div
+					class="article-body"
+					data-lit-prose
+				>
+					<Fragment set:html={html} />
+				</div>
+			</div>
+			<footer class="article-end">
+				Thanks for reading.
+				<Button
+					href="/blog/"
+					size="sm"
+					>Back to blog</Button
+				>
+			</footer>
+		</Typography>
+	</div>
+</Window>

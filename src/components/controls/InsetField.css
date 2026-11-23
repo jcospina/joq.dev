@@ -1,13 +1,13 @@
 .inset-field input {
 	color: var(--field-ink);
-	border-radius: var(--cove-radius);
+	border-radius: var(--inset-radius);
 }
 .inset-field:is(:hover, :focus-within) input:enabled {
-	--depth: var(--cove-hover);
+	--depth: var(--inset-hover);
 }
 .inset-field:active input:enabled {
-	--depth: var(--cove-press);
-	--settle: var(--cove-engage);
+	--depth: var(--inset-press);
+	--settle: var(--inset-engage);
 }
 .inset-field input:focus-visible {
 	outline: var(--focus-outline);
@@ -22,7 +22,7 @@
 		border: 0;
 		background: var(--field-fill);
 		backdrop-filter: var(--field-frost);
-		box-shadow: var(--cove-shadow);
-		transition: box-shadow var(--settle, var(--cove-settle));
+		box-shadow: var(--inset-shadow);
+		transition: box-shadow var(--settle, var(--inset-settle));
 	}
 }

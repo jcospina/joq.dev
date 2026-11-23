@@ -1,7 +1,7 @@
 .mobile-nav {
 	display: flex;
 	align-items: center;
-	gap: clamp(12px, 4vw, 24px);
+	gap: clamp(var(--space-3), 4vw, var(--space-6));
 	margin-left: auto;
 	min-width: 0;
 	overflow-x: auto;

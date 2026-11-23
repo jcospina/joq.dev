@@ -1,4 +1,4 @@
-import type { AppClient, AppDefinition } from "./types";
+import type { AppClient, AppDefinition, MountedApp, MountToolbar } from "./types";
 
 function showError(node: HTMLElement, retry: () => void) {
 	node.dataset.clientState = "error";
@@ -24,9 +24,16 @@ function showError(node: HTMLElement, retry: () => void) {
 	};
 }
 
-function mountClient(node: HTMLElement, load: () => Promise<AppClient>) {
+type RegisterAppContext = (mountToolbar?: MountToolbar) => () => void;
+
+function mountClient(
+	node: HTMLElement,
+	load: () => Promise<AppClient>,
+	register?: RegisterAppContext,
+) {
 	let disposed = false;
-	let cleanup: undefined | (() => void);
+	let app: MountedApp | undefined;
+	let unregister: (() => void) | undefined;
 	let clearError: undefined | (() => void);
 	const content = node.querySelector<HTMLElement>(".window-content");
 	const wasInert = content?.hasAttribute("inert") ?? false;
@@ -40,13 +47,17 @@ function mountClient(node: HTMLElement, load: () => Promise<AppClient>) {
 
 	function finish(client: AppClient) {
 		if (!disposed) {
-			cleanup = client.mount(node) || undefined;
+			const mounted = client.mount(node);
+			app = typeof mounted === "function" ? { destroy: mounted } : (mounted ?? undefined);
 			node.dataset.clientState = "ready";
+			unregister = register?.(app?.mountToolbar?.bind(app));
 		}
 	}
 
 	async function start() {
 		clearError?.();
+		unregister?.();
+		unregister = undefined;
 		node.setAttribute("aria-busy", "true");
 		node.dataset.clientState = "loading";
 		content?.setAttribute("inert", "");
@@ -55,7 +66,10 @@ function mountClient(node: HTMLElement, load: () => Promise<AppClient>) {
 			finish(client);
 		} catch {
 			if (!disposed) {
+				app?.destroy?.();
+				app = undefined;
 				clearError = showError(node, start);
+				unregister = register?.();
 			}
 		} finally {
 			if (!disposed) {
@@ -68,18 +82,19 @@ function mountClient(node: HTMLElement, load: () => Promise<AppClient>) {
 	return () => {
 		disposed = true;
 		clearBusy();
-		cleanup?.();
+		unregister?.();
+		app?.destroy?.();
 		clearError?.();
 	};
 }
 
 /** Preserve the engine's synchronous cleanup contract while importing controllers lazily. */
 export function createAppMounter(clients: Record<string, () => Promise<AppClient>>) {
-	return (node: HTMLElement, app: AppDefinition) => {
-		const load = clients[`./${app.view}/client.ts`];
-		if (load && node.hasAttribute("data-app-content")) {
-			return mountClient(node, load);
+	return (node: HTMLElement, app: AppDefinition, register?: RegisterAppContext) => {
+		if (!node.hasAttribute("data-app-content")) {
+			return undefined;
 		}
-		return undefined;
+		const load = clients[`./${app.view}/client.ts`];
+		return load ? mountClient(node, load, register) : register?.();
 	};
 }

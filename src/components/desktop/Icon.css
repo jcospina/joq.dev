@@ -1,4 +1,4 @@
-.tidepool .app-glyph {
+.frosted-glass .app-glyph {
 	display: inline-block;
 	flex-shrink: 0;
 	filter: none;
@@ -13,7 +13,7 @@
 	mask-position: center;
 }
 @media (forced-colors: active) {
-	.tidepool .app-glyph {
+	.frosted-glass .app-glyph {
 		background: CanvasText !important;
 		forced-color-adjust: none;
 	}

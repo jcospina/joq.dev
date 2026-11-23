@@ -2,6 +2,7 @@
 import process from "node:process";
 import { expect, type Locator, test } from "@playwright/test";
 
+import { lightKey } from "../../src/site/preferences";
 import { readingSizes } from "../../src/site/reading-sizes";
 
 async function expectEndnoteNavigation(article: Locator) {
@@ -150,7 +151,10 @@ for (const width of [390, 1280]) {
 		await page.setViewportSize({ width, height: 840 });
 		await page.goto("/blog/publishing-test-article/");
 		for (const level of ["0", "50", "100"]) {
-			await page.evaluate((value) => localStorage.setItem("joq-tidepool-light", value), level);
+			await page.evaluate(([key, value]) => localStorage.setItem(key, value), [
+				lightKey,
+				level,
+			] as const);
 			await page.reload();
 			await expect(page.locator(".world")).toHaveCSS(
 				"--light-progress",

@@ -1,0 +1,64 @@
+.frosted-glass {
+	--glass-day-opacity: var(--material-window-opacity);
+	--glass-night-opacity: var(--material-window-opacity);
+	--glass-blur: 5px;
+	--glass-saturation: 1.5;
+	--glass-day-tint: var(--paper-day);
+	--glass-night-tint: var(--paper-night);
+	--material-window-opacity: 50%;
+	--inset-radius: var(--space-3);
+	--field-alpha: 85%;
+	--field-fill: light-dark(
+		color-mix(in srgb, var(--control-well-day) var(--field-alpha), transparent),
+		color-mix(in srgb, var(--control-well-night) var(--field-alpha), transparent)
+	);
+	--field-frost: blur(calc(6 * var(--glass-blur))) saturate(var(--glass-saturation));
+	--inset-wall: light-dark(color-mix(in srgb, var(--field-ink-day) 40%, transparent), #11141999);
+	--inset-reflection: light-dark(rgb(255 255 255 / 69%), rgb(255 249 226 / 56%));
+	--inset-rest: 0.65px;
+	--inset-hover: 2.2px;
+	--inset-press: 3.75px;
+	--material-window-day: color-mix(
+		in srgb,
+		var(--glass-day-tint) var(--glass-day-opacity),
+		transparent
+	);
+	--material-window-night: color-mix(
+		in srgb,
+		var(--glass-night-tint) var(--glass-night-opacity),
+		transparent
+	);
+	--elevation-window: 0 20px 60px #0005;
+}
+
+/* Resolve depth at the painted face, where the control state and local light meet. */
+.inset-surface {
+	--inset-depth: var(--depth, var(--inset-rest));
+	--inset-shadow:
+		inset 0 var(--inset-depth) calc(2.5 * var(--inset-depth)) var(--inset-wall),
+		inset 0 calc(-1 * var(--inset-depth)) 1.5px var(--inset-reflection);
+}
+
+.glass-frame {
+	--day-surface: var(--material-window-day);
+	--night-surface: var(--material-window-night);
+}
+
+/* Header and dock share the same translucent glass over the wallpaper. */
+.frosted-glass .glass-bar {
+	--glass-saturation: 1.25;
+	--light-color-night: var(--night-surface);
+	--light-color-day: var(--day-surface);
+	background-color: transparent;
+	background-image: var(--light-gradient);
+	backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+}
+
+@media (prefers-reduced-transparency: reduce) {
+	.frosted-glass {
+		--material-window-opacity: 100%;
+		--glass-blur: 0px;
+		--field-frost: none;
+		--field-alpha: 100%;
+	}
+}

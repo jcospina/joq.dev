@@ -1,13 +1,20 @@
-.tidepool {
+@import "./AppWindows.css";
+
+.frosted-glass {
+	--window-content-opacity: 85%;
+	--window-content-blur: calc(4 * var(--glass-blur));
+	--window-content-day: var(--glass-day-tint);
+	--window-content-night: var(--glass-night-tint);
 	--window-radius: 18px;
 	--window-shadow: var(--elevation-window);
 	--window-active-shadow: var(--elevation-window);
-	--window-header-height: 49px;
+	--window-header-height: 36px;
 	--window-header-padding: 18px;
-	--window-header-gap: 10px;
-	--window-icon-size: 21px;
-	--content-gutter: var(--ag-space-3);
-	--content-radius: var(--ag-space-4);
+	--window-header-gap: 6px;
+	--window-handle-width: 1.9rem;
+	--window-icon-size: 16px;
+	--content-gutter: var(--space-3);
+	--content-radius: var(--space-4);
 	--window-frame-blur: var(--glass-blur);
 	--content-shadow:
 		inset 0 0.9px 2.7px -0.3px #15263031, inset 0 0.3px 0.6px #14222d30, 0 1px 1px #ffffff54;
@@ -16,6 +23,11 @@
 	--control-icon-size: 16px;
 }
 .window {
+	--frame-sheen: radial-gradient(
+		circle at var(--sheen-x, 50%) var(--sheen-y, 35%),
+		#ffe3ad08,
+		transparent 64%
+	);
 	position: absolute;
 	display: flex;
 	flex-direction: column;
@@ -27,6 +39,9 @@
 }
 /* Cut the inset out of the frame so both filters sample the desktop directly. */
 .window::before {
+	--light-color-night: var(--night-surface);
+	--light-color-day: var(--day-surface);
+	background-image: var(--light-gradient);
 	--left: var(--content-gutter);
 	--right: calc(100% - var(--content-gutter));
 	--top: calc(var(--window-header-height) + var(--content-top-gutter));
@@ -60,7 +75,7 @@
 	box-shadow: var(--window-active-shadow);
 }
 /* Maximizing temporarily supersedes the window manager's saved inline rectangle. */
-.tidepool .window.maximized {
+.frosted-glass .window.maximized {
 	inset: calc(0px - var(--maximized-underlap, 0px)) 0 0 !important;
 	width: 100% !important;
 	height: calc(100% + var(--maximized-underlap, 0px)) !important;
@@ -68,11 +83,11 @@
 	border-radius: 0;
 	box-shadow: none;
 }
-@media screen and (min-width: 769px) {
-	.tidepool .window.maximized {
+@media screen and (width > 1024px) {
+	.frosted-glass .window.maximized {
 		--maximized-underlap: var(--topbar-height);
 	}
-	.tidepool .window.maximized:not(.window-article) {
+	.frosted-glass .window.maximized:not(.window-article) {
 		overflow: auto;
 		scroll-padding-top: var(--topbar-height);
 		padding-block-start: var(--topbar-height);
@@ -108,6 +123,18 @@
 .window [data-drag]:active {
 	cursor: grabbing;
 }
+.window [data-drag]::before {
+	content: "";
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	translate: -50%;
+	width: var(--window-handle-width);
+	height: 2px;
+	border-radius: 1px;
+	background: color-mix(in srgb, var(--line) 52%, transparent);
+	pointer-events: none;
+}
 .window [data-drag] h2 {
 	min-width: 0;
 	margin: 0;
@@ -122,18 +149,19 @@
 }
 .window-content {
 	backdrop-filter: blur(var(--window-content-blur)) saturate(var(--glass-saturation));
-	container-type: inline-size;
+	container: app / inline-size;
 	overflow: auto;
 	flex: 1;
 	overscroll-behavior: contain;
 	scrollbar-width: thin;
 	scrollbar-color: var(--line) transparent;
-	--day-surface: color-mix(
+	background-image: var(--light-gradient);
+	--light-color-day: color-mix(
 		in srgb,
 		var(--window-content-day) var(--window-content-opacity),
 		transparent
 	);
-	--night-surface: color-mix(
+	--light-color-night: color-mix(
 		in srgb,
 		var(--window-content-night) var(--window-content-opacity),
 		transparent
@@ -143,27 +171,27 @@
 	box-shadow: var(--content-shadow);
 }
 @media (max-width: 700px) {
-	.tidepool {
-		--window-header-padding: var(--ag-space-3);
+	.frosted-glass {
+		--window-header-padding: var(--space-3);
 	}
 }
-.tidepool .window::after {
+.frosted-glass .window::after {
 	content: "";
 	position: absolute;
 	inset: 0;
 	border-radius: inherit;
 	pointer-events: none;
-	background: radial-gradient(
-		circle at var(--sheen-x, 50%) var(--sheen-y, 35%),
-		#ffe3ad08,
-		transparent 64%
-	);
+	background: var(--frame-sheen);
 	z-index: 0;
 }
 .window-actions {
 	display: flex;
 	flex: none;
 	gap: var(--control-gap);
+}
+.window [data-drag] > .window-actions {
+	/* Keep the title and its icon clear of the centered handle at every width. */
+	flex-basis: calc(50% + var(--window-handle-width) / 2);
 }
 .window-actions .app-glyph {
 	width: var(--control-icon-size);
@@ -176,7 +204,7 @@
 [data-pointer-focus] .window :is([data-drag], [data-resize]):focus {
 	outline: none;
 }
-.tidepool .window [data-resize] {
+.frosted-glass .window [data-resize] {
 	min-height: 0;
 	padding: 0;
 	position: absolute;
@@ -189,9 +217,52 @@
 	cursor: nwse-resize;
 	touch-action: none;
 }
+@media (prefers-reduced-transparency: reduce) {
+	.window-content {
+		--window-content-opacity: 100%;
+		--window-content-blur: 0px;
+	}
+}
 @media (forced-colors: active) {
-	.tidepool .window::before,
-	.tidepool .window::after {
+	.frosted-glass .window::before,
+	.frosted-glass .window::after {
 		display: none;
+	}
+}
+
+@media screen and (width <= 1024px) {
+	html[data-live-site] {
+		.window::before,
+		.window::after {
+			display: none;
+		}
+		#desktop .window {
+			position: relative;
+			inset: auto;
+			width: 100%;
+			height: auto;
+			min-height: 0;
+			margin: 0;
+			border: 0;
+			border-radius: 0;
+			box-shadow: none;
+		}
+		#desktop .window-content {
+			min-height: calc(100dvh - var(--mobile-bar-height));
+			margin: 0;
+			overflow: visible;
+			border-radius: 0;
+			box-shadow: none;
+		}
+	}
+}
+
+.window-content > * {
+	--app-layout: desktop;
+}
+@container app (width <= 1024px) {
+	.window-content > * {
+		--app-layout: mobile;
+		--app-page-padding: clamp(40px, 10cqi, 96px) clamp(20px, 6cqi, 40px) 40px;
 	}
 }

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { markdownToHtml } from "satteri";
 import { expect, test } from "vitest";
-import { classicEndnotes } from "./endnotes.mjs";
+import { classicEndnotes } from "./endnotes";
 import { articleId, articleSchema } from "./schema";
 
 test("frontmatter validates dates and defaults to unpublished", () => {

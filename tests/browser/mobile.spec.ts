@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { expect, test } from "@playwright/test";
 
-for (const width of [320, 390, 768]) {
+for (const width of [320, 390, 768, 1024]) {
 	test(`mobile pages use native navigation and edge-to-edge glass at ${width}px`, async ({
 		page,
 	}) => {
@@ -13,7 +13,7 @@ for (const width of [320, 390, 768]) {
 			"aria-current",
 			"page",
 		);
-		await expect(page.locator(".tide-dock")).toBeHidden();
+		await expect(page.locator(".desktop-dock")).toBeHidden();
 		await expect(page.locator("#clock")).toBeHidden();
 		await expect(page.locator("#daylight")).toBeHidden();
 		await expect(page.locator(".window [data-drag]")).toBeHidden();
@@ -40,15 +40,15 @@ for (const width of [320, 390, 768]) {
 }
 
 test("desktop-only links keep their URL across the mobile breakpoint", async ({ page }) => {
-	await page.setViewportSize({ width: 768, height: 700 });
+	await page.setViewportSize({ width: 1024, height: 700 });
 	await page.goto("/wallpaper-studio/");
 	await expect(page.getByRole("heading", { name: "Wallpaper Studio" })).toBeVisible();
 	await expect(page.locator(".window-wallpaper")).toBeHidden();
 	await expect(page.locator(".window-wallpaper")).not.toHaveAttribute("data-client-state");
-	await page.setViewportSize({ width: 769, height: 700 });
+	await page.setViewportSize({ width: 1025, height: 700 });
 	await expect(page.locator(".window-wallpaper")).toHaveAttribute("data-client-state", "ready");
 	await expect(page.locator(".mobile-unavailable")).toBeHidden();
-	await page.setViewportSize({ width: 768, height: 700 });
+	await page.setViewportSize({ width: 1024, height: 700 });
 	await expect(page.locator("html")).toHaveClass("mobile-ready");
 	await expect(page.locator(".window-wallpaper")).toBeHidden();
 	await expect(page).toHaveURL("/wallpaper-studio/");
@@ -96,7 +96,7 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
 	test(`mobile navigation keeps the same navbar and honors motion preference ${reducedMotion}`, async ({
 		page,
 	}) => {
-		await page.setViewportSize({ width: 390, height: 844 });
+		await page.setViewportSize({ width: 1024, height: 844 });
 		await page.emulateMedia({ reducedMotion });
 		await page.goto("/about/");
 		await expect(page.locator("html")).toHaveClass("mobile-ready");

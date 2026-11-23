@@ -1,0 +1,5 @@
+language css
+
+file(body=$sheet) where {
+	register_diagnostic(span=$sheet, message="Each app owns one stylesheet: src/apps/<app>/View.css. Put the app's styles there.")
+}

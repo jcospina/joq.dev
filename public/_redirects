@@ -1,2 +1,4 @@
 /articles /blog/ 301
 /articles/* /blog/:splat 301
+/lab /?lab=true 301
+/lab/* /?lab=true 301

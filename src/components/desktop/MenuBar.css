@@ -2,7 +2,7 @@
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
 }
-.tidepool {
+.frosted-glass {
 	--slider-width: 100px;
 	--slider-height: 30px;
 	--slider-track-height: 4px;
@@ -12,9 +12,9 @@
 	--slider-thumb-shadow: 0 1px 5px #12285b44;
 	--slider-day: var(--sky-day);
 	--slider-dusk: var(--sky-sunset);
-	--slider-night: var(--ag-carbon-950);
+	--slider-night: var(--palette-carbon-950);
 }
-.tidepool .light-console {
+.frosted-glass .light-console {
 	border: 0;
 	padding: 0;
 	min-width: 0;
@@ -23,20 +23,20 @@
 	gap: 9px;
 	margin: 0 0 0 auto;
 }
-.tidepool .light-console [data-light-to="0"] {
+.frosted-glass .light-console [data-light-to="0"] {
 	color: #ad7b22;
 }
-.tidepool .light-console .app-glyph {
+.frosted-glass .light-console .app-glyph {
 	background: currentColor;
 	width: 17px;
 	height: 17px;
 }
-.tidepool .light-console [data-light-to="100"] {
+.frosted-glass .light-console [data-light-to="100"] {
 	color: #5882ba;
 	position: relative;
 }
 /* Align the waxing disc with the outer arc of the Phosphor crescent. */
-.tidepool .light-console [data-light-to="100"]::after {
+.frosted-glass .light-console [data-light-to="100"]::after {
 	content: "";
 	position: absolute;
 	width: 14px;
@@ -50,14 +50,14 @@
 	transition: mask-position 420ms ease-in-out;
 	pointer-events: none;
 }
-.tidepool .light-console [data-light-to="0"] .app-glyph {
+.frosted-glass .light-console [data-light-to="0"] .app-glyph {
 	transition: rotate 480ms ease-out;
 }
 @media (hover: hover) {
-	.tidepool .light-console [data-light-to="0"]:hover .app-glyph {
+	.frosted-glass .light-console [data-light-to="0"]:hover .app-glyph {
 		rotate: 135deg;
 	}
-	.tidepool .light-console [data-light-to="100"]:hover::after {
+	.frosted-glass .light-console [data-light-to="100"]:hover::after {
 		mask-position: -30% 130%;
 	}
 }
@@ -99,7 +99,7 @@
 	border-radius: 50%;
 	background: light-dark(var(--primary-glass-day), var(--primary-glass-night));
 }
-.tidepool .light-console button {
+.frosted-glass .light-console button {
 	background: transparent;
 	border: 0;
 	border-radius: 7px;
@@ -111,7 +111,7 @@
 	justify-content: center;
 }
 @media (max-width: 700px) {
-	.tidepool .light-console {
+	.frosted-glass .light-console {
 		gap: 0;
 	}
 }

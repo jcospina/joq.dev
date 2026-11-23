@@ -15,10 +15,11 @@
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"typecheck": "ASTRO_TELEMETRY_DISABLED=1 astro check && tsc -p tsconfig.test.json --pretty false && tsc -p src/lib/desktop/tsconfig.json --pretty false",
-		"lint": "biome check .",
-		"lint:fix": "biome check --write .",
+		"lint": "npm run lint:app-roots && biome check .",
+		"lint:app-roots": "node scripts/check-app-roots.mjs",
+		"lint:fix": "npm run lint:app-roots && biome check --write .",
 		"format": "biome format --write .",
-		"ci": "biome ci .",
+		"ci": "npm run lint:app-roots && biome ci .",
 		"prepare": "husky",
 		"test:hooks": "node --test scripts/hooks/*.check.mjs",
 		"validate": "npm run ci && npm run typecheck && npm test && npm run test:hooks && npm run build && node scripts/check-desktop.mjs && npm run test:browser && playwright test --config playwright.site.config.ts && npm run test:publishing",
@@ -28,7 +29,7 @@
 		"test:publishing": "node scripts/check-publishing.mjs"
 	},
 	"lint-staged": {
-		"*.{astro,ts,tsx,mts,cts,js,jsx,mjs,cjs,json,jsonc,css,html,md,yaml,yml}": [
+		"*.{astro,ts,tsx,mts,cts,js,jsx,mjs,cjs,json,jsonc,css,grit,html,md,yaml,yml}": [
 			"biome check --write --no-errors-on-unmatched"
 		]
 	},
@@ -38,6 +39,8 @@
 		"@biomejs/biome": "^2.6.6",
 		"@iconify-json/ph": "^1.2.2",
 		"@playwright/test": "^1.65.0",
+		"@types/hast": "^3.0.5",
+		"@types/jsdom": "^30.0.0",
 		"@types/node": "^26.6.6",
 		"@types/three": "^0.187.0",
 		"astro": "^7.4.11",

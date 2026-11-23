@@ -11,29 +11,21 @@ import MobileNavigation from "../components/mobile/Navigation.astro";
 import Unavailable from "../components/mobile/Unavailable.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import { minimumWindowSize } from "../lib/desktop";
-import {
-	amber300,
-	carbon950,
-	day,
-	dusk,
-	lightConfig,
-	night,
-	sunset,
-} from "../site/appearance/design-config";
+import { lightConfig } from "../site/appearance/light-config";
 import { paletteAt, parseColor } from "../site/appearance/palette";
+import { amber300, carbon950, day, dusk, night, sunset } from "../site/appearance/palette-colors";
 import { loadErrorIcon, windowIconMasks } from "../site/desktop/appearance/icons";
 import { layoutKey } from "../site/desktop/preferences";
-import { lightKey, wallpaperKey } from "../site/preferences";
+import { legacyLightKey, lightKey, wallpaperKey } from "../site/preferences";
 import { mobileViewport } from "../site/viewport";
 import "./DesktopLayout.css";
 import "./MobileLayout.css";
 
 interface Props {
 	path?: string;
-	workspace?: boolean;
 }
 
-const { workspace = false, path = "/" } = Astro.props;
+const { path = "/" } = Astro.props;
 const app = registry.get(path === "/" ? "/about/" : path);
 if (!app) {
 	throw new Error(`Unknown desktop route: ${path}`);
@@ -52,11 +44,8 @@ const canonical = new URL(path, "https://joq.dev");
 		"--light-origin": `${-lightConfig.originOffset}px`,
 		"--window-min-width": `${minimumWindowSize.width}px`,
 		"--window-min-height": `${minimumWindowSize.height}px`,
-		"--page-ink": lightConfig.ink.day,
-		"--page-ground": day.ground,
-		"--focus": day.accent,
-		"--ag-amber-300": amber300,
-		"--ag-carbon-950": carbon950,
+		"--palette-amber-300": amber300,
+		"--palette-carbon-950": carbon950,
 		"--sky-sunset": sunset.sky,
 		"--sunset-progress": sunset.at,
 	}}
@@ -107,12 +96,12 @@ const canonical = new URL(path, "https://joq.dev");
 				author: { "@type": "Person", name: "Juan Camilo Ospina" },
 			}).replace(/</g, "\\u003c")}
 		/>
-		<slot name="head" />
 		<script
 			define:vars={{
+				legacyLightKey,
 				lightKey,
 				wallpaperKey,
-				windowKey: layoutKey(workspace),
+				windowKey: layoutKey,
 				origin: lightConfig.originOffset,
 				overscan: lightConfig.boundaryOverscan,
 				duskGround: parseColor(dusk.ground),
@@ -121,9 +110,12 @@ const canonical = new URL(path, "https://joq.dev");
 		>
 		// Paint the saved light field behind the desktop while its canvas and windows are prepared.
 		const html = document.documentElement;
+		html.toggleAttribute("data-lab", new URLSearchParams(location.search).get("lab") === "true");
 		html.dataset.desktopStart = history.state?.desktop ? "restore" : "fresh";
 		try {
-			const saved = Number(localStorage.getItem(lightKey));
+			const current = localStorage.getItem(lightKey);
+			const legacy = current === null ? localStorage.getItem(legacyLightKey) : null;
+			const saved = Number(current ?? legacy);
 			const light = Number.isFinite(saved) ? Math.min(100, Math.max(0, saved)) : 0;
 			html.dataset.initialLight = String(light);
 			if (light || localStorage.getItem(windowKey) || localStorage.getItem(wallpaperKey)) {
@@ -141,6 +133,10 @@ const canonical = new URL(path, "https://joq.dev");
 				"--night-radius",
 				`${t * (Math.hypot(innerWidth + origin, innerHeight + origin) + overscan)}px`,
 			);
+			if (legacy !== null) {
+				localStorage.setItem(lightKey, String(light));
+				localStorage.removeItem(legacyLightKey);
+			}
 		} catch {}
 		document.addEventListener("DOMContentLoaded", () => {
 			if (!html.hasAttribute("data-desktop-mounting")) {
@@ -169,7 +165,7 @@ const canonical = new URL(path, "https://joq.dev");
 			tabindex="-1"
 		>
 			<section
-				class="world tidepool"
+				class="world frosted-glass"
 				aria-label="Personal desktop"
 			>
 				<slot name="wallpaper">
@@ -191,10 +187,9 @@ const canonical = new URL(path, "https://joq.dev");
 					aria-describedby="desktop-help"
 					data-initial-path={app.path}
 					data-desktop-only={app.desktopOnly || undefined}
-					data-workspace={workspace ? "" : undefined}
 				>
 					<AppView app={app} />
-					{!workspace && app.desktopOnly && <Unavailable title={app.title} />}
+					{app.desktopOnly && <Unavailable title={app.title} />}
 				</div>
 				<Dock />
 				<nav

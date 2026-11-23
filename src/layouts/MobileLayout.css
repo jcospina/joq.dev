@@ -1,6 +1,6 @@
 /* App views can supply either control beside their shared content. These visibility
    rules also apply to static HTML, before either shell has mounted. */
-@media not screen and (max-width: 768px) {
+@media not screen and (width <= 1024px) {
 	[data-shell-only="mobile"] {
 		display: none !important;
 	}
@@ -9,7 +9,7 @@ html:not([data-live-site]) [data-shell-only="mobile"] {
 	display: none !important;
 }
 
-@media screen and (max-width: 768px) {
+@media screen and (width <= 1024px) {
 	html[data-live-site] {
 		scroll-padding-top: var(--mobile-bar-height);
 		--mobile-bar-height: 60px;
@@ -43,20 +43,6 @@ html:not([data-live-site]) [data-shell-only="mobile"] {
 			display: none !important;
 		}
 
-		.window::before,
-		.window::after {
-			display: none;
-		}
-
-		.world-bar {
-			position: sticky;
-			top: 0;
-			display: flex;
-			visibility: visible;
-			padding-inline: var(--mobile-gutter);
-			gap: clamp(12px, 4vw, 24px);
-		}
-
 		#desktop {
 			position: relative;
 			inset: auto;
@@ -64,28 +50,12 @@ html:not([data-live-site]) [data-shell-only="mobile"] {
 			pointer-events: auto;
 		}
 
-		#desktop .window {
-			position: relative;
-			inset: auto;
-			width: 100%;
-			height: auto;
-			min-height: 0;
-			margin: 0;
-			border: 0;
-			border-radius: 0;
-			box-shadow: none;
-		}
-
 		#desktop[data-desktop-only] > .window {
 			display: none;
 		}
 
-		#desktop .window-content {
-			min-height: calc(100dvh - var(--mobile-bar-height));
-			margin: 0;
+		.article-scroll {
 			overflow: visible;
-			border-radius: 0;
-			box-shadow: none;
 		}
 
 		.mobile-page-inset {

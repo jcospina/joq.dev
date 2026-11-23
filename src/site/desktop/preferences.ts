@@ -2,8 +2,7 @@ import { type DesktopState, type Rect, readRect, readSnapshot, reduce } from "..
 
 import { readPreference, writePreference } from "../preferences";
 
-export const layoutKey = (workspace: boolean) =>
-	workspace ? "joq-lab-windows-v2" : "joq-desktop-windows-v1";
+export const layoutKey = "joq-desktop-windows-v1";
 
 function savedPositions(saved: unknown, hasPath: (path: string) => boolean) {
 	const positions = new Map<string, Rect>();

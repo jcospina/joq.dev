@@ -23,8 +23,9 @@ const {
 
 <section
 	id={id}
-	class={`window ${classes}`}
+	class={`window glass-frame ${classes}`}
 	aria-labelledby={`${id}-title`}
+	data-lit-surface
 	data-window
 	data-app-content={content ? "" : undefined}
 	data-title={title}
@@ -65,13 +66,18 @@ const {
 		<Icon name={icon} />
 		<Typography
 			as="h2"
-			variant="md"
+			variant="sm"
 			weight="semibold"
 			id={`${id}-title`}
 			>{title}</Typography
 		>
 	</header>
-	<div class="window-content"><slot /></div>
+	<div
+		class="window-content"
+		data-lit-surface
+	>
+		<slot />
+	</div>
 	<Button
 		intent="quiet"
 		size="xs"

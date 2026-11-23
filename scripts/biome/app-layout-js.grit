@@ -1,0 +1,27 @@
+language js
+
+or {
+	JsModuleSource() as $source where {
+		$source <: r".*\.(?:css|scss|sass|less).",
+		not $source <: r".\./View\.css.",
+		register_diagnostic(span=$source, message="Import the app's ./View.css. Shared components import their own styles.")
+	},
+	`$fn($query)` as $call where {
+		$fn <: or {
+			`matchMedia`,
+			`window.matchMedia`,
+			`globalThis.matchMedia`
+		},
+		or {
+			not $query <: JsStringLiteralExpression(),
+			$query <: r"(?is).*(?:width|height|aspect-ratio|orientation).*"
+		},
+		register_diagnostic(span=$call, message="Use observeAppLayout for responsive app behavior. The shell owns viewport breakpoints.")
+	},
+	JsBinaryExpression(left=$size, right=$cutoff) as $test where {
+		$test <: r"(?s).*[<>].*",
+		$size <: r"(?:.*\.)?(?:innerWidth|outerWidth|clientWidth|offsetWidth)",
+		$cutoff <: JsNumberLiteralExpression(),
+		register_diagnostic(span=$test, message="Use observeAppLayout for the shared pane breakpoint.")
+	}
+}

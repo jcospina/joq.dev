@@ -1,0 +1,15 @@
+export const amber300 = "#efbd6f";
+export const carbon950 = "#171f21";
+
+export const day = { ground: "#d5dee5", sky: "#e4edf4", paper: "#f6f9fc", accent: "#285b8d" };
+export const dusk = { ground: "#242b29", paper: "#303934", accent: amber300 };
+export const night = { ground: carbon950, paper: "#273435", accent: amber300 };
+export const nightPaperLine = "rgb(140.5 142.5 132)";
+export const sunset = { at: 0.6, ground: "#70634c", sky: "#908064" } as const;
+export const groundStops = [
+	{ at: 0, ground: day.ground },
+	{ at: 0.35, ground: "#c2ac86" },
+	sunset,
+	{ at: 1, ground: night.ground },
+] as const;
+export const ink = { day: "#203d57", night: "#f0e5cb", dayMuted: "#435a70", nightMuted: "#e7dbc3" };

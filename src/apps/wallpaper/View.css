@@ -1,9 +1,3 @@
-.tidepool .window-wallpaper {
-	top: 4%;
-	left: max(2%, calc(100% - 584px));
-	width: min(556px, 96%);
-	height: min(515px, 82%);
-}
 .atlas-studio {
 	display: flex;
 	flex-direction: column;
@@ -17,8 +11,8 @@
 	min-height: 0;
 	overflow: auto;
 	overscroll-behavior: contain;
-	padding: 12px 14px 8px;
-	gap: 12px;
+	padding: var(--space-3) 14px var(--space-2);
+	gap: var(--space-3);
 	scrollbar-width: thin;
 }
 .atlas-charts {
@@ -27,7 +21,7 @@
 	grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
 	grid-template-rows: repeat(3, minmax(72px, 1fr));
 	grid-auto-flow: dense;
-	gap: 10px 12px;
+	gap: 10px var(--space-3);
 }
 .atlas-group[data-featured] {
 	grid-column: 1;
@@ -39,8 +33,8 @@
 .atlas-actions {
 	display: flex;
 	align-items: center;
-	gap: 4px;
-	padding: 5px 12px;
+	gap: var(--space-1);
+	padding: 5px var(--space-3);
 	border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
 }
 .atlas-actions .control-mark {
@@ -54,26 +48,225 @@
 	clip-path: inset(50%);
 }
 .atlas-status[data-error] {
-	padding: 4px 12px;
+	padding: var(--space-1) var(--space-3);
 	font-size: 12px;
 }
-@container (max-width: 385px) {
+@container app (width <= 1024px) {
 	.atlas-desk {
-		padding-inline: 8px;
-		gap: 8px;
+		padding-inline: var(--space-2);
+		gap: var(--space-2);
 	}
 	.atlas-charts {
 		grid-template-columns: minmax(0, 1.7fr) minmax(7.25rem, 1fr);
 		gap: 6px;
 	}
 }
-@media (max-width: 700px) {
-	.tidepool .window-wallpaper {
-		left: 2%;
-		top: 2%;
-		height: min(515px, 95%);
+
+.atlas-group {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+}
+.atlas-heading {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0 5px;
+	justify-content: space-between;
+	margin-bottom: var(--space-1);
+}
+.world .atlas-promote {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1);
+	padding: 2px 0;
+	background: transparent;
+	border: 0;
+	color: inherit;
+	font: 600 14px / 1.25 var(--font-body);
+}
+.atlas-heading select {
+	width: auto;
+	max-width: 100%;
+	min-width: 0;
+	height: 24px;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: var(--field-ink);
+	font: 11px / 1.2 var(--font-code);
+	cursor: pointer;
+}
+.atlas-heading option {
+	color: CanvasText;
+	background: Canvas;
+}
+.atlas-group:not([data-featured]) .atlas-promote::after {
+	content: "↗";
+	font: 12px var(--font-code);
+}
+.world .atlas-pad {
+	display: block;
+	flex: 1;
+	position: relative;
+	min-height: 46px;
+	width: 100%;
+	padding: 0;
+	touch-action: none;
+	user-select: none;
+	cursor: crosshair;
+	overflow: hidden;
+	border: 0;
+	border-radius: 6px;
+	--wallpaper-center: var(--lit-x) var(--lit-y);
+	background-color: var(--ground);
+}
+.atlas-pad::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: color-mix(in srgb, var(--chart-wash) 18%, transparent);
+	box-shadow: var(--content-shadow);
+	border-radius: inherit;
+}
+.atlas-pad::after {
+	content: "";
+	position: absolute;
+	pointer-events: none;
+	left: var(--buoy-x, 50%);
+	top: var(--buoy-y, 50%);
+	transform: translate(-50%, -50%);
+	width: 9px;
+	height: 9px;
+	box-sizing: content-box;
+	border: 2px solid var(--paper-day);
+	border-radius: 50%;
+	background: #e66b41;
+	box-shadow:
+		0 0 0 1px var(--paper-day-ink),
+		0 1px 3px #0005;
+}
+.atlas-pad canvas {
+	/* Lift the active inks on the night side of the wallpaper while keeping daylight strokes legible. */
+	filter: sepia(var(--sun-warmth, 0)) brightness(calc(0.72 - 0.3 * var(--lit-night, 0)))
+		invert(calc(0.96 * var(--lit-night, 0)));
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+.atlas-pad:focus-visible {
+	outline-offset: -3px;
+	outline-color: var(--field-ink);
+}
+@container app (width <= 1024px) {
+	.atlas-heading {
+		flex-direction: column;
+		align-items: flex-start;
 	}
 }
-html:not(.desktop-ready, [data-desktop-start]) .atlas-studio {
-	display: none;
+
+.ink-table {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: var(--space-2) var(--space-3);
+	color: var(--field-ink);
+	border-radius: var(--inset-radius);
+	--light-color-night: var(--material-window-night);
+	--light-color-day: var(--material-window-day);
+	background-image: var(--light-gradient);
+	backdrop-filter: var(--field-frost);
+	box-shadow:
+		inset 0 1px 1px var(--inset-reflection),
+		inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent),
+		0 2px 5px #10182024;
+}
+.ink-wells,
+.ink-palettes {
+	display: flex;
+	align-items: center;
+	gap: var(--space-1);
+}
+.world .ink-wells button,
+.world .ink-palettes button {
+	display: grid;
+	justify-items: center;
+	align-content: center;
+	border: 0;
+	background: transparent;
+	color: inherit;
+}
+.world .ink-wells button {
+	padding: 2px 5px;
+	gap: 3px;
+}
+.ink-wells i {
+	width: 31px;
+	height: 31px;
+	border: 3px solid light-dark(var(--material-window-day), var(--material-window-night));
+	border-radius: 50%;
+	background: radial-gradient(ellipse at 31% 24%, #ffffff95 0 4%, transparent 12%), var(--well);
+	background-clip: padding-box;
+	box-shadow:
+		inset 1px 3px 5px #0005,
+		0 1px 3px var(--inset-wall),
+		0 -1px 2px var(--inset-reflection);
+}
+.ink-wells :where(button:active) i {
+	transform: translateY(1px);
+}
+.ink-wells output {
+	color: var(--field-ink);
+	font: 10px / 1.2 var(--font-code);
+}
+.ink-stock {
+	display: grid;
+	gap: 5px;
+	width: min(43%, 205px);
+}
+.ink-palettes {
+	border: 0;
+	padding: 0;
+	margin: 0;
+	min-width: 0;
+	gap: 3px;
+}
+.world .ink-palettes button {
+	flex: 1;
+	min-width: 0;
+	height: 26px;
+	padding: 3px 2px;
+	border-radius: 4px;
+}
+.ink-palettes i {
+	display: block;
+	width: 100%;
+	height: 17px;
+	border-radius: 2px;
+	background: linear-gradient(105deg, var(--chip-a) 37%, var(--chip-b) 37% 64%, var(--chip-c) 64%);
+}
+.ink-palettes :where([aria-pressed="true"]) i {
+	outline: 1.5px solid var(--field-ink);
+	outline-offset: 1px;
+}
+.ink-mixture {
+	display: flex;
+	height: 4px;
+	overflow: hidden;
+	border-radius: 3px;
+}
+.ink-mixture i {
+	background: var(--well);
+}
+@container app (width <= 1024px) {
+	.ink-wells {
+		gap: 0;
+	}
+	.ink-table {
+		padding-inline: 6px;
+	}
 }

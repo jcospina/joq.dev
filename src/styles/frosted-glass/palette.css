@@ -1,0 +1,26 @@
+/* The layout seeds the daylight palette. The light controller updates it on the theme root. */
+:root {
+	color: var(--paper-day-ink);
+	background: var(--ground-day);
+	--focus: var(--accent-day);
+}
+
+.frosted-glass {
+	color: var(--ink);
+	--focus: var(--accent);
+	--primary-glass-day: #33373e;
+	--primary-glass-night: #eec77e;
+	--primary-ink-day: var(--paper-day);
+	--primary-ink-night: #30200c;
+	--field-ink-day: #282c34;
+	--field-ink-night: #ffe7bb;
+	--field-ink: light-dark(var(--field-ink-day), var(--field-ink-night));
+	--control-well-day: color-mix(in srgb, var(--primary-glass-day) 32%, var(--paper-day));
+	--control-well-night: color-mix(in srgb, var(--primary-glass-night) 32%, var(--paper-night));
+}
+
+.frosted-glass ::selection {
+	background: var(--palette-amber-300);
+	color: var(--palette-carbon-950);
+	-webkit-text-fill-color: var(--palette-carbon-950);
+}

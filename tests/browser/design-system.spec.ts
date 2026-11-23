@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("Afterglow is the default without study assets", async ({ page }) => {
+test("Frosted Glass is the default without study assets", async ({ page }) => {
 	const requests: string[] = [];
 	page.on("request", (request) => requests.push(request.url()));
 	await page.setViewportSize({ width: 1280, height: 720 });
@@ -19,12 +19,14 @@ test("Afterglow is the default without study assets", async ({ page }) => {
 	await expect(page.locator(".about-copy p")).toHaveCSS("font-family", /Open Sans/);
 	await expect(page.locator(".dock-label").first()).toHaveCSS("font-family", /Open Sans/);
 	await expect(page.locator(".window-about")).toHaveCSS("border-radius", "18px");
-	await expect(page.locator(".window-about [data-drag]")).toHaveCSS("min-height", "49px");
+	const header = page.locator(".window-about [data-drag]");
+	await expect(header).toHaveCSS("height", "36px");
+	await expect(header).toHaveCSS("height", "2px", { pseudo: "before" });
 	await expect(page.locator(".window-about .window-content")).toHaveCSS("margin", "2px 12px 12px");
 	const wallpaper = page.locator(".desktop-wallpaper");
 	await expect(wallpaper).toHaveAttribute("height", "720");
 	expect(await wallpaper.boundingBox()).toEqual({ x: 0, y: 0, width: 1280, height: 720 });
-	for (const bar of [page.locator(".world-bar"), page.locator(".tide-dock")]) {
+	for (const bar of [page.locator(".world-bar"), page.locator(".desktop-dock")]) {
 		await expect(bar).toHaveCSS("backdrop-filter", "blur(5px) saturate(1.25)");
 	}
 	await page.locator('[data-app="writing"]').click();
@@ -53,7 +55,7 @@ test("design tokens update live and light remains aligned with inset content", a
 	});
 	await page.goto("/");
 	await expect(page.locator("html")).toHaveClass("desktop-ready");
-	await page.locator(".tidepool").evaluate((el) => {
+	await page.locator(".frosted-glass").evaluate((el) => {
 		const world = el as HTMLElement;
 		for (const [name, value] of Object.entries({
 			"glass-blur": "4px",
@@ -74,7 +76,7 @@ test("design tokens update live and light remains aligned with inset content", a
 		"backdrop-filter",
 		"blur(16px) saturate(1.5)",
 	);
-	for (const bar of [page.locator(".world-bar"), page.locator(".tide-dock")]) {
+	for (const bar of [page.locator(".world-bar"), page.locator(".desktop-dock")]) {
 		await expect(bar).toHaveCSS("backdrop-filter", "blur(4px) saturate(1.25)");
 	}
 	await expect(page.locator(".dock-app").first()).toHaveCSS("height", "64px");
@@ -109,19 +111,29 @@ test("design tokens update live and light remains aligned with inset content", a
 	await expect(win).toHaveCSS("border-radius", "24px");
 });
 
-test("tablet window geometry follows the theme and long titles leave controls reachable", async ({
+test("narrow desktop window geometry follows the theme and long titles leave controls reachable", async ({
 	page,
 }) => {
-	await page.setViewportSize({ width: 900, height: 700 });
+	await page.setViewportSize({ width: 1100, height: 700 });
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto("/");
 	const win = page.locator(".window-about");
 	await expect(win).toHaveCSS("width", "470px");
-	await page.setViewportSize({ width: 769, height: 700 });
+	await page.setViewportSize({ width: 1025, height: 700 });
 	await win.locator("h2").evaluate((heading) => {
 		heading.textContent =
 			"What I learned from building a headless desktop with Astro and TypeScript";
 	});
+	await win.evaluate((node) => {
+		node.style.width = "var(--window-min-width)";
+	});
+	const header = win.locator("[data-drag]");
+	const handleRight = await header.evaluate((node) => {
+		const frame = node.getBoundingClientRect();
+		return frame.left + (frame.width + parseFloat(getComputedStyle(node, "::before").width)) / 2;
+	});
+	const icon = await header.locator(":scope > .app-glyph").boundingBox();
+	expect(icon?.x).toBeGreaterThan(handleRight);
 	const close = win.locator("[data-close]");
 	await expect(close).toBeInViewport({ ratio: 1 });
 	await close.click();

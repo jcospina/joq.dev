@@ -2,9 +2,9 @@
 import Button from "../../components/controls/Button.astro";
 import Window from "../../components/desktop/Window.astro";
 import type { AppDefinition } from "../types";
-import AtlasChart from "./AtlasChart.astro";
-import { charts } from "./controls";
-import InkTable from "./InkTable.astro";
+import AtlasChart from "./charts/AtlasChart.astro";
+import { charts } from "./studio/controls";
+import InkTable from "./studio/InkTable.astro";
 import "./View.css";
 
 const { app } = Astro.props as { app: AppDefinition };

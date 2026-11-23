@@ -1,4 +1,4 @@
-import { lightConfig } from "./design-config";
+import { lightConfig } from "./light-config";
 // Native text and controls remain the single source of truth. Each material and
 // glyph samples one shared radial light field in viewport coordinates.
 export function mountIllumination(world: HTMLElement, viewport: HTMLElement = world) {
@@ -158,8 +158,7 @@ function observeSurfaces(
 }
 
 function paintGeometry(world: HTMLElement, viewport: HTMLElement) {
-	const targets =
-		"[data-lit-ink],[data-lit-surface],[data-lit-scheme],.app-glyph,.window,.window-content,.world-bar,.tide-dock,.action,.dock-app";
+	const targets = "[data-lit-ink],[data-lit-surface],[data-lit-scheme]";
 	const area = viewport.getBoundingClientRect();
 	const x = area.left - lightConfig.originOffset,
 		y = area.top - lightConfig.originOffset;

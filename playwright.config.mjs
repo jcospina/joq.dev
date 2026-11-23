@@ -12,7 +12,7 @@ export default defineConfig({
 		trace: "retain-on-failure",
 	},
 	webServer: {
-		command: "vite --config src/lib/desktop/browser/fixtures/vite.config.mjs",
+		command: "vite --config src/lib/desktop/browser/fixtures/vite.config.ts",
 		url: "http://127.0.0.1:14322",
 		reuseExistingServer: false,
 		timeout: 120000,

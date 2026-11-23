@@ -8,7 +8,7 @@
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 8px;
+	gap: var(--space-2);
 	min-height: 34px;
 	cursor: pointer;
 }
@@ -22,10 +22,10 @@
 	display: inline-flex;
 	flex: none;
 	margin-inline-end: 2px;
-	border-radius: var(--cove-radius);
+	border-radius: var(--inset-radius);
 	--light-edge: 0px;
-	--depth: var(--cove-rest);
-	--settle: var(--cove-settle);
+	--depth: var(--inset-rest);
+	--settle: var(--inset-settle);
 	--track-day: var(--primary-glass-day);
 	--thumb-day: var(--primary-ink-day);
 	--track-night: var(--primary-glass-night);
@@ -43,15 +43,15 @@
 	opacity: 0.54;
 }
 .switch-row:is(:hover, :focus-within) .switch-track:has(:enabled) {
-	--depth: var(--cove-hover);
+	--depth: var(--inset-hover);
 }
 .switch-row:hover .switch-track:has(:enabled) {
 	--action-tone: 12%;
 }
 .switch-row:active .switch-track:has(:enabled) {
 	--action-tone: 24%;
-	--depth: var(--cove-press);
-	--settle: var(--cove-engage);
+	--depth: var(--inset-press);
+	--settle: var(--inset-engage);
 }
 .switch-surface {
 	position: absolute;
@@ -73,7 +73,7 @@
 	--light-color-day: var(--field-day);
 	background-image: var(--light-gradient);
 	backdrop-filter: var(--field-frost);
-	box-shadow: var(--cove-shadow);
+	box-shadow: var(--inset-shadow);
 	transition: box-shadow var(--settle);
 }
 .switch-input {
@@ -98,7 +98,7 @@
 	inset: 0;
 	--knob-start: 4px;
 	--knob-end: calc(100% - 18px);
-	clip-path: inset(4px var(--knob-end) 4px var(--knob-start) round calc(var(--cove-radius) - 3px));
+	clip-path: inset(4px var(--knob-end) 4px var(--knob-start) round calc(var(--inset-radius) - 3px));
 	--light-color-night: var(--thumb-night);
 	--light-color-day: var(--thumb-day);
 	background: var(--light-gradient);

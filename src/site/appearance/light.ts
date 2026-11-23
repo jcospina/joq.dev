@@ -1,5 +1,5 @@
 import { lightKey, readPreference, writePreference } from "../preferences";
-import { lightConfig } from "./design-config";
+import { lightConfig } from "./light-config";
 import { paletteAt } from "./palette";
 
 interface LightControl {

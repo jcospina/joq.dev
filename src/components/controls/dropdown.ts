@@ -1,4 +1,4 @@
-class CoveDropdown extends HTMLElement {
+class GlassDropdown extends HTMLElement {
 	#connection?: AbortController;
 
 	connectedCallback() {
@@ -21,4 +21,4 @@ class CoveDropdown extends HTMLElement {
 	}
 }
 
-customElements.define("cove-dropdown", CoveDropdown);
+customElements.define("glass-dropdown", GlassDropdown);

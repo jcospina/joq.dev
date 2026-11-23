@@ -32,4 +32,6 @@ export interface DesktopOptions {
 	onActiveChange?(app: AppDefinition | undefined): void;
 	/** Opt in only when this desktop owns the page URL. Defaults to false. */
 	history?: boolean;
+	/** Host query string to retain when navigating between apps. */
+	historySearch?: string;
 }

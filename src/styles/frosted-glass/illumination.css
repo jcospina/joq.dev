@@ -1,0 +1,47 @@
+.frosted-glass {
+	--light-edge: 0.5px;
+	--night-radius: -2px;
+	--lit-x: 0px;
+	--lit-y: 0px;
+	--day-ink: var(--paper-day-ink);
+	--night-ink: var(--paper-night-ink);
+}
+/* Resolve the gradient on each painted face so its local coordinates and colors apply. */
+:where([data-lit-ink], [data-lit-surface], [data-lit-scheme]),
+:where([data-lit-surface])::before {
+	--light-color-night: var(--night-ink);
+	--light-color-day: var(--day-ink);
+	--light-gradient: radial-gradient(
+		circle at var(--lit-x) var(--lit-y),
+		var(--light-color-night) calc(var(--night-radius) - var(--light-edge)),
+		var(--light-color-day) calc(var(--night-radius) + var(--light-edge))
+	);
+}
+.frosted-glass * {
+	text-shadow: none;
+	background-origin: border-box;
+	background-repeat: no-repeat;
+}
+.frosted-glass span[data-lit-ink] {
+	display: inline-block;
+	max-width: 100%;
+}
+.frosted-glass [data-lit-ink] {
+	background-image: var(--light-gradient);
+	background-attachment: scroll;
+	background-size: 100% 100%;
+	background-repeat: no-repeat;
+	background-clip: text;
+	-webkit-background-clip: text;
+	color: transparent;
+	-webkit-text-fill-color: transparent;
+}
+/* Native glyphs (especially italic endings) can overhang their advance box.
+   Extend the gradient's paint bounds, not the text's layout width. The light
+   controller samples the padded element, preserving the shared light field. */
+.frosted-glass :is(.dock-label, h1, h2, h3) [data-lit-ink] {
+	padding: 0.16em 0.22em;
+	margin: -0.16em -0.22em;
+	max-width: none;
+	overflow: visible;
+}

@@ -1,64 +1,35 @@
-## UI/UX Experimentation
+# Designing joq.dev
 
-You are the design team; I am the creative director. You research, design and self-critique on your own. I review the working experiment on the live desktop and give visual notes. Don't write reports or briefs.
+The working production UI is the design reference, including decisions already implemented in the current checkout. Before making candidates, open the target in context, use its controls, and read the component, its styles, and the shared pieces it renders. A lock lives in that code. This guide describes how to read it and run an experiment. It needs no edit when a candidate wins.
 
-### The Lab
+## Scope of an experiment
 
-Use the live desktop at `/lab` for every experiment. Put the experiment controls on that desktop and wire them directly to the rendered component. I should be able to choose a candidate, use the real apps, and switch back to the current production baseline in the same workspace.
+Start from the implementation under review, or from the selected candidate when refining it. The request sets the scope. Explore freely within it and inherit the surrounding design from production. Revisit a shared design decision when the request explicitly opens it.
 
-Build a separate preview, comparison page, or lab app only when I explicitly ask for one.
+## What frosted glass means here
 
-Keep a small toggleable **spec panel** in the experiment controls. Include the candidate’s name, its idea in one line, its key decisions (type, palette, material, motion), its references with links, and **what changed from its parent**. That panel is the documentation.
+**You can see what is behind a surface.** The header and dock let the wallpaper's color and broad shapes through. A window has a translucent frame around a more densely frosted content pane. Each samples the desktop beneath it, so the frame can catch the scenery while a line of text has a quieter ground. Judge a surface by moving it over detail or scrolling content behind the bar. Follow the material tokens used by the [window surfaces](src/components/desktop/Window.css).
 
-Scope candidate styles and behavior to the component under study on the lab desktop.
+**The desktop shares one light source.** Move the daylight slider halfway and follow the curved day/night boundary across a window. Glass, lettering, and icon marks respond where that boundary meets them. Daylight pairs cool paper with dark ink. Night pairs dark glass with warm ink and amber accents. The faint sheen that follows the pointer across a frame is a reflection. The slider controls the light field. Use the existing surface and ink treatments so a new element belongs to the same scene. See the [appearance code](src/site/appearance/) and the [illumination controller](src/site/appearance/illumination.ts).
 
-### Two modes: read my note first
+**Glass holds its shape under pressure.** On an inset control, hover brings out the inner wall and its reflected edge. Press deepens the cut, then the light settles back on release. A switch thumb travels in its track. A pane can move as a whole. Keep the face and label steady under the pointer and avoid adding bounce, squash, or elastic recoil to glass. Reuse the relevant [production control](src/components/controls/) to inherit its feedback, keyboard focus, and accessible states.
 
-Every request is one of these two. **If you're unsure which, it's Refine.**
+## Reviewing on the live desktop
 
-**Explore: go wide.**
-For a new experiment, or when I ask for new directions, alternatives or a wildcard.
+Review experiments on the main site. Add `?lab=true` to the page under review to enable them. Scope candidate styles to `html[data-lab]` and mount experiment controls and behavior only in that mode. Removing the flag returns to production on the same page.
 
-- Research real references online first (portfolios, design galleries, type foundries, and sources outside the web: print, packaging, signage, industrial design, old operating systems). Don't design from memory.
-- Produce several (≈8–10) candidates that are genuinely different from each other: different ideas, not one idea in different colors.
-- Range from safe to wild.
-- Try each candidate on the same desktop components and content so the comparison is fair.
+Use a consistent, collapsible review panel built from the site's [shared controls](src/components/controls/). Let me switch between production and the candidates in place while keeping my content, windows, and lighting. Keep candidate names stable. A small spec disclosure names the parent, describes the visible change, and links any reference that informed it.
 
-**Refine: go narrow.**
-For any note about specific candidates or specific aspects ("color and motion only", "push B", "merge A's type with C").
+## Running a round
 
-- **Whatever I didn't mention stays frozen.** Fork the named candidate(s) and change _only_ the aspects I named. Layout, type, material, content and everything else stays identical, so the differences are easy to read.
-- Produce variants (≈8–10) of that one change, ranging from subtle to bold.
-- Don't invent new directions, swap typefaces, or redesign layouts unless asked.
-- The spec panel lists exactly what changed.
+When asked for variations or an experiment, research the open design question online before proposing candidates. Choose sources that can answer it. For a material, study photographs or demonstrations that reveal how it behaves as conditions change (i.e how light behaves on glass). For an interaction, consult relevant UX studies and examine working examples of people doing the task. Look for a specific observation you can test in the current design.
 
-### Do
+Give each candidate a distinct answer to that question. In its spec, link the source and briefly explain which observation shaped the visible or interactive difference. Try the candidates with real content, then share the flagged URL and one line per candidate.
 
-- Make decisions concrete: real typeface names, exact colors, exact values. If a quality can't be pointed to on the page, it isn't there.
-- Give each Explore candidate one memorable signature move, and let everything else support it.
-- Stay within the desktop-and-windows metaphor and the frosted-glass foundation. Find range inside it (different eras, materials and personalities of "desktop").
-- Critique your own work before showing it. Drop anything that looks like a template, would fit someone else's portfolio unchanged, or is nearly identical to another candidate.
-- Test on real content: a long article, a dense list, overlapping windows.
-- Keep one single consistent lab with its controls.
+When a note already specifies the change, apply it directly and verify it in context. Working in lab mode does not by itself call for online research.
 
-### Don't
+## Locking a decision
 
-- Don't default to the "average website": Inter/Roboto headings, Tailwind or Bootstrap blues and slates, purple gradients, blurry gradient blobs, centered hero + three cards, the same rounded card everywhere, emoji as decoration, generic white-10%-blur glass. Use any of these only on purpose.
-- Don't describe with empty adjectives (modern, clean, sleek). Show the decision instead.
-- Don't change more than the note asked for.
-- Show me the working experiment for review.
-- Remove discarded variants from the lab.
+Before promoting a selected candidate, verify the selected change where it will ship. Check keyboard focus, contrast through the day/night transition, reduced motion, reduced transparency, and forced colors as applicable. For app interiors, compare equal pane widths on mobile and in a resized desktop window as described in [AGENTS.md](AGENTS.md).
 
-### How I give notes
-
-Short and visual: _kill_, _keep_, _push_ (more extreme), _pull back_, _more X / less Y_, _merge A + B_, _explore around B_, _only <aspect>_, _wildcard_. Read the note, pick the mode, run the round, and reply with one line per new candidate plus the lab link.
-
-### Lock
-
-When I say **"lock <candidate>"**:
-
-1. Stress-test it: edge-case content, mobile, light/dark, reduced motion, contrast on glass.
-2. Turn it into the system: foundations, design tokens (primitive → semantic → component), and components built from small to large.
-3. Use the production tokens and components as the source of truth for the locked design.
-4. Retire the competing variants for the decision that was locked.
-5. Once every decision in the experiment is locked and the selected work is promoted, reset the lab. Remove the finished experiment’s controls, specs, overrides, and temporary fixtures. The live desktop now uses the promoted production design as its baseline.
+Promote the change to the component that owns it and verify it with the flag removed. A component-specific decision belongs beside that component. Shared decisions belong with the existing material, palette, type, or motion definitions that own them. Retire the competing variants for that decision. When the experiment is fully locked, clear its candidates, specs, overrides, and fixtures and hide the review controls. The next round starts from the promoted code.

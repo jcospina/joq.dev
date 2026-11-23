@@ -1,12 +1,4 @@
-import {
-	day,
-	dusk,
-	groundStops,
-	lightConfig,
-	night,
-	nightPaperLine,
-	sunset,
-} from "./design-config";
+import { day, dusk, groundStops, ink, night, nightPaperLine, sunset } from "./palette-colors";
 
 type Color = [number, number, number];
 
@@ -62,7 +54,6 @@ export function paletteAt(value: number) {
 		mix(parseColor(dusk[surface]), parseColor(night[surface]), cool);
 	const paper = nightSide("paper");
 	const accent = nightSide("accent");
-	const { ink } = lightConfig;
 	return {
 		ground: groundAt(t),
 		"ground-day": day.ground,

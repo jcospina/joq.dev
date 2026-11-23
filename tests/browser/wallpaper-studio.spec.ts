@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { expect, type Page, test } from "@playwright/test";
 
-import { charts, inkChannels } from "../../src/apps/wallpaper/controls";
+import { charts, inkChannels } from "../../src/apps/wallpaper/studio/controls";
 import { selectAnotherPalette } from "./palette";
 
 const art = async (page: Page) =>
@@ -35,6 +35,9 @@ test("studio uses the desktop window lifecycle and edits the wallpaper beneath t
 	const win = page.locator("#desktop .window-wallpaper");
 	await expect(win).toHaveAttribute("data-client-state", "ready");
 	await expect(page).toHaveURL(studioRoute);
+	const command = page.locator("[data-app-slot]").getByRole("button", { name: "New seed" });
+	await expect(command).toHaveCSS("border-width", "0px");
+	await expect(command).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 	expect(await art(page)).toBe(original);
 	expect(await strip()).toEqual(glass);
 	await expect(win.locator("input[type=range]")).toHaveCount(0);
@@ -184,4 +187,38 @@ test("pouring each ink increases its displayed share and matching mixture bar", 
 		const bar = studio.locator(`[data-ink-share="${key}"]`);
 		expect(await bar.evaluate((el: HTMLElement) => el.style.width)).toBe(share);
 	}
+});
+
+test("switching from Reader to Studio and back hands commands to the active window", async ({
+	page,
+}) => {
+	await page.goto("/blog/reading-the-moon/");
+	const toolbar = page.locator("[data-app-slot]");
+	const sage = toolbar.getByRole("button", { name: "Sage tone" });
+	await sage.click();
+	await page.locator('.desktop-dock [data-open="/wallpaper-studio/"]').click();
+	const undo = toolbar.getByRole("button", { name: "Undo" });
+	await expect(undo).toBeDisabled();
+	await expect(sage).toHaveCount(0);
+	const original = await art(page);
+	await toolbar.getByRole("button", { name: "New seed" }).click();
+	await expect.poll(() => art(page)).not.toBe(original);
+	await undo.click();
+	await expect.poll(() => art(page)).toBe(original);
+	await expect(undo).toBeDisabled();
+
+	await page.keyboard.press("F6");
+	await page.locator(".window-article [data-maximize]").click();
+	await page.setViewportSize({ width: 1050, height: 820 });
+	await toolbar.getByRole("button", { name: "Reading settings" }).click();
+	const sheet = page.locator(".window-article .page-sheet");
+	await expect(sheet).toBeVisible();
+	await page.keyboard.press("F6");
+	await expect(sheet).toBeHidden();
+	await expect(undo).toBeVisible();
+	await page.locator(".window-wallpaper [data-close]").click();
+	await expect(undo).toHaveCount(0);
+	await expect(sage).toHaveAttribute("aria-pressed", "true");
+	await toolbar.getByRole("button", { name: "Paper tone" }).click();
+	await expect(page.locator(".window-article")).toHaveAttribute("data-tone", "paper");
 });

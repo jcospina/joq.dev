@@ -8,7 +8,7 @@ test("an HTTP 404 opens a desktop window and participates in window history", as
 	const statusWindow = page.getByRole("region").and(page.locator(".window-not-found"));
 	await expect(statusWindow.getByRole("heading", { level: 1 })).toHaveAccessibleName(/\S/);
 	await expect(statusWindow.locator("[data-code]")).toHaveAttribute("data-code", "404");
-	await expect(page.locator('.tide-dock [data-open="/status/404/"]')).toHaveCount(0);
+	await expect(page.locator('.desktop-dock [data-open="/status/404/"]')).toHaveCount(0);
 	await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
 
 	const maximize = statusWindow.locator("[data-maximize]");

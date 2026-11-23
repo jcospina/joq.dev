@@ -1,0 +1,42 @@
+---
+import { palettes } from "../../../site/wallpaper/palettes";
+import { inkChannels } from "./controls";
+---
+
+<section
+	class="ink-table"
+	data-lit-scheme
+	aria-label="Ink Table"
+>
+	<div class="ink-wells">
+		{inkChannels.map(({ key, label }) => (
+			<button type="button" data-pour={key} aria-label={`Pour ${label} ink`}>
+				<i aria-hidden="true"></i>
+				<output data-lit-scheme></output>
+			</button>
+		))}
+	</div>
+	<div class="ink-stock">
+		<fieldset
+			class="ink-palettes"
+			aria-label="Ink palettes"
+		>
+			{palettes.map((p, i) => (
+				<button
+					type="button"
+					data-palette={i}
+					aria-label={`${p.name} palette`}
+					style={`--chip-a:${p.primary};--chip-b:${p.secondary};--chip-c:${p.base[0]}`}
+				>
+					<i></i>
+				</button>
+			))}
+		</fieldset>
+		<div
+			class="ink-mixture"
+			aria-hidden="true"
+		>
+			{inkChannels.map(({ key }) => <i data-ink-share={key}></i>)}
+		</div>
+	</div>
+</section>

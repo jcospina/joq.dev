@@ -2,10 +2,11 @@ import { mountApp } from "../../apps/mount-app";
 import { createDesktop, createHTMLLoader } from "../../lib/desktop/browser";
 import { mountIllumination } from "../appearance/illumination";
 import { query } from "../dom";
+import { keepLabLinks } from "../lab";
 import { registry, updateMetadata } from "../page";
 import { mountWallpaper } from "../wallpaper/live";
 import { mountAppContext } from "./app-context";
-import { mountAfterglow } from "./appearance/afterglow";
+import { mountFrameSheen } from "./appearance/frame-sheen";
 import { mountLightSlider } from "./appearance/light-slider";
 import { mountWindowMotion } from "./appearance/window-motion";
 import { mountClock } from "./clock";
@@ -13,39 +14,42 @@ import { mountDock } from "./dock";
 import { layoutKey, windowPreferences } from "./preferences";
 
 export function mount(world: HTMLElement, area: HTMLElement) {
-	const ownsNavigation = !area.hasAttribute("data-workspace");
 	const motion = mountWindowMotion(world);
 	const initialPath = area.dataset.initialPath;
-	const requestedPath =
-		(ownsNavigation && location.pathname !== "/") || location.pathname === initialPath
-			? initialPath
-			: undefined;
+	const requestedPath = location.pathname === "/" ? undefined : initialPath;
 	const wallpaper = world.querySelector<HTMLCanvasElement>("[data-default-wallpaper]");
 	const stopWallpaper = wallpaper && mountWallpaper(wallpaper);
+	const context = mountAppContext(world);
+	const preferences = windowPreferences(layoutKey, (path) => registry.has(path), requestedPath);
 	const desktop = createDesktop({
-		...windowPreferences(layoutKey(!ownsNavigation), (path) => registry.has(path), requestedPath),
+		...preferences,
+		onStateChange(state) {
+			context.activate(state.active);
+			preferences.onStateChange(state);
+		},
 		animateWindow: motion.animateWindow,
 		root: world,
 		desktop: area,
 		tasks: query("#tasks"),
-		focusFallback: world.querySelector<HTMLElement>(".tide-dock [data-open]") ?? area,
+		focusFallback: world.querySelector<HTMLElement>(".desktop-dock [data-open]") ?? area,
 		status: query("#desktop-status"),
 		apps: [...registry.values()],
 		...(initialPath === undefined ? {} : { initialPath }),
 		initialWindow: query("[data-window]", area),
 		windowTemplate: query<HTMLTemplateElement>("#window-template"),
 		errorTemplate: query<HTMLTemplateElement>("#window-error-template"),
-		history: ownsNavigation,
+		history: true,
+		historySearch: document.documentElement.hasAttribute("data-lab") ? "?lab=true" : "",
 		load: createHTMLLoader(document),
-		...(ownsNavigation
-			? {
-					onActiveChange: (app: { path: string } | undefined) =>
-						updateMetadata(app && registry.get(app.path)),
-				}
-			: {}),
+		onActiveChange: (app) => updateMetadata(app && registry.get(app.path)),
 		mount: (node, app) => {
+			keepLabLinks(node);
 			const resource = registry.get(app.path);
-			return resource && mountApp(node, resource);
+			const id = node.dataset.instance;
+			if (id && resource) {
+				return mountApp(node, resource, (toolbar) => context.register(id, resource.title, toolbar));
+			}
+			return undefined;
 		},
 	});
 	return mountEffects(world, motion, desktop, stopWallpaper);
@@ -59,9 +63,8 @@ function mountEffects(
 ) {
 	const cleanups: Array<() => void> = [
 		motion.destroy,
-		mountAppContext(world),
 		mountLightSlider(world),
-		mountAfterglow(world),
+		mountFrameSheen(world),
 		mountDock(world, desktop),
 		mountClock(query<HTMLTimeElement>("#clock", world)),
 	];

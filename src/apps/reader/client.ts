@@ -1,7 +1,9 @@
-import { bindContents } from "./contents";
-import { bindReadingControls } from "./reading-controls";
-import { bindWaypoints } from "./waypoints";
-import { bindReaderWindowActions } from "./window-actions";
+import { observeAppLayout } from "../../site/app-layout";
+import { bindReaderWindowActions } from "../../site/desktop/reader-frame";
+import { query } from "../../site/dom";
+import { bindReadingControls } from "./controls/reading-controls";
+import { bindContents } from "./navigation/contents";
+import { bindWaypoints } from "./navigation/waypoints";
 
 // Register only reader surfaces; the desktop already owns the slider, scroll
 // tracking and window-relative geometry for this light field.
@@ -20,9 +22,21 @@ function bindArticleLight(reader: HTMLElement) {
 export function mount(node: HTMLElement) {
 	bindArticleLight(node);
 	const controller = new AbortController();
-	bindContents(node, controller.signal);
+	const layoutContents = bindContents(node, controller.signal);
 	bindReaderWindowActions(node, controller.signal);
-	bindReadingControls(node, controller.signal);
+	const controls = bindReadingControls(node, controller.signal);
 	bindWaypoints(node, controller.signal);
-	return () => controller.abort();
+	const stopLayout = observeAppLayout(query(".article-document", node), (mobile) => {
+		node.dataset.spread = mobile ? "compact" : "wide";
+		layoutContents?.(mobile);
+		controls.place();
+	});
+	return {
+		mountToolbar: controls.mountToolbar,
+		destroy() {
+			stopLayout();
+			controller.abort();
+			delete node.dataset.spread;
+		},
+	};
 }

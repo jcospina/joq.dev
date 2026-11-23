@@ -1,0 +1,20 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import "./ChoiceOption.css";
+
+type Props = HTMLAttributes<"button"> & { as?: "button" | "label" };
+const { as: Tag = "button", class: className, ...attributes } = Astro.props;
+---
+
+<Tag
+	type={Tag === "button" ? "button" : undefined}
+	class:list={["choice-option", className]}
+	data-choice-option
+	{...attributes}
+>
+	<slot />
+	<i
+		data-choice-face
+		aria-hidden="true"
+	></i>
+</Tag>

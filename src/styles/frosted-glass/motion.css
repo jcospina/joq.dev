@@ -1,0 +1,14 @@
+.frosted-glass {
+	--inset-settle: 140ms ease-out;
+	--inset-engage: 80ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation: none !important;
+		transition: none !important;
+		scroll-behavior: auto !important;
+	}
+}

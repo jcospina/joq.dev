@@ -110,7 +110,8 @@ export class Desktop {
 	#save(push = false, preserveUrl = false) {
 		const { history, location } = this.window;
 		if (this.useHistory && push) {
-			const url = preserveUrl ? location.href : (this.active()?.path ?? "/");
+			const path = this.active()?.path ?? "/";
+			const url = preserveUrl ? location.href : path + (this.options.historySearch ?? "");
 			history.pushState(this.historyData(), "", url);
 		} else if (this.useHistory) {
 			history.replaceState(this.historyData(), "", location.href);

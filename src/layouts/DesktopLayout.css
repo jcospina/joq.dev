@@ -1,8 +1,4 @@
-@import "../styles/typography.css";
-@import "../styles/desktop/theme.css";
-@import "../styles/desktop/base.css";
-@import "../styles/desktop/materials.css";
-@import "../styles/desktop/accessibility.css";
+@import "../styles/frosted-glass/index.css";
 
 #experience {
 	position: relative;
@@ -12,20 +8,18 @@
 }
 .skip:focus {
 	position: fixed;
-	top: var(--ag-space-1);
-	left: var(--ag-space-1);
+	top: var(--space-1);
+	left: var(--space-1);
 	z-index: 100;
-	padding: var(--ag-space-4);
+	padding: var(--space-4);
 	background: #fff;
-	color: var(--page-ink);
+	color: var(--paper-day-ink);
 }
 .world {
 	height: 100%;
 	position: relative;
 	overflow: hidden;
-	color: var(--ink);
 	background: var(--ground);
-	--focus: var(--accent);
 }
 .desktop {
 	position: absolute;
@@ -72,17 +66,17 @@ html[data-desktop-start="restore"],
 }
 @media (max-width: 700px), (max-height: 600px) {
 	/* Fit the workspace between the menu bar and dock when screen space is tight. */
-	:is(.desktop-ready, [data-desktop-start]) .tidepool {
+	:is(.desktop-ready, [data-desktop-start]) .frosted-glass {
 		display: grid;
 		grid-template-rows: auto minmax(0, 1fr) auto;
 	}
-	:is(.desktop-ready, [data-desktop-start]) .tidepool > .desktop {
+	:is(.desktop-ready, [data-desktop-start]) .frosted-glass > .desktop {
 		position: relative;
 		inset: auto;
 	}
 }
 /* Reserve the bars' final layout while the client sets their contents and lighting. */
-html[data-desktop-start]:not(.desktop-ready) :is(.world-bar, .tide-dock),
+html[data-desktop-start]:not(.desktop-ready) :is(.world-bar, .desktop-dock),
 html[data-desktop-start="restore"]:not(.desktop-ready) .world {
 	visibility: hidden;
 }
@@ -111,7 +105,7 @@ html:not(.desktop-ready, [data-desktop-start]) {
 		margin: auto;
 		animation: none;
 	}
-	:is(.world-bar, .tide-dock, .window-actions, [data-resize]) {
+	:is(.desktop-dock, .window-actions, [data-resize]) {
 		display: none;
 	}
 }
@@ -146,13 +140,13 @@ html:not(.desktop-ready, [data-desktop-start]) {
 	}
 	.desktop-wallpaper,
 	.world-bar,
-	.tide-dock,
+	.desktop-dock,
 	.window-actions,
 	[data-resize] {
 		display: none !important;
 	}
-	.tidepool [data-lit-ink],
-	.tidepool textarea {
+	.frosted-glass [data-lit-ink],
+	.frosted-glass textarea {
 		color: black !important;
 		-webkit-text-fill-color: black !important;
 		background-image: none !important;

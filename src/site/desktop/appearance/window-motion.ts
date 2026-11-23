@@ -1,6 +1,16 @@
 import type { WindowChange } from "../../../lib/desktop/browser";
 
-import { centeredRetreat, springLift } from "./design-config";
+const springLift = {
+	duration: 560,
+	easing: "cubic-bezier(.2,.9,.3,1)",
+	startY: 100,
+	startScale: 0.78,
+	peakY: -12,
+	peakScale: 1.025,
+	peakOffset: 0.68,
+} as const;
+
+const centeredRetreat = { duration: 150, scale: 0.8 } as const;
 
 const openFrames: Keyframe[] = [
 	{ transform: `translateY(${springLift.startY}px) scale(${springLift.startScale})` },

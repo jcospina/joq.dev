@@ -1,8 +1,8 @@
 ---
 import "./Dock.css";
 import { apps } from "../../apps/catalog";
-import Button from "../controls/Button.astro";
-import Typography from "../Typography.astro";
+import ChoiceOption from "../controls/ChoiceOption.astro";
+import SingleSelect from "../controls/SingleSelect.astro";
 import Icon from "./Icon.astro";
 
 const destinations = apps.filter((app) => app.launcher);
@@ -18,27 +18,30 @@ const destinations = apps.filter((app) => app.launcher);
 ></button>
 <nav
 	id="desktop-dock"
-	class="tide-dock"
+	class="desktop-dock glass-frame glass-bar"
+	data-lit-surface
 	data-shell-only="desktop"
 	aria-label="Dock"
 >
-	<div class="dock-destinations">
+	<SingleSelect
+		class="dock-destinations"
+		state="aria-current"
+	>
 		{destinations.map((app) => (
-			<Button
-				intent="quiet"
-				size="md"
-				type="button"
+			<ChoiceOption
+				data-lit-scheme
 				class="dock-app"
 				data-app={app.id}
 				data-name={app.title}
+				title={app.title}
 				data-open={app.path}
 				aria-label={`Open ${app.title}`}
 			>
-				<Icon name={app.icon} />
-				<Typography as="span" variant="md" weight="medium" class="dock-label">
+				<Icon name={app.icon} data-choice-icon />
+				<span class="dock-label" data-choice-label>
 					{app.title}
-				</Typography>
-			</Button>
+				</span>
+			</ChoiceOption>
 		))}
-	</div>
+	</SingleSelect>
 </nav>

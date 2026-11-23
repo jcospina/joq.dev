@@ -1,0 +1,14 @@
+.choice-group {
+	--choice-unit: calc(var(--choice-height, 2rem) / 2);
+	--choice-ring: inset 0 0 0 1px color-mix(in srgb, currentColor 32%, transparent);
+	gap: calc(0.2 * var(--choice-unit));
+	display: flex;
+	align-items: center;
+	isolation: isolate;
+}
+@container app (width <= 1024px) {
+	.choice-group[data-mobile-layout="wrap"] {
+		--choice-label-display: inline;
+		flex-wrap: wrap;
+	}
+}

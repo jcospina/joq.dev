@@ -1,0 +1,60 @@
+---
+import ChoiceOption from "../../../components/controls/ChoiceOption.astro";
+import CommandButton from "../../../components/controls/CommandButton.astro";
+import SingleSelect from "../../../components/controls/SingleSelect.astro";
+import SizeLadder from "./SizeLadder.astro";
+
+const { group } = Astro.props;
+const tones = ["Paper", "Sepia", "Sage", "Night"];
+---
+
+<div
+	class="reader-corner"
+	hidden
+>
+	<div
+		class="page-commands"
+		data-lit-scheme
+	>
+		<SingleSelect
+			class="direct-tools"
+			data-mobile-layout="wrap"
+			state="aria-pressed"
+			role="toolbar"
+			aria-label="Paper tone"
+		>
+			{tones.map((tone) => (
+				<ChoiceOption data-quick-tone={tone.toLowerCase()} aria-label={`${tone} tone`} title={tone}>
+					<i data-choice-icon data-swatch={tone.toLowerCase()} aria-hidden="true"></i>
+					<span data-choice-label aria-hidden="true">
+						{tone}
+					</span>
+				</ChoiceOption>
+			))}
+		</SingleSelect>
+		<CommandButton
+			class="page-key reader-pill"
+			aria-label="Reading settings"
+			title="Reading settings"
+			aria-expanded="false"
+		>
+			<span
+				class="type-mark"
+				aria-hidden="true"
+				>Aa</span
+			><i
+				class="corner-dot"
+				aria-hidden="true"
+			></i>
+		</CommandButton>
+	</div>
+</div>
+<section
+	class="page-sheet reader-flyout"
+	aria-label="Reading settings"
+	data-lit-scheme
+	popover
+>
+	<h3>Reading settings</h3>
+	<SizeLadder group={group} />
+</section>

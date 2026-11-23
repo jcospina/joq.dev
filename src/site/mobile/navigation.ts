@@ -3,6 +3,7 @@ import type { AppDefinition } from "../../apps/types";
 import { createHTMLLoader } from "../../lib/desktop/browser/html-loader";
 import { query } from "../dom";
 
+import { keepLabLinks } from "../lab";
 import { currentLink } from "./current-link";
 import { bindPageNavigation, type PageVisit, restoreScroll } from "./history";
 
@@ -60,6 +61,7 @@ export function mountMobileNavigation(
 		signal.throwIfAborted();
 		const scrollTop = visit.commit(query("[data-window]", area));
 		dispose?.();
+		keepLabLinks(next);
 		area.replaceChildren(next);
 		delete area.dataset.desktopOnly;
 		area.dataset.initialPath = app.path;

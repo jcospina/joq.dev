@@ -108,7 +108,7 @@ test("opening and closing a published article brings the reader back to the Blog
 	page,
 }) => {
 	await page.goto("/");
-	await page.locator('.tide-dock [data-open="/blog/"]').click();
+	await page.locator('.desktop-dock [data-open="/blog/"]').click();
 	const listing = page.getByRole("link", { name: "Reading the Moon in shadow" });
 	await expect(listing.locator("img")).toBeVisible();
 	await listing.click();
@@ -125,6 +125,7 @@ test("the focused app owns the single topbar across focus and maximize", async (
 	await page.goto(articlePath);
 	const sample = reader(page);
 	const bar = page.locator(".world-bar");
+	await expect(bar.locator("[data-app-name]")).toHaveText("Reading the Moon in shadow");
 	await bar.getByRole("button", { name: "Sage tone" }).click();
 	await expect(sample).toHaveAttribute("data-tone", "sage");
 	await sample.locator("[data-maximize]").click();
@@ -134,7 +135,7 @@ test("the focused app owns the single topbar across focus and maximize", async (
 	await expect(restore).toHaveAccessibleName(/Restore/);
 	await expect(restore).toBeVisible();
 	await page.locator(".dock-reveal").hover();
-	await page.locator('.tide-dock [data-open="/blog/"]').click();
+	await page.locator('.desktop-dock [data-open="/blog/"]').click();
 	await expect(bar.locator("[data-app-name]")).toHaveText("Blog");
 	await expect(bar.locator(".page-commands")).toHaveCount(0);
 	await expect(bar.locator("[data-app-slot]")).toBeEmpty();
@@ -145,7 +146,7 @@ test("the focused app owns the single topbar across focus and maximize", async (
 	await expect(sample.locator("[data-drag]")).toBeVisible();
 });
 
-test("maximized reader controls scroll out with the cover and reappear in the pinned contents", async ({
+test("maximized reader controls stay pinned to the frame while the article scrolls", async ({
 	page,
 }) => {
 	await page.goto(articlePath);
@@ -154,14 +155,16 @@ test("maximized reader controls scroll out with the cover and reappear in the pi
 	await expect
 		.poll(() => sample.boundingBox())
 		.toMatchObject({ x: 0, y: 0, width: 1440, height: 900 });
-	const cover = sample.locator(".opening-kicker .window-actions");
-	const tags = await sample.locator(".article-tags").boundingBox();
-	const controls = await cover.boundingBox();
-	if (!tags || !controls) {
-		throw new Error("Missing cover tags or controls");
+	const tab = sample.locator(":scope > .window-actions");
+	const controls = await tab.boundingBox();
+	if (!controls) {
+		throw new Error("Missing reader frame tab");
 	}
-	expect(controls.x).toBeCloseTo(tags.x);
-	expect(controls.y + controls.height).toBeLessThan(tags.y);
+	expect(controls.x).toBe(0);
+	expect(controls.y).toBe(
+		await page.locator(".world-bar").evaluate((bar) => bar.getBoundingClientRect().bottom + 4),
+	);
+	await expect(tab).toHaveCSS("padding", "3px 7px 3px 5px");
 	const outline = sample.locator(".article-outline");
 	expect((await outline.locator(":scope > span").boundingBox())?.x).toBe(
 		(await outline.boundingBox())?.x,
@@ -177,31 +180,14 @@ test("maximized reader controls scroll out with the cover and reappear in the pi
 	const [left, center, right] = columns;
 	expect(left).toBe(right);
 	expect(center).toBeGreaterThan(columns.reduce((total, width) => total + width, 0) * 0.69);
-	await expect(cover).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-	await expect(cover.locator("[data-maximize]")).toBeVisible();
+	await page.setViewportSize({ width: 1025, height: 800 });
 	const scroll = sample.locator(".article-scroll");
-	await page.mouse.move(720, 450);
-	await page.mouse.wheel(0, 40);
-	await expect.poll(() => scroll.evaluate((el) => el.scrollTop)).toBe(40);
-	await expect.poll(async () => (await cover.boundingBox())?.y).toBeCloseTo(controls.y - 40);
-	await page.mouse.wheel(0, 200);
-	await expect(cover).not.toBeInViewport();
-	const railActions = outline.locator(".window-actions");
-	await expect(railActions).toHaveCount(0);
-
-	await page.mouse.wheel(0, 1000);
-	await expect(railActions).toBeInViewport();
-	await expect(cover).toHaveCount(0);
-	const caption = await outline.locator(":scope > span > [data-lit-ink]").boundingBox();
-	const buttons = await railActions.boundingBox();
-	expect(caption && buttons && caption.x >= buttons.x + buttons.width).toBe(true);
-	expect(caption?.height).toBeLessThan(20);
-
-	await page.mouse.wheel(0, -1400);
-	await expect(cover).toBeInViewport();
-	await expect(railActions).toHaveCount(0);
-	await page.mouse.wheel(0, 1200);
-	await railActions.locator("[data-maximize]").click();
+	await scroll.evaluate((el) => {
+		el.scrollTop = 1200;
+	});
+	await expect.poll(() => tab.boundingBox()).toEqual(controls);
+	expect((await outline.boundingBox())?.y).toBeGreaterThan(controls.y + controls.height);
+	await tab.locator("[data-maximize]").click();
 	await expect(sample.locator("[data-drag] [data-maximize]")).toBeVisible();
 	await expect(sample.locator("[data-drag]")).toHaveCSS("position", "relative");
 });
@@ -222,7 +208,7 @@ test("changing viewport moves the same size controls, with the scrollbar at the 
 				.evaluate((el) => Math.abs(el.getBoundingClientRect().right - innerWidth)),
 		)
 		.toBeLessThan(1);
-	await page.setViewportSize({ width: 900, height: 820 });
+	await page.setViewportSize({ width: 1050, height: 820 });
 	await page.getByRole("button", { name: "Reading settings" }).click();
 	const sheet = sample.locator(".page-sheet");
 	await expect(sheet.locator("[data-quick-tone],select")).toHaveCount(0);
@@ -234,11 +220,40 @@ test("changing viewport moves the same size controls, with the scrollbar at the 
 	await expect(sheet).toBeHidden();
 	await expect(sample).toHaveAttribute("data-tone", "sepia");
 	await page.locator(".dock-reveal").hover();
-	await page.locator('.tide-dock [data-open="/blog/"]').click();
+	await page.locator('.desktop-dock [data-open="/blog/"]').click();
 	const blog = page.locator(".window-writing.active");
 	await blog.locator("[data-maximize]").click();
 	await blog.locator(".window-actions [data-close]").click();
 	await expect(sample).toHaveClass(/active/);
+});
+
+test("the mobile reader uses an extra-small Contents pill through 1024px", async ({ page }) => {
+	await page.setViewportSize({ width: 1024, height: 844 });
+	await page.goto(articlePath);
+	const sample = reader(page);
+	await expect(sample).toHaveAttribute("data-spread", "compact");
+	const settings = sample.getByRole("button", { name: "Reading settings" });
+	const contents = sample.getByRole("button", { name: "Contents" });
+	const copy = await sample.locator(".opening-copy").boundingBox();
+	const hero = await sample.locator(".article-hero").boundingBox();
+	expect(copy && hero && copy.y + copy.height <= hero.y).toBe(true);
+	await expect(contents).toHaveCSS("height", "28px");
+	const styles = ["border", "border-radius", "font-family", "background-color"];
+	for (const property of styles) {
+		await expect(contents).toHaveCSS(
+			property,
+			await settings.evaluate((el, key) => getComputedStyle(el).getPropertyValue(key), property),
+		);
+	}
+	await settings.click();
+	await expect(sample.getByRole("button", { name: "Sage tone" })).toBeVisible();
+	await page.keyboard.press("Escape");
+	await contents.click();
+	await expect(sample.locator(".article-outline")).toBeVisible();
+	await page.setViewportSize({ width: 1025, height: 844 });
+	await expect(sample.locator("[data-drag]")).toBeVisible();
+	await expect(sample).toHaveAttribute("data-spread", "compact");
+	await expect(contents).toBeVisible();
 });
 
 test("phone palette pairs swatches with labels and retains settings on Back", async ({ page }) => {
@@ -275,9 +290,11 @@ test("phone palette pairs swatches with labels and retains settings on Back", as
 	await expect(sample.locator(".reader-corner .page-key")).toBeInViewport();
 	await expect(page.locator(".world-bar .page-key")).toHaveCount(0);
 	const selected = sheet.locator(".size-choice:has(:checked)");
-	expect(await selected.evaluate((el) => getComputedStyle(el).boxShadow)).toBe(
+	expect(
+		await selected.locator("[data-choice-face]").evaluate((el) => getComputedStyle(el).boxShadow),
+	).toBe(
 		await sheet
-			.locator("[data-quick-tone][aria-pressed=true]")
+			.locator("[data-quick-tone][aria-pressed=true] [data-choice-face]")
 			.evaluate((el) => getComputedStyle(el).boxShadow),
 	);
 	await page.keyboard.press("Escape");
@@ -325,9 +342,16 @@ test("the contents rail tracks clicks and scrolling in both themes", async ({ pa
 	await expect(nav).toBeInViewport();
 	await page.locator("#daylight").fill("100");
 	await expect(active).toBeVisible();
-	await page.setViewportSize({ width: 390, height: 820 });
-	await expect(page.locator("html")).toHaveClass(/mobile-ready/);
-	await expect(sample).toHaveAttribute("data-spread", "compact");
+	const contents = sample.locator(".article-meta > [data-contents]");
+	for (const width of [1024, 769, 768, 390, 320]) {
+		await page.setViewportSize({ width, height: 820 });
+		await expect(contents).toBeVisible();
+		const rightEdge = (el: Element) => el.getBoundingClientRect().right;
+		const settings = sample.getByRole("button", { name: "Reading settings" });
+		await expect
+			.poll(async () => (await contents.evaluate(rightEdge)) - (await settings.evaluate(rightEdge)))
+			.toBe(0);
+	}
 	await sample.getByRole("button", { name: "Contents" }).click();
 	await expect(links.last()).toBeVisible();
 	await expect(nav).toHaveCSS("background-image", /radial-gradient/);

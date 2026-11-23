@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { expect, type Page, test } from "@playwright/test";
 
+import { legacyLightKey, lightKey } from "../../src/site/preferences";
 import { selectAnotherPalette } from "./palette";
 
 async function wallpaperHash(page: Page) {
@@ -103,4 +104,25 @@ test("blocked storage leaves the desktop usable", async ({ page }) => {
 	await expect(page.locator("#daylight")).toHaveAttribute("aria-valuetext", /60%/);
 	await page.locator('[data-app="wallpaper"]').click();
 	await selectAnotherPalette(page.locator(".window-wallpaper"));
+});
+
+test("a returning visitor's saved light migrates before the desktop mounts", async ({ page }) => {
+	await page.addInitScript(
+		({ legacy }) => {
+			if (!sessionStorage.length) {
+				localStorage.setItem(legacy, "63.5");
+				sessionStorage.setItem("seeded", "true");
+			}
+		},
+		{ legacy: legacyLightKey },
+	);
+	await page.goto("/");
+	await expect(page.locator("html")).toHaveAttribute("data-initial-light", "63.5");
+	await expect(page.locator("#daylight")).toHaveValue("63.5");
+	expect(
+		await page.evaluate(
+			([current, legacy]) => [localStorage.getItem(current), localStorage.getItem(legacy)],
+			[lightKey, legacyLightKey] as const,
+		),
+	).toEqual(["63.5", null]);
 });

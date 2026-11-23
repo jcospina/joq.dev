@@ -14,6 +14,7 @@ export const extensions = [
 	"json",
 	"jsonc",
 	"css",
+	"grit",
 	"html",
 	"md",
 	"yaml",

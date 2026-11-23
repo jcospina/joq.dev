@@ -3,7 +3,10 @@ import "./SiteHeader.css";
 import Typography from "./Typography.astro";
 ---
 
-<header class="world-bar">
+<header
+	class="world-bar glass-frame glass-bar"
+	data-lit-surface
+>
 	<Typography
 		as="a"
 		variant="2xl"
@@ -12,7 +15,7 @@ import Typography from "./Typography.astro";
 		class="wordmark"
 		href="/"
 		aria-label="joq.dev home"
-		>joq<span>~</span></Typography
+		>joq</Typography
 	>
 	<slot />
 </header>

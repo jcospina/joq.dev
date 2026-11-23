@@ -1,0 +1,25 @@
+language css
+
+or {
+	CssMediaAtRuleDeclarator(queries=$queries) where {
+		$queries <: contains CssIdentifier() as $feature where {
+			$feature <: r"(?i)(?:(?:min|max)-)?(?:device-)?(?:width|height|aspect-ratio|orientation|inline-size|block-size)"
+		},
+		register_diagnostic(span=$queries, message="Size app content with @container app (width <= 1024px) or @container app (width > 1024px). Viewport size belongs to the shell.")
+	},
+	CssContainerAtRuleDeclarator() as $head where {
+		not $head <: r"container\s+app\s*\(\s*width\s*(?:<=|>)\s*1024px\s*\)",
+		register_diagnostic(span=$head, message="Use the project app container and its 1024px breakpoint.")
+	},
+	CssRegularDimension() as $dimension where {
+		$dimension <: r"(?i)[0-9.e+-]+[sld]?v(?:w|i|min|max)",
+		register_diagnostic(span=$dimension, message="Use the app pane's inline size (cqi or percentages) for app layout.")
+	},
+	CssClassSelector(name=$class) where {
+		$class <: r"(?:desktop|mobile)-ready",
+		register_diagnostic(span=$class, message="App content must use its pane layout in either shell.")
+	},
+	CssImportAtRule() as $import where {
+		register_diagnostic(span=$import, message="Keep app styles together in View.css. Shared components own their own CSS.")
+	}
+}

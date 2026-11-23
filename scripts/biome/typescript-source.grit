@@ -1,0 +1,5 @@
+language js
+
+file(body=$source) where {
+	register_diagnostic(span=$source, message="Use TypeScript for source modules under src. Rename this file to .ts, .tsx, .mts or .cts.")
+}

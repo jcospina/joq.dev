@@ -1,0 +1,21 @@
+.world button.command-button {
+	font: inherit;
+	color: inherit;
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+	border-radius: 0.3rem;
+	min-height: 2rem;
+	padding: 0.25rem 0.45rem;
+}
+.world button.command-button[data-size="xs"] {
+	min-height: var(--button-height-xs);
+	font-size: var(--type-size-xs);
+}
+.world button.command-button[data-size="sm"] {
+	min-height: var(--button-height-sm);
+	font-size: var(--type-size-sm);
+}
+.world button.command-button:hover {
+	background: color-mix(in srgb, currentColor 8%, transparent);
+}

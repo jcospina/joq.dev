@@ -1,0 +1,31 @@
+---
+import ChoiceOption from "../../../components/controls/ChoiceOption.astro";
+import SingleSelect from "../../../components/controls/SingleSelect.astro";
+import { defaultReadingSize, readingSizes } from "../../../site/reading-sizes";
+
+const { group } = Astro.props;
+---
+
+<SingleSelect
+	class="type-choices"
+	state="radio"
+>
+	<legend>Text size</legend>
+	{readingSizes.map(({ label, variant }, index) => (
+		<ChoiceOption
+			as="label"
+			class="size-choice"
+			style={`--sample-size:${13 + index * 3}px`}
+			title={label}
+		>
+			<input
+				type="radio"
+				name={group}
+				value={variant}
+				aria-label={label}
+				checked={variant === defaultReadingSize.variant}
+			/>
+			<span aria-hidden="true">Aa</span>
+		</ChoiceOption>
+	))}
+</SingleSelect>

@@ -1,22 +1,15 @@
-.tidepool {
-	/* Match the natural width of “About me,” rounded up to the spacing grid. */
-	--dock-app-width: 116px;
-	--dock-app-height: 48px;
+.frosted-glass {
+	--dock-app-height: 3.125rem;
 	--dock-padding: 6px;
-	--dock-track-padding: var(--ag-space-1);
-	--dock-bottom: var(--ag-space-3);
-	--dock-gap: var(--ag-space-2);
-	--dock-radius: calc(var(--dock-app-radius) + var(--dock-padding) + var(--dock-track-padding));
+	--dock-track-padding: var(--space-1);
+	--dock-bottom: var(--space-3);
+	--dock-radius: calc(var(--space-2) + var(--dock-padding) + var(--dock-track-padding));
 	--dock-shadow:
 		inset 0 1px 2px #fff6, inset 1px 0 1px #fff2,
-		inset 0 -1px 1px color-mix(in srgb, var(--ag-amber-300) 26.6667%, transparent),
+		inset 0 -1px 1px color-mix(in srgb, var(--palette-amber-300) 26.6667%, transparent),
 		var(--elevation-window);
-	--dock-app-padding: 0 var(--ag-space-2);
-	--dock-app-gap: var(--ag-space-2);
-	--dock-app-radius: var(--ag-space-2);
-	--dock-app-icon-size: 22px;
 }
-.tidepool .tide-dock {
+.frosted-glass .desktop-dock {
 	position: absolute;
 	z-index: 40;
 	inset: auto auto var(--dock-bottom) 50%;
@@ -29,51 +22,21 @@
 	box-shadow: var(--dock-shadow);
 }
 .dock-destinations {
-	/* Share one stacking context so the selected glass slides beneath every label. */
-	isolation: isolate;
-	display: flex;
-	align-items: center;
+	--choice-height: var(--dock-app-height);
+	--choice-label-display: inline;
+	--day-ink: var(--field-ink-day);
+	--night-ink: var(--field-ink-night);
 	min-width: 0;
-	gap: var(--dock-gap);
 	padding: var(--dock-track-padding);
 	overflow: auto hidden;
 	overscroll-behavior: contain;
 	scrollbar-width: thin;
 	scrollbar-color: var(--line) transparent;
 }
-.tidepool .dock-app.action {
-	isolation: auto;
-	--focus-offset: -3px;
-	--day-surface: transparent;
-	--night-surface: transparent;
-	position: relative;
-	flex: none;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: var(--dock-app-gap);
-	width: max-content;
-	min-width: var(--dock-app-width);
-	height: var(--dock-app-height);
-	padding: var(--dock-app-padding);
-	border: 0;
-	border-radius: var(--dock-app-radius);
-	background-color: transparent;
-	cursor: pointer;
-}
-/* Apply the initial selection before revealing the dock. */
-html:not(.desktop-ready) .tidepool .dock-app {
-	transition: none;
-}
-.tidepool .dock-label {
-	flex: none;
-	position: relative;
-	white-space: nowrap;
-}
-.tidepool .dock-app .app-glyph {
-	flex: none;
-	width: var(--dock-app-icon-size);
-	height: var(--dock-app-icon-size);
+.dock-app:focus-visible {
+	outline: var(--focus-outline);
+	outline-color: var(--field-ink);
+	outline-offset: -3px;
 }
 .dock-app[data-running]::after {
 	content: "";
@@ -90,39 +53,29 @@ html:not(.desktop-ready) .tidepool .dock-app {
 	width: 12px;
 }
 @media (min-width: 1600px) and (min-height: 1000px) {
-	.tidepool {
-		--dock-app-width: 140px;
-		--dock-app-height: 56px;
+	.frosted-glass {
 		--dock-padding: 9px;
 		--dock-bottom: 20px;
-		--dock-app-padding: 0 var(--ag-space-4);
-		--dock-app-icon-size: 28px;
 	}
 }
 @media (max-width: 700px), (max-height: 600px) {
-	.tidepool {
-		--dock-app-width: 104px;
-		--dock-app-height: 44px;
+	.frosted-glass {
 		--dock-padding: 3px;
 		--dock-bottom: max(6px, env(safe-area-inset-bottom));
-		--dock-gap: var(--ag-space-1);
-		--dock-app-padding: 0 var(--ag-space-1);
-		--dock-app-gap: 6px;
-		--dock-app-icon-size: 20px;
 	}
-	.tidepool > .tide-dock {
+	.frosted-glass > .desktop-dock {
 		position: relative;
 		inset: auto;
 		transform: none;
 		justify-self: center;
-		margin-block: var(--ag-space-1) var(--dock-bottom);
+		margin-block: var(--space-1) var(--dock-bottom);
 	}
 }
 .dock-reveal {
 	display: none;
 }
-@media screen and (min-width: 769px) {
-	.tidepool:has(> .desktop > .active.maximized:not([inert])) {
+@media screen and (width > 1024px) {
+	.frosted-glass:has(> .desktop > .active.maximized:not([inert])) {
 		> .dock-reveal {
 			position: absolute;
 			z-index: 39;
@@ -144,41 +97,30 @@ html:not(.desktop-ready) .tidepool .dock-app {
 			box-shadow: inset 0 1px 0 #fff8;
 			backdrop-filter: blur(var(--glass-blur));
 		}
-		> .dock-reveal:is(:hover, :focus-visible, :has(+ .tide-dock:is(:hover, :focus-within)))::after {
+		> .dock-reveal:is(
+				:hover,
+				:focus-visible,
+				:has(+ .desktop-dock:is(:hover, :focus-within))
+			)::after {
 			opacity: 0;
 		}
-		> .tide-dock {
+		> .desktop-dock {
 			position: absolute;
 			inset: auto auto var(--dock-bottom) 50%;
 			margin: 0;
 			transform: translate(-50%, calc(100% + var(--dock-bottom) + 2px));
 			transition: transform 180ms ease-out;
 		}
-		> .dock-reveal:is(:hover, :focus-visible) + .tide-dock,
-		> .tide-dock:is(:hover, :focus-within) {
+		> .dock-reveal:is(:hover, :focus-visible) + .desktop-dock,
+		> .desktop-dock:is(:hover, :focus-within) {
 			transform: translateX(-50%);
 		}
 		/* Keep the gap below the raised dock inside its hover target. */
-		> .tide-dock::after {
+		> .desktop-dock::after {
 			content: "";
 			position: absolute;
 			inset: 100% 0 auto;
 			height: var(--dock-bottom);
 		}
-	}
-}
-@media (max-width: 420px) {
-	.tidepool .dock-app.action {
-		min-width: var(--dock-app-height);
-	}
-}
-@media (max-width: 375px) {
-	.tidepool .dock-app.action {
-		flex-direction: column;
-		gap: 0;
-	}
-	.tidepool .dock-label {
-		font-size: 13px;
-		line-height: 16px;
 	}
 }

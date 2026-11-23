@@ -3,7 +3,7 @@ import { type CDPSession, expect, type Locator, test } from "@playwright/test";
 
 test("the visible wallpaper follows the slider and restores the same drawing", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
-	await page.goto("/lab/");
+	await page.goto("/?lab=true");
 	const wallpaper = page.locator(".desktop-wallpaper");
 	const sample = async () => {
 		await expect(wallpaper).toHaveAttribute("width", "1440");
@@ -49,7 +49,7 @@ test("the live lab uses the production desktop and window material", async ({ pa
 	const media = await page.context().newCDPSession(page);
 	await setTransparency(media, "no-preference");
 	await page.goto("/");
-	const productionChrome = await chrome(page.locator(".tide-dock"));
+	const productionChrome = await chrome(page.locator(".desktop-dock"));
 	const win = page.locator(".window-about");
 	await expect(win).toHaveCSS("backdrop-filter", "blur(5px) saturate(1.5)", { pseudo: "before" });
 	await expect(win).toHaveCSS("clip-path", /shape\(evenodd/, { pseudo: "before" });
@@ -59,7 +59,7 @@ test("the live lab uses the production desktop and window material", async ({ pa
 	await expect(win).toHaveCSS("box-shadow", "none", { pseudo: "after" });
 	for (const side of ["day", "night"]) {
 		await expect(win).toHaveCSS(`--glass-${side}-opacity`, "50%");
-		await expect(page.locator(".tide-dock")).toHaveCSS(
+		await expect(page.locator(".desktop-dock")).toHaveCSS(
 			`--${side}-surface`,
 			await win.evaluate(
 				(el, side) => getComputedStyle(el).getPropertyValue(`--${side}-surface`),
@@ -73,10 +73,10 @@ test("the live lab uses the production desktop and window material", async ({ pa
 	await expect(content).toHaveCSS("box-shadow", /0px 0\.9px 2\.7px -0\.3px inset/);
 	await expect(content).toHaveCSS("margin", "2px 12px 12px");
 
-	const labPath = "/lab/?study=tabler&samples=12";
+	const labPath = "/?lab=true";
 	await page.goto(labPath);
 	const lab = page.getByRole("region", { name: "About me", exact: true });
-	expect(await chrome(page.locator(".world > .tide-dock"))).toEqual(productionChrome);
+	expect(await chrome(page.locator(".world > .desktop-dock"))).toEqual(productionChrome);
 	await expect(lab).toBeVisible();
 	await expect(page.locator("#desktop [data-window]")).toHaveCount(1);
 	await expect(page.getByRole("button", { name: "Open Design lab" })).toHaveCount(0);
@@ -97,8 +97,10 @@ test("the live lab uses the production desktop and window material", async ({ pa
 		"backdrop-filter",
 		"blur(0px) saturate(1.5)",
 	);
-	await page.locator('.world > .tide-dock [data-open="/blog/"]').click();
+	await page.locator('.world > .desktop-dock [data-open="/blog/"]').click();
 	await expect(page.locator(".window-writing")).toBeVisible();
+	await expect(page).toHaveURL("/blog/?lab=true");
+	await page.goBack();
 	await expect(page).toHaveURL(labPath);
 	await expect(lab).toHaveCSS("--glass-night-opacity", "100%");
 });
@@ -119,7 +121,7 @@ test("Blog and article share the reading surface and respect reduced transparenc
 	}
 
 	await page.getByRole("button", { name: "Night tone", exact: true }).click();
-	await page.locator(".tidepool").evaluate((world) => {
+	await page.locator(".frosted-glass").evaluate((world) => {
 		world.style.setProperty("--window-content-opacity", "72%");
 		world.style.setProperty("--window-content-blur", "12px");
 	});
@@ -130,7 +132,7 @@ test("Blog and article share the reading surface and respect reduced transparenc
 	const frame = page.locator(".window-writing");
 	await expect(frame).toHaveCSS("background-image", / \/ 0\.5\).* \/ 0\.5\)/, { pseudo: "before" });
 	await expect(frame).toHaveCSS("backdrop-filter", "blur(5px) saturate(1.5)", { pseudo: "before" });
-	for (const chrome of [page.locator(".world-bar"), page.locator(".tide-dock")]) {
+	for (const chrome of [page.locator(".world-bar"), page.locator(".desktop-dock")]) {
 		await expect(chrome).toHaveCSS("background-image", / \/ 0\.5\).* \/ 0\.5\)/);
 		await expect(chrome).toHaveCSS("backdrop-filter", "blur(5px) saturate(1.25)");
 	}
@@ -156,7 +158,7 @@ test("the untouched lab shows the main desktop wallpaper across viewport sizes",
 }) => {
 	const lab = await context.newPage();
 	await page.goto("/blog/");
-	await lab.goto("/lab/");
+	await lab.goto("/?lab=true");
 	await expect(lab.locator(".lab-reopen")).toHaveCount(0);
 	const desktopArt = page.locator(".desktop-wallpaper");
 	const labArt = lab.locator(".desktop-wallpaper");
@@ -175,7 +177,7 @@ test("the untouched lab shows the main desktop wallpaper across viewport sizes",
 test("Phosphor Duotone follows each app from the dock into its window", async ({ page }) => {
 	await page.goto("/");
 	for (const id of ["about", "writing", "wallpaper"]) {
-		const button = page.locator(`.world > .tide-dock [data-app="${id}"]`);
+		const button = page.locator(`.world > .desktop-dock [data-app="${id}"]`);
 		const title = (await button.locator(".dock-label").textContent())?.trim();
 		if (!title) {
 			throw new Error("Dock app needs a visible label");
@@ -189,3 +191,30 @@ test("Phosphor Duotone follows each app from the dock into its window", async ({
 		await expect(win.locator("[data-drag] > .app-glyph")).toHaveCSS("mask-image", mask);
 	}
 });
+
+for (const width of [390, 1440]) {
+	test(`lab mode follows app navigation at ${width}px and requires an explicit flag`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width, height: 900 });
+		await page.emulateMedia({ reducedMotion: "reduce" });
+		await page.goto("/blog/?lab=true");
+		const html = page.locator("html");
+		await expect(html).toHaveAttribute("data-lab", "");
+		await page.getByRole("link", { name: "Reading the Moon in shadow" }).click();
+		const article = "/blog/reading-the-moon/";
+		await expect(page).toHaveURL(`${article}?lab=true`);
+		await page.reload();
+		await expect(html).toHaveAttribute("data-lab", "");
+		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+			"href",
+			`https://joq.dev${article}`,
+		);
+		await page.goBack();
+		await expect(page).toHaveURL("/blog/?lab=true");
+		await page.goto("/blog/?lab=false");
+		await expect(html).not.toHaveAttribute("data-lab");
+		await page.goto("/blog/");
+		await expect(html).not.toHaveAttribute("data-lab");
+	});
+}
