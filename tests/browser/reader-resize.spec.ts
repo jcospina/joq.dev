@@ -6,7 +6,7 @@ test("resizing the reader switches its cover, outline and settings inside the de
 	await page.goto("/blog/reading-the-moon/");
 	const reader = page.locator(".window-article.active");
 	const pane = reader.locator(".window-content");
-	const handle = reader.locator("[data-resize]");
+	const handle = reader.locator("[data-resize='se']");
 	const contents = reader.getByRole("button", { name: "Contents" });
 	const settings = reader.getByRole("button", { name: "Reading settings" });
 	const outline = reader.locator(".article-outline");
@@ -25,6 +25,8 @@ test("resizing the reader switches its cover, outline and settings inside the de
 		await expect(pane).toHaveCSS("width", `${width}px`);
 	}
 
+	await expect(reader).toHaveAccessibleName("Reading the Moon in shadow");
+	await expect(reader.locator("[data-drag] h2")).toBeHidden();
 	await resizeTo(1024);
 	await expect(reader).toHaveAttribute("data-spread", "compact");
 	await expect(reader.locator(".article-end")).toHaveCSS("display", "grid");

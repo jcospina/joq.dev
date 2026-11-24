@@ -7,9 +7,9 @@ import { keepLabLinks } from "../lab";
 import { currentLink } from "./current-link";
 import { bindPageNavigation, type PageVisit, restoreScroll } from "./history";
 
-function markCurrentPage(nav: HTMLElement, path: string) {
+function markCurrentPage(nav: HTMLElement, app: AppDefinition) {
 	for (const link of nav.querySelectorAll("a")) {
-		const current = currentLink(path, link.pathname);
+		const current = currentLink(app, link.pathname);
 		if (current) {
 			link.setAttribute("aria-current", current);
 		} else {
@@ -66,7 +66,7 @@ export function mountMobileNavigation(
 		delete area.dataset.desktopOnly;
 		area.dataset.initialPath = app.path;
 		dispose = mountApp(next, app);
-		markCurrentPage(nav, app.path);
+		markCurrentPage(nav, app);
 		updateMetadata(app);
 		area.focus({ preventScroll: true });
 		restoreScroll(url, scrollTop);

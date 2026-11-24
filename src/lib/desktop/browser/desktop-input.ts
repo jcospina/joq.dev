@@ -1,4 +1,4 @@
-import { clampRect } from "../core/model";
+import { clampRect, resizeRect } from "../core/model";
 import type { Desktop } from "./desktop";
 import { query } from "./dom";
 import { rect } from "./geometry";
@@ -129,19 +129,16 @@ function keyboardGeometry(api: Desktop, event: KeyboardEvent, target: Element, n
 		return;
 	}
 	event.preventDefault();
-	const next = rect(node);
-	if (moving) {
-		next.x += delta[0];
-		next.y += delta[1];
-	} else {
-		next.width += delta[0];
-		next.height += delta[1];
-	}
+	const start = rect(node);
+	const [dx, dy] = delta;
 	const { clientWidth, clientHeight } = api.options.desktop;
-	api.dispatch(
-		{ type: "geometry", id: win.id, rect: clampRect(next, clientWidth, clientHeight) },
-		false,
-	);
+	const next = moving
+		? clampRect({ ...start, x: start.x + dx, y: start.y + dy }, clientWidth, clientHeight)
+		: resizeRect(start, target.getAttribute("data-resize") || "se", delta, {
+				width: clientWidth,
+				height: clientHeight,
+			});
+	api.dispatch({ type: "geometry", id: win.id, rect: next }, false);
 }
 
 function keydown(api: Desktop, event: KeyboardEvent) {

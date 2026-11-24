@@ -36,3 +36,12 @@ test("rejects missing views, invalid metadata and duplicate resources", async ()
 		]),
 	).rejects.toThrow("duplicate");
 });
+
+test("rejects publishing a resource as both an experiment and a launcher", async () => {
+	await expect(
+		discoverApps(
+			{ "./weather/app.ts": { resources: [{ ...resource, launcher: true, experiment: true }] } },
+			["./weather/View.astro"],
+		),
+	).rejects.toThrow("cannot be both an experiment and a launcher");
+});

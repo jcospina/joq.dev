@@ -1,4 +1,4 @@
-import { clampRect, type Rect } from "../core/model";
+import { clampRect, type Rect, resizeRect } from "../core/model";
 import { paintRect, rect } from "./geometry";
 
 interface Gesture {
@@ -15,26 +15,25 @@ export function startGesture({ event, node, handle, desktop, onCommit, onEnd }: 
 	const start = rect(node);
 	const x = event.clientX,
 		y = event.clientY;
-	const resize = handle.hasAttribute("data-resize");
+	const edge = handle.getAttribute("data-resize");
 	const width = desktop.clientWidth,
 		height = desktop.clientHeight;
 	let latest = start;
 	let frame = 0;
 	let ended = false;
-	if (!resize) {
+	if (edge === null) {
 		node.style.willChange = "transform";
 	}
 	const move = (e: PointerEvent) => {
-		latest = clampRect(
-			resize
-				? { ...start, width: start.width + e.clientX - x, height: start.height + e.clientY - y }
-				: { ...start, x: start.x + e.clientX - x, y: start.y + e.clientY - y },
-			width,
-			height,
-		);
+		const dx = e.clientX - x;
+		const dy = e.clientY - y;
+		latest =
+			edge === null
+				? clampRect({ ...start, x: start.x + dx, y: start.y + dy }, width, height)
+				: resizeRect(start, edge || "se", [dx, dy], { width, height });
 		if (!frame) {
 			frame = requestAnimationFrame(() => {
-				if (resize) {
+				if (edge !== null) {
 					paintRect(node, latest);
 				} else {
 					node.style.transform = `translate(${latest.x - start.x}px, ${latest.y - start.y}px)`;

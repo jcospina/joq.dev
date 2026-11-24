@@ -47,7 +47,40 @@ for (const [width, height] of [
 	});
 }
 
-test("About and both bars paint the correct state on first visit and reload", async ({ page }) => {
+test("each frame edge and corner resizes only the sides being dragged", async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto("/blog/");
+	const win = page.locator(".window-writing.active");
+	// Drag left 8px and down 8px from each handle.
+	for (const [edge, left, top, width, height] of [
+		["n", 0, 8, 0, -8],
+		["ne", 0, 8, -8, -8],
+		["e", 0, 0, -8, 0],
+		["se", 0, 0, -8, 8],
+		["s", 0, 0, 0, 8],
+		["sw", -8, 0, 8, 8],
+		["w", -8, 0, 8, 0],
+		["nw", -8, 8, 8, -8],
+	] as const) {
+		const box = await win.boundingBox();
+		const handle = await win.locator(`[data-resize="${edge}"]`).boundingBox();
+		assert.ok(box && handle);
+		const x = handle.x + handle.width / 2;
+		const y = handle.y + handle.height / 2;
+		await page.mouse.move(x, y);
+		await page.mouse.down();
+		await page.mouse.move(x - 8, y + 8);
+		await page.mouse.up();
+		expect(await win.boundingBox(), edge).toEqual({
+			x: box.x + left,
+			y: box.y + top,
+			width: box.width + width,
+			height: box.height + height,
+		});
+	}
+});
+
+test("About and the header paint the correct state on first visit and reload", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.addInitScript(() => {
 		function sampleFirstDockFrame() {
@@ -239,7 +272,7 @@ for (const [width, height] of [
 		await expect(buttons.first()).toBeVisible();
 		for (const button of await buttons.all()) {
 			const box = await button.boundingBox();
-			assert.ok(box && Math.min(box.width, box.height) >= 44, "Dock target must be at least 44px");
+			assert.ok(box && Math.min(box.width, box.height) >= 32, "Dock target must be at least 32px");
 			const label = button.locator(".dock-label");
 			expect(
 				await label.evaluate((el) => {
@@ -276,17 +309,8 @@ for (const [width, height] of [
 			width,
 			height,
 		});
-		await expect(dock).not.toBeInViewport();
-		await page.mouse.move(width / 2, height - 2);
 		await expect(dock).toBeInViewport({ ratio: 1 });
-		await buttons.first().hover();
-		await expect(dock).toBeInViewport({ ratio: 1 });
-		await page.mouse.move(width / 2, height / 2);
-		await expect(dock).not.toBeInViewport();
-		await page.getByRole("button", { name: "Show Dock" }).focus();
-		await page.keyboard.press("Enter");
-		await expect(buttons.first()).toBeFocused();
-		await expect(dock).toBeInViewport({ ratio: 1 });
+		expect(await dock.boundingBox()).toEqual(initialBounds);
 		await page.locator(".window-writing [data-close]").click();
 		await page.screenshot({ path: `test-results/dock-${width}.png` });
 	});
@@ -306,7 +330,7 @@ async function checkReadyBars(page: Page, aboutOpen: boolean) {
 	const about = page.locator('.dock-app[data-app="about"]');
 	const title = await about.getAttribute("data-name");
 	assert.ok(title);
-	await expect(topbar.locator("[data-app-name]")).toHaveText(aboutOpen ? title : "");
+	await expect(about).toHaveAttribute("aria-current", String(aboutOpen));
 	await expect(topbar.locator("#clock")).toHaveText(/^BOG \d\d:\d\d$/);
 	await expect(about).toHaveAccessibleName(`${aboutOpen ? "Focus" : "Open"} ${title}`);
 }

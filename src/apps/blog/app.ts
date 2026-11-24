@@ -4,12 +4,13 @@ export default {
 	order: 1,
 	resources: [
 		{
-			id: "writing",
+			id: "blog",
 			path: "/blog/",
 			title: "Blog",
 			description: "Writing and field notes by Juan Camilo Ospina.",
 			icon: "writing",
 			launcher: true,
+			showWindowTitle: false,
 		},
 	],
 } satisfies AppModule;

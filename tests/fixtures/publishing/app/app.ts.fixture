@@ -9,5 +9,13 @@ export default {
 			icon: "camera",
 			launcher: true,
 		},
+		{
+			id: "publishing-test-experiment",
+			path: "/publishing-test-experiment/",
+			title: "Counter experiment",
+			description: "Count button presses.",
+			icon: "calculator",
+			experiment: true,
+		},
 	],
 } satisfies AppModule;

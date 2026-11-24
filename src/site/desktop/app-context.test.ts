@@ -8,8 +8,7 @@ afterEach(() => vi.unstubAllGlobals());
 test("a background window finishing its import cannot take the active window’s controls", async () => {
 	vi.stubGlobal("matchMedia", () => new EventTarget());
 	const world = document.createElement("div");
-	world.innerHTML =
-		"<div data-desk-context hidden><span data-app-name></span><div data-app-slot></div></div>";
+	world.innerHTML = "<div data-app-slot></div>";
 	const slot = world.querySelector("[data-app-slot]");
 	const context = mountAppContext(world);
 	const first = Promise.withResolvers<AppClient>();

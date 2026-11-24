@@ -64,19 +64,8 @@ html[data-desktop-start="restore"],
 	filter: sepia(var(--sun-warmth, 0)) invert(calc(0.94 * var(--strand-night)));
 	opacity: calc(1 - 0.84 * var(--light-progress, 0) + 0.84 * var(--strand-night));
 }
-@media (max-width: 700px), (max-height: 600px) {
-	/* Fit the workspace between the menu bar and dock when screen space is tight. */
-	:is(.desktop-ready, [data-desktop-start]) .frosted-glass {
-		display: grid;
-		grid-template-rows: auto minmax(0, 1fr) auto;
-	}
-	:is(.desktop-ready, [data-desktop-start]) .frosted-glass > .desktop {
-		position: relative;
-		inset: auto;
-	}
-}
-/* Reserve the bars' final layout while the client sets their contents and lighting. */
-html[data-desktop-start]:not(.desktop-ready) :is(.world-bar, .desktop-dock),
+/* Reveal the header once the app controls and lighting are ready. */
+html[data-desktop-start]:not(.desktop-ready) .world-bar,
 html[data-desktop-start="restore"]:not(.desktop-ready) .world {
 	visibility: hidden;
 }
@@ -105,7 +94,7 @@ html:not(.desktop-ready, [data-desktop-start]) {
 		margin: auto;
 		animation: none;
 	}
-	:is(.desktop-dock, .window-actions, [data-resize]) {
+	:is(.window-actions, [data-resize]) {
 		display: none;
 	}
 }
@@ -140,7 +129,6 @@ html:not(.desktop-ready, [data-desktop-start]) {
 	}
 	.desktop-wallpaper,
 	.world-bar,
-	.desktop-dock,
 	.window-actions,
 	[data-resize] {
 		display: none !important;

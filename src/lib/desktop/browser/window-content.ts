@@ -1,11 +1,13 @@
 import type { AppDefinition } from "../core/registry";
 import { query } from "./dom";
 
-export function cloneWindow(template: HTMLTemplateElement | undefined, title: string) {
+export function cloneWindow(template: HTMLTemplateElement | undefined, app: AppDefinition) {
 	const node = template?.content.firstElementChild?.cloneNode(true);
 	if (!(node instanceof HTMLElement)) {
 		return;
 	}
+	const { title } = app;
+	node.toggleAttribute("data-hide-window-title", app.showWindowTitle === false);
 	node.classList.add("window");
 	node.dataset.title = title;
 	query("h2", node).textContent = title;
@@ -29,7 +31,7 @@ export function failedWindow(
 	retryLoad: () => void,
 	template?: HTMLTemplateElement,
 ) {
-	const node = cloneWindow(template, app.title) ?? defaultFailure(document, app);
+	const node = cloneWindow(template, app) ?? defaultFailure(document, app);
 	node.dataset.loadError = "";
 	query<HTMLButtonElement>("[data-retry]", node).onclick = retryLoad;
 	query<HTMLAnchorElement>("[data-native]", node).href = app.path;

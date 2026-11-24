@@ -35,6 +35,10 @@ try {
 	}
 
 	run("npm", ["run", "build"]);
+	const index = new JSDOM(readFileSync("dist/experiments/index.html", "utf8")).window.document;
+	assert.ok(index.querySelector('[data-window] a[href="/publishing-test-experiment/"]'));
+	assert.ok(!index.querySelector('[data-window] a[href="/publishing-test-app/"]'));
+	assert.ok(existsSync("dist/publishing-test-experiment/index.html"));
 	const html = readFileSync("dist/blog/publishing-test-article/index.html", "utf8");
 	const document = new JSDOM(html).window.document;
 	assert.equal(document.querySelectorAll("aside.margin-note").length, 2);

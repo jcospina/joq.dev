@@ -1,11 +1,12 @@
 ---
+import type { AppDefinition } from "../../apps/types";
 import Button from "../controls/Button.astro";
 import Typography from "../Typography.astro";
 
 interface Props {
-	title: string;
+	app: AppDefinition;
 }
-const { title } = Astro.props;
+const { app } = Astro.props;
 ---
 
 <section
@@ -19,8 +20,12 @@ const { title } = Astro.props;
 		family="title"
 		weight="semibold"
 	>
-		{title}
+		{app.title}
 	</Typography>
-	<p>Open this page on a larger screen to use {title}.</p>
-	<Button href="/blog/">Read the blog</Button>
+	<p>Open this page on a larger screen to use {app.title}.</p>
+	{app.experiment ? (
+		<Button href="/experiments/">Browse experiments</Button>
+	) : (
+		<Button href="/blog/">Read the blog</Button>
+	)}
 </section>

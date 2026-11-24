@@ -125,7 +125,9 @@ test("the focused app owns the single topbar across focus and maximize", async (
 	await page.goto(articlePath);
 	const sample = reader(page);
 	const bar = page.locator(".world-bar");
-	await expect(bar.locator("[data-app-name]")).toHaveText("Reading the Moon in shadow");
+	await expect(bar.locator("[data-app-slot]")).toHaveAccessibleName(
+		"Reading the Moon in shadow controls",
+	);
 	await bar.getByRole("button", { name: "Sage tone" }).click();
 	await expect(sample).toHaveAttribute("data-tone", "sage");
 	await sample.locator("[data-maximize]").click();
@@ -134,9 +136,8 @@ test("the focused app owns the single topbar across focus and maximize", async (
 	const restore = sample.locator(".window-actions [data-maximize]");
 	await expect(restore).toHaveAccessibleName(/Restore/);
 	await expect(restore).toBeVisible();
-	await page.locator(".dock-reveal").hover();
 	await page.locator('.desktop-dock [data-open="/blog/"]').click();
-	await expect(bar.locator("[data-app-name]")).toHaveText("Blog");
+	await expect(bar.locator('[data-app="writing"]')).toHaveAttribute("aria-current", "true");
 	await expect(bar.locator(".page-commands")).toHaveCount(0);
 	await expect(bar.locator("[data-app-slot]")).toBeEmpty();
 	await page.getByRole("link", { name: "Reading the Moon in shadow" }).click();
@@ -219,7 +220,6 @@ test("changing viewport moves the same size controls, with the scrollbar at the 
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await expect(sheet).toBeHidden();
 	await expect(sample).toHaveAttribute("data-tone", "sepia");
-	await page.locator(".dock-reveal").hover();
 	await page.locator('.desktop-dock [data-open="/blog/"]').click();
 	const blog = page.locator(".window-writing.active");
 	await blog.locator("[data-maximize]").click();

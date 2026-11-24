@@ -17,6 +17,7 @@ function innerStyles(content: Locator) {
 
 for (const [path, contentSelector] of [
 	["/about/", ".about-copy"],
+	["/experiments/", ".experiments-content"],
 	["/blog/", ".writing-content"],
 	["/blog/reading-the-moon/", ".article-opening"],
 	["/status/404/", ".status-content"],

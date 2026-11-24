@@ -8,18 +8,9 @@ import Icon from "./Icon.astro";
 const destinations = apps.filter((app) => app.launcher);
 ---
 
-<button
-	class="dock-reveal"
-	data-lit-scheme
-	data-shell-only="desktop"
-	type="button"
-	aria-label="Show Dock"
-	aria-controls="desktop-dock"
-></button>
 <nav
 	id="desktop-dock"
-	class="desktop-dock glass-frame glass-bar"
-	data-lit-surface
+	class="desktop-dock"
 	data-shell-only="desktop"
 	aria-label="Dock"
 >

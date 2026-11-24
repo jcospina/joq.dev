@@ -1,54 +1,10 @@
-.desk-context[hidden],
-.desk-context [hidden] {
+.desk-page-slot {
+	grid-area: 1 / 2;
+	display: flex;
+	align-items: center;
+	gap: 0.3rem;
+	font: 500 0.8rem / 1.35 var(--font-body);
+}
+.desk-page-slot:empty {
 	display: none;
-}
-@media (width > 1024px) {
-	.desk-context:not([hidden]) {
-		display: flex;
-		align-items: center;
-		gap: 0.35rem;
-		min-width: 0;
-		--title-divider: light-dark(#6a7980, #c6b99e);
-		border-inline-start: 1px solid var(--title-divider);
-		padding-inline-start: 13px;
-		max-width: 44vw;
-		font: 500 0.8rem / 1.35 var(--font-body);
-	}
-	.world-bar:has(.desk-context:not([hidden])) {
-		gap: clamp(0.4rem, 1vw, 1rem);
-	}
-	.desk-context:has(.desk-page-slot:not(:empty)) {
-		/* Leave room for the wordmark and half of the centered app toolbar. */
-		max-width: calc(50vw - 17.5rem);
-	}
-	.app-signature {
-		min-width: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		font: var(--font-weight-semibold) var(--type-size-md) / 1.2 var(--font-title);
-		white-space: nowrap;
-	}
-	.desk-page-slot {
-		position: absolute;
-		left: 50%;
-		transform: translateX(-50%);
-		display: flex;
-		align-items: center;
-		gap: 0.3rem;
-	}
-	.desk-page-slot:empty {
-		display: none;
-	}
-}
-@media (width > 1024px) and (max-width: 1050px) {
-	.desk-context:has(.desk-page-slot:not(:empty)) {
-		max-width: calc(50vw - 13rem);
-	}
-	.world-bar:has(.desk-page-slot [role="toolbar"]) {
-		--slider-width: clamp(35px, 6vw, 70px);
-		gap: 0.3rem;
-	}
-	.world-bar:has(.desk-page-slot [role="toolbar"]) #clock {
-		display: none;
-	}
 }

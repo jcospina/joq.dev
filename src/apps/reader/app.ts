@@ -7,6 +7,7 @@ export default {
 			id: `article-${article.id}`,
 			path: `/blog/${article.id}/`,
 			title: article.data.title,
+			showWindowTitle: false,
 			description: article.data.description,
 			published: article.data.published.toISOString(),
 			contentId: article.id,

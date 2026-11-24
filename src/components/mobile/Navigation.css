@@ -51,3 +51,9 @@
 	opacity: 0;
 	transform: rotate(-75deg) scale(0.6);
 }
+
+@media screen and (width <= 400px) {
+	.mobile-nav {
+		gap: var(--space-2);
+	}
+}

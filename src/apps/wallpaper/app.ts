@@ -9,7 +9,7 @@ export default {
 			title: "Wallpaper Studio",
 			description: "Shape the live desktop wallpaper, mix its colors, and download your image.",
 			icon: "paint-brush",
-			launcher: true,
+			experiment: true,
 			desktopOnly: true,
 		},
 	],

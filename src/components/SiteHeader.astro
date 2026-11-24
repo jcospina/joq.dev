@@ -1,5 +1,8 @@
 ---
 import "./SiteHeader.css";
+import AppContext from "./desktop/AppContext.astro";
+import Dock from "./desktop/Dock.astro";
+import MenuBar from "./desktop/MenuBar.astro";
 import Typography from "./Typography.astro";
 ---
 
@@ -7,15 +10,25 @@ import Typography from "./Typography.astro";
 	class="world-bar glass-frame glass-bar"
 	data-lit-surface
 >
-	<Typography
-		as="a"
-		variant="2xl"
-		family="title"
-		weight="semibold"
-		class="wordmark"
-		href="/"
-		aria-label="joq.dev home"
-		>joq</Typography
-	>
+	<div class="header-navigation">
+		<Typography
+			as="a"
+			variant="2xl"
+			family="title"
+			weight="semibold"
+			class="wordmark"
+			href="/"
+			aria-label="joq.dev home"
+			>joq</Typography
+		>
+		<Dock />
+	</div>
+	<AppContext />
 	<slot />
+	<div
+		class="header-status"
+		data-shell-only="desktop"
+	>
+		<MenuBar />
+	</div>
 </header>

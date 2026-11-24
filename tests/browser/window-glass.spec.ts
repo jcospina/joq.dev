@@ -76,9 +76,10 @@ test("the live lab uses the production desktop and window material", async ({ pa
 	const labPath = "/?lab=true";
 	await page.goto(labPath);
 	const lab = page.getByRole("region", { name: "About me", exact: true });
-	expect(await chrome(page.locator(".world > .desktop-dock"))).toEqual(productionChrome);
+	expect(await chrome(page.locator(".world-bar .desktop-dock"))).toEqual(productionChrome);
 	await expect(lab).toBeVisible();
 	await expect(page.locator("#desktop [data-window]")).toHaveCount(1);
+	await expect(page.locator("#chrome-review-template, .chrome-review")).toHaveCount(0);
 	await expect(page.getByRole("button", { name: "Open Design lab" })).toHaveCount(0);
 	await expect(lab.locator(".window-content")).toHaveCSS("margin", "2px 12px 12px");
 	await expect(lab.locator(".window-content")).toHaveCSS(
@@ -97,7 +98,7 @@ test("the live lab uses the production desktop and window material", async ({ pa
 		"backdrop-filter",
 		"blur(0px) saturate(1.5)",
 	);
-	await page.locator('.world > .desktop-dock [data-open="/blog/"]').click();
+	await page.locator('.world-bar .desktop-dock [data-open="/blog/"]').click();
 	await expect(page.locator(".window-writing")).toBeVisible();
 	await expect(page).toHaveURL("/blog/?lab=true");
 	await page.goBack();
@@ -132,10 +133,9 @@ test("Blog and article share the reading surface and respect reduced transparenc
 	const frame = page.locator(".window-writing");
 	await expect(frame).toHaveCSS("background-image", / \/ 0\.5\).* \/ 0\.5\)/, { pseudo: "before" });
 	await expect(frame).toHaveCSS("backdrop-filter", "blur(5px) saturate(1.5)", { pseudo: "before" });
-	for (const chrome of [page.locator(".world-bar"), page.locator(".desktop-dock")]) {
-		await expect(chrome).toHaveCSS("background-image", / \/ 0\.5\).* \/ 0\.5\)/);
-		await expect(chrome).toHaveCSS("backdrop-filter", "blur(5px) saturate(1.25)");
-	}
+	const header = page.locator(".world-bar");
+	await expect(header).toHaveCSS("background-image", / \/ 0\.5\).* \/ 0\.5\)/);
+	await expect(header).toHaveCSS("backdrop-filter", "blur(5px) saturate(1.25)");
 
 	await setTransparency(media, "reduce");
 	for (const pane of [blog, article]) {
@@ -176,8 +176,8 @@ test("the untouched lab shows the main desktop wallpaper across viewport sizes",
 
 test("Phosphor Duotone follows each app from the dock into its window", async ({ page }) => {
 	await page.goto("/");
-	for (const id of ["about", "writing", "wallpaper"]) {
-		const button = page.locator(`.world > .desktop-dock [data-app="${id}"]`);
+	for (const id of ["about", "writing", "experiments"]) {
+		const button = page.locator(`.world-bar .desktop-dock [data-app="${id}"]`);
 		const title = (await button.locator(".dock-label").textContent())?.trim();
 		if (!title) {
 			throw new Error("Dock app needs a visible label");

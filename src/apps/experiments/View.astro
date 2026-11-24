@@ -1,0 +1,63 @@
+---
+import Icon from "../../components/desktop/Icon.astro";
+import Window from "../../components/desktop/Window.astro";
+import Typography from "../../components/Typography.astro";
+import { apps } from "../catalog";
+import type { AppDefinition } from "../types";
+import wallpaperPrint from "./previews/wallpaper-print.webp";
+import "./View.css";
+
+const { app } = Astro.props as { app: AppDefinition };
+const experiments = apps.filter((resource) => resource.experiment);
+---
+
+<Window
+	id={app.id}
+	title={app.title}
+	icon={app.icon}
+	classes="window-experiments"
+>
+	<div class="experiments-content">
+		<Typography
+			as="h1"
+			variant="3xl"
+			family="title"
+			weight="semibold"
+			>{app.title}</Typography
+		>
+		{experiments.length ? (
+			<nav aria-label="Published experiments">
+				{experiments.map((item) => (
+					<a class="experiment-entry" data-lit-surface href={item.path}>
+						{item.id === "wallpaper" ? (
+							<img
+								class="experiment-preview"
+								src={wallpaperPrint.src}
+								alt=""
+								width={wallpaperPrint.width}
+								height={wallpaperPrint.height}
+							/>
+						) : (
+							<Icon name={item.icon} />
+						)}
+						<div>
+							<Typography as="h2" variant="xl" family="title" weight="semibold">
+								{item.title}
+							</Typography>
+							<Typography as="p" variant="sm">
+								{item.description}
+							</Typography>
+							{item.desktopOnly && (
+								<Typography as="small" variant="xs" family="code">
+									Desktop only
+								</Typography>
+							)}
+						</div>
+					</a>
+				))}
+			</nav>
+		) : (
+			<p>No experiments published yet.</p>
+		)}
+	</div>
+</Window>

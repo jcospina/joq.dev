@@ -3,6 +3,8 @@ export interface AppDefinition {
 	id: string;
 	path: string;
 	title: string;
+	/** Show the title and icon in the window frame. Defaults to true. */
+	showWindowTitle?: boolean;
 }
 export function createRegistry<T extends AppDefinition>(apps: readonly T[]) {
 	const paths = new Map<string, T>();

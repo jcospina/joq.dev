@@ -72,3 +72,27 @@ export function clampRect(rect: Rect, width: number, height: number): Rect {
 		height: h,
 	};
 }
+
+/** Move only the dragged edges, stopping at the minimum size or the desktop boundary. */
+export function resizeRect(
+	start: Rect,
+	edge: string,
+	[dx, dy]: readonly [number, number],
+	{ width, height }: Pick<Rect, "width" | "height">,
+): Rect {
+	const bounds = clampRect(start, width, height);
+	let { x, y } = bounds;
+	let right = x + bounds.width;
+	let bottom = y + bounds.height;
+	if (edge.includes("w")) {
+		x = Math.max(0, Math.min(right - minimumWindowSize.width, x + dx));
+	} else if (edge.includes("e")) {
+		right = Math.min(width, Math.max(x + minimumWindowSize.width, right + dx));
+	}
+	if (edge.includes("n")) {
+		y = Math.max(0, Math.min(bottom - minimumWindowSize.height, y + dy));
+	} else if (edge.includes("s")) {
+		bottom = Math.min(height, Math.max(y + minimumWindowSize.height, bottom + dy));
+	}
+	return { x, y, width: right - x, height: bottom - y };
+}

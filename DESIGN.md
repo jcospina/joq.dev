@@ -18,13 +18,13 @@ Start from the implementation under review, or from the selected candidate when 
 
 Review experiments on the main site. Add `?lab=true` to the page under review to enable them. Scope candidate styles to `html[data-lab]` and mount experiment controls and behavior only in that mode. Removing the flag returns to production on the same page.
 
-Use a consistent, collapsible review panel built from the site's [shared controls](src/components/controls/). Let me switch between production and the candidates in place while keeping my content, windows, and lighting. Keep candidate names stable. A small spec disclosure names the parent, describes the visible change, and links any reference that informed it.
+Use a consistent, collapsible floating review panel built from the site's [shared controls](src/components/controls/) and placed directly on the desktop not inside a window, topbar or dock. Let me switch between production and the candidates in place while keeping my content, windows, and lighting. Keep candidate names stable. A small spec disclosure names the parent, describes the visible change, and links any reference that informed it.
 
 ## Running a round
 
 When asked for variations or an experiment, research the open design question online before proposing candidates. Choose sources that can answer it. For a material, study photographs or demonstrations that reveal how it behaves as conditions change (i.e how light behaves on glass). For an interaction, consult relevant UX studies and examine working examples of people doing the task. Look for a specific observation you can test in the current design.
 
-Give each candidate a distinct answer to that question. In its spec, link the source and briefly explain which observation shaped the visible or interactive difference. Try the candidates with real content, then share the flagged URL and one line per candidate.
+Give each candidate a distinct answer to that question. In its spec, link the source and briefly explain which observation shaped the visible or interactive difference. Try the candidates with real content, then share the flagged URL and one line per candidate. Always offer more than 5 candidates.
 
 When a note already specifies the change, apply it directly and verify it in context. Working in lab mode does not by itself call for online research.
 

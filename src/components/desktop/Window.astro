@@ -12,13 +12,9 @@ interface Props {
 	classes?: string;
 	content?: boolean;
 }
-const {
-	id,
-	title,
-	icon = apps.find((app) => app.id === id)?.icon ?? "document",
-	classes = "",
-	content = true,
-} = Astro.props;
+const { id, title, classes = "", content = true } = Astro.props;
+const app = apps.find((entry) => entry.id === id);
+const icon = Astro.props.icon ?? app?.icon ?? "document";
 ---
 
 <section
@@ -29,6 +25,7 @@ const {
 	data-window
 	data-app-content={content ? "" : undefined}
 	data-title={title}
+	data-hide-window-title={app?.showWindowTitle === false ? "" : undefined}
 >
 	<header
 		data-drag
@@ -82,7 +79,7 @@ const {
 		intent="quiet"
 		size="xs"
 		type="button"
-		data-resize
+		data-resize="se"
 		data-shell-only="desktop"
 		aria-label={`Resize ${title} with arrow keys`}
 	></Button>

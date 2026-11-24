@@ -1,14 +1,15 @@
 ---
 import "./Navigation.css";
 import { apps } from "../../apps/catalog";
+import type { AppDefinition } from "../../apps/types";
 import { currentLink } from "../../site/mobile/current-link";
 import Icon from "../desktop/Icon.astro";
 import Typography from "../Typography.astro";
 
 interface Props {
-	path: string;
+	app: AppDefinition;
 }
-const { path } = Astro.props;
+const { app } = Astro.props;
 ---
 
 <nav
@@ -24,7 +25,7 @@ const { path } = Astro.props;
 				variant="md"
 				weight="semibold"
 				href={item.path}
-				aria-current={currentLink(path, item.path)}
+				aria-current={currentLink(app, item.path)}
 			>
 				{item.title}
 			</Typography>

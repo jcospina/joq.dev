@@ -8,16 +8,17 @@ for (const width of [320, 390, 768, 1024]) {
 		await page.setViewportSize({ width, height: 844 });
 		await page.goto("/");
 		const nav = page.getByRole("navigation", { name: "Primary navigation" });
-		await expect(nav.getByRole("link")).toHaveText(["About me", "Blog"]);
+		await expect(nav.getByRole("link")).toHaveText(["About me", "Blog", "Experiments"]);
 		await expect(nav.getByRole("link", { name: "About me" })).toHaveAttribute(
 			"aria-current",
 			"page",
 		);
+		await expect.poll(() => nav.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
 		await expect(page.locator(".desktop-dock")).toBeHidden();
 		await expect(page.locator("#clock")).toBeHidden();
 		await expect(page.locator("#daylight")).toBeHidden();
 		await expect(page.locator(".window [data-drag]")).toBeHidden();
-		await expect(page.locator(".window [data-resize]")).toBeHidden();
+		await expect(page.locator(".window [data-resize]:visible")).toHaveCount(0);
 		const bar = await nav.locator("..").boundingBox();
 		const content = page.locator(".window-content");
 		assert.ok(bar);
@@ -41,8 +42,19 @@ for (const width of [320, 390, 768, 1024]) {
 
 test("desktop-only links keep their URL across the mobile breakpoint", async ({ page }) => {
 	await page.setViewportSize({ width: 1024, height: 700 });
-	await page.goto("/wallpaper-studio/");
+	await page.goto("/experiments/");
+	const studio = page.getByRole("link", { name: /Wallpaper Studio/ });
+	await expect(studio).toContainText("Desktop only");
+	await studio.click();
 	await expect(page.getByRole("heading", { name: "Wallpaper Studio" })).toBeVisible();
+	await expect(page.locator('.mobile-nav a[href="/experiments/"]')).toHaveAttribute(
+		"aria-current",
+		"location",
+	);
+	await expect(page.getByRole("link", { name: "Browse experiments" })).toHaveAttribute(
+		"href",
+		"/experiments/",
+	);
 	await expect(page.locator(".window-wallpaper")).toBeHidden();
 	await expect(page.locator(".window-wallpaper")).not.toHaveAttribute("data-client-state");
 	await page.setViewportSize({ width: 1025, height: 700 });

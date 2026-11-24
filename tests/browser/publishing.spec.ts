@@ -127,6 +127,32 @@ test("a folder-discovered app opens from the mobile navbar and mounts its contro
 	await expect(nav.getByRole("link", { name: "About me" })).toHaveAttribute("aria-current", "page");
 });
 
+for (const width of [390, 1440]) {
+	test(`an experiment publishes from a sibling module at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto("/experiments/");
+		const index = page.getByRole("navigation", { name: "Published experiments" });
+		await expect(index.getByRole("link", { name: /Discovered app/ })).toHaveCount(0);
+		await expect(index.getByRole("link", { name: /Wallpaper Studio/ })).toBeVisible();
+		await expect(page.locator('.desktop-dock [data-app="publishing-test-experiment"]')).toHaveCount(
+			0,
+		);
+		await expect(page.locator('.mobile-nav a[href="/publishing-test-experiment/"]')).toHaveCount(0);
+		const counter = index.getByRole("link", { name: /Counter experiment/ });
+		await expect(counter).toHaveAttribute("href", "/publishing-test-experiment/");
+		await counter.click();
+		await expect(page).toHaveURL("/publishing-test-experiment/");
+		await page.getByRole("button", { name: "Increment" }).click();
+		await expect(page.locator("[data-count]")).toHaveText("1");
+		if (width === 390) {
+			await expect(page.locator('.mobile-nav a[href="/experiments/"]')).toHaveAttribute(
+				"aria-current",
+				"location",
+			);
+		}
+	});
+}
+
 test("mobile articles scroll as pages and return to the blog", async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 710 });
 	await page.goto("/blog/");

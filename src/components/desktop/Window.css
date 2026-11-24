@@ -147,6 +147,10 @@
 	width: var(--window-icon-size);
 	height: var(--window-icon-size);
 }
+.window[data-hide-window-title] > [data-drag] > :is(h2, .app-glyph) {
+	display: none;
+}
+
 .window-content {
 	backdrop-filter: blur(var(--window-content-blur)) saturate(var(--glass-saturation));
 	container: app / inline-size;
@@ -205,17 +209,46 @@
 	outline: none;
 }
 .frosted-glass .window [data-resize] {
+	--edge: 6px;
+	--corner: 18px;
+	position: absolute;
 	min-height: 0;
 	padding: 0;
-	position: absolute;
-	right: 0;
-	bottom: 0;
-	width: 25px;
-	height: 25px;
 	border: 0;
 	background: transparent;
-	cursor: nwse-resize;
 	touch-action: none;
+
+	&[data-resize^="n"] {
+		top: 0;
+	}
+	&[data-resize^="s"] {
+		bottom: 0;
+	}
+	&[data-resize$="w"] {
+		left: 0;
+	}
+	&[data-resize$="e"] {
+		right: 0;
+	}
+
+	&:is([data-resize="n"], [data-resize="s"]) {
+		inset-inline: var(--corner);
+		height: var(--edge);
+		cursor: ns-resize;
+	}
+	&:is([data-resize="w"], [data-resize="e"]) {
+		inset-block: var(--corner);
+		width: var(--edge);
+		cursor: ew-resize;
+	}
+	&:is([data-resize="nw"], [data-resize="ne"], [data-resize="sw"], [data-resize="se"]) {
+		width: var(--corner);
+		height: var(--corner);
+		cursor: nwse-resize;
+	}
+	&:is([data-resize="ne"], [data-resize="sw"]) {
+		cursor: nesw-resize;
+	}
 }
 @media (prefers-reduced-transparency: reduce) {
 	.window-content {

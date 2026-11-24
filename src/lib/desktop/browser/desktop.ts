@@ -211,7 +211,7 @@ export class Desktop {
 		if (signal.aborted || !this.#hasWindow(win.id)) {
 			return;
 		}
-		const node = cloneWindow(this.options.windowTemplate, this.#app(win).title);
+		const node = cloneWindow(this.options.windowTemplate, this.#app(win));
 		if (node) {
 			this.#present(win, node, motion);
 			if (this.state.active === win.id) {

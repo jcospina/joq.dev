@@ -21,8 +21,9 @@ test("a fresh tab paints the saved wallpaper, light and window layout together",
 	await page.locator('[data-app="writing"]').click();
 	const blog = page.locator(".window-writing");
 	await blog.locator("[data-drag]").press("ArrowRight");
-	await blog.locator("[data-resize]").press("ArrowDown");
-	await page.locator('[data-app="wallpaper"]').click();
+	await blog.locator("[data-resize='se']").press("ArrowDown");
+	await page.locator('[data-app="experiments"]').click();
+	await page.getByRole("link", { name: /Wallpaper Studio/ }).click();
 	const studio = page.locator(".window-wallpaper");
 	const palette = await selectAnotherPalette(studio);
 	await studio.locator("[data-seed]").click();
@@ -63,7 +64,7 @@ test("a fresh tab paints the saved wallpaper, light and window layout together",
 	await expect(
 		returning.locator('.window-wallpaper [data-palette][aria-pressed="true"]'),
 	).toHaveAttribute("data-palette", palette);
-	await expect(returning.locator('[data-app="wallpaper"]')).toHaveAttribute("aria-current", "true");
+	await expect(returning.locator(".window-wallpaper")).toHaveClass(/active/);
 	await returning.goto("/blog/");
 	await expect(returning.locator(".window-writing")).toHaveClass(/active/);
 	await expect(returning.locator(".window-wallpaper")).toBeVisible();
@@ -73,7 +74,7 @@ test("back navigation persists an empty desktop on the next visit", async ({ pag
 	await page.goto("/");
 	const about = page.locator(".window-about");
 	await about.locator("[data-drag]").press("ArrowLeft");
-	await about.locator("[data-resize]").press("ArrowDown");
+	await about.locator("[data-resize='se']").press("ArrowDown");
 	const bounds = await about.boundingBox();
 	await page.locator(".window-about [data-close]").click();
 	await page.locator('[data-app="writing"]').click();
@@ -102,7 +103,8 @@ test("blocked storage leaves the desktop usable", async ({ page }) => {
 	await expect(page.locator(".window-about")).toBeVisible();
 	await page.locator("#daylight").fill("60");
 	await expect(page.locator("#daylight")).toHaveAttribute("aria-valuetext", /60%/);
-	await page.locator('[data-app="wallpaper"]').click();
+	await page.locator('[data-app="experiments"]').click();
+	await page.getByRole("link", { name: /Wallpaper Studio/ }).click();
 	await selectAnotherPalette(page.locator(".window-wallpaper"));
 });
 

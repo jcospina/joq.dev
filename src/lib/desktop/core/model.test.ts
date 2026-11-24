@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampRect, emptyState, reduce } from "./model";
+import { clampRect, emptyState, reduce, resizeRect } from "./model";
 import { createRegistry } from "./registry";
 
 describe("headless desktop", () => {
@@ -56,5 +56,27 @@ describe("headless desktop", () => {
 		};
 		expect(() => createRegistry([app, { ...app, id: "b" }])).toThrow();
 		expect(() => createRegistry([{ ...app, path: "https://other.test/" }])).toThrow();
+	});
+});
+
+it("anchors opposite edges at minimum size and desktop boundaries", () => {
+	const start = { x: 100, y: 90, width: 400, height: 300 };
+	const desktop = { width: 1000, height: 800 };
+	expect(resizeRect(start, "nw", [900, 900], desktop)).toEqual({
+		x: 210,
+		y: 160,
+		width: 290,
+		height: 230,
+	});
+	expect(resizeRect(start, "nw", [-900, -900], desktop)).toEqual({
+		x: 0,
+		y: 0,
+		width: 500,
+		height: 390,
+	});
+	expect(resizeRect(start, "se", [900, 900], desktop)).toEqual({
+		...start,
+		width: 900,
+		height: 710,
 	});
 });

@@ -44,7 +44,7 @@
 	--night-surface: var(--material-window-night);
 }
 
-/* Header and dock share the same translucent glass over the wallpaper. */
+/* The header samples the wallpaper through its translucent glass. */
 .frosted-glass .glass-bar {
 	--glass-saturation: 1.25;
 	--light-color-night: var(--night-surface);

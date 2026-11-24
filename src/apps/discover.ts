@@ -29,6 +29,15 @@ function validateResource(resource: Resource, file: string) {
 			throw new Error(`${file}: resource requires ${field}`);
 		}
 	}
+	if (resource.showWindowTitle !== undefined && typeof resource.showWindowTitle !== "boolean") {
+		throw new Error(`${file}: showWindowTitle must be a boolean`);
+	}
+	if (resource.experiment !== undefined && typeof resource.experiment !== "boolean") {
+		throw new Error(`${file}: experiment must be a boolean`);
+	}
+	if (resource.experiment && resource.launcher) {
+		throw new Error(`${file}: ${resource.id} cannot be both an experiment and a launcher`);
+	}
 }
 
 function viewFor(file: string, views: string[]) {

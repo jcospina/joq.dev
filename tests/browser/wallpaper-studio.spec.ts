@@ -27,11 +27,16 @@ test("studio uses the desktop window lifecycle and edits the wallpaper beneath t
 		"width",
 		String(page.viewportSize()?.width),
 	);
+	await expect(page.locator('.desktop-dock [data-app="wallpaper"]')).toHaveCount(0);
 	const original = await art(page);
-	// Sample the glass between the focused app name and its centered commands.
-	const strip = () => page.screenshot({ clip: { x: 275, y: 2, width: 240, height: 42 } });
+	// Sample exposed header glass beyond the app track and before the centered commands.
+	const x = await page
+		.locator(".desktop-dock")
+		.evaluate((dock) => Math.ceil(dock.getBoundingClientRect().right) + 16);
+	const strip = () => page.screenshot({ clip: { x, y: 2, width: 80, height: 42 } });
 	const glass = await strip();
-	await page.locator('[data-app="wallpaper"]').click();
+	await page.locator('[data-app="experiments"]').click();
+	await page.getByRole("link", { name: /Wallpaper Studio/ }).click();
 	const win = page.locator("#desktop .window-wallpaper");
 	await expect(win).toHaveAttribute("data-client-state", "ready");
 	await expect(page).toHaveURL(studioRoute);
@@ -53,7 +58,8 @@ test("studio uses the desktop window lifecycle and edits the wallpaper beneath t
 	await win.locator("[data-close]").click();
 	await expect(win).toHaveCount(0);
 	await expect(page.getByRole("group", { name: "Window layouts" })).toHaveCount(0);
-	await page.locator('[data-app="wallpaper"]').click();
+	await page.locator('[data-app="experiments"]').click();
+	await page.getByRole("link", { name: /Wallpaper Studio/ }).click();
 	await expect(win).toHaveAttribute("data-client-state", "ready");
 	expect(await art(page)).toBe(edited);
 	await expect(win.locator("[data-compare]")).toHaveCount(0);
@@ -196,7 +202,8 @@ test("switching from Reader to Studio and back hands commands to the active wind
 	const toolbar = page.locator("[data-app-slot]");
 	const sage = toolbar.getByRole("button", { name: "Sage tone" });
 	await sage.click();
-	await page.locator('.desktop-dock [data-open="/wallpaper-studio/"]').click();
+	await page.locator('[data-app="experiments"]').click();
+	await page.getByRole("link", { name: /Wallpaper Studio/ }).click();
 	const undo = toolbar.getByRole("button", { name: "Undo" });
 	await expect(undo).toBeDisabled();
 	await expect(sage).toHaveCount(0);
@@ -213,7 +220,7 @@ test("switching from Reader to Studio and back hands commands to the active wind
 	await toolbar.getByRole("button", { name: "Reading settings" }).click();
 	const sheet = page.locator(".window-article .page-sheet");
 	await expect(sheet).toBeVisible();
-	await page.keyboard.press("F6");
+	await page.keyboard.press("Shift+F6");
 	await expect(sheet).toBeHidden();
 	await expect(undo).toBeVisible();
 	await page.locator(".window-wallpaper [data-close]").click();

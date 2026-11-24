@@ -26,9 +26,7 @@ test("Frosted Glass is the default without study assets", async ({ page }) => {
 	const wallpaper = page.locator(".desktop-wallpaper");
 	await expect(wallpaper).toHaveAttribute("height", "720");
 	expect(await wallpaper.boundingBox()).toEqual({ x: 0, y: 0, width: 1280, height: 720 });
-	for (const bar of [page.locator(".world-bar"), page.locator(".desktop-dock")]) {
-		await expect(bar).toHaveCSS("backdrop-filter", "blur(5px) saturate(1.25)");
-	}
+	await expect(page.locator(".world-bar")).toHaveCSS("backdrop-filter", "blur(5px) saturate(1.25)");
 	await page.locator('[data-app="writing"]').click();
 	await page.mouse.move(900, 100);
 	await page.screenshot({ path: "test-results/production.png" });
@@ -76,9 +74,7 @@ test("design tokens update live and light remains aligned with inset content", a
 		"backdrop-filter",
 		"blur(16px) saturate(1.5)",
 	);
-	for (const bar of [page.locator(".world-bar"), page.locator(".desktop-dock")]) {
-		await expect(bar).toHaveCSS("backdrop-filter", "blur(4px) saturate(1.25)");
-	}
+	await expect(page.locator(".world-bar")).toHaveCSS("backdrop-filter", "blur(4px) saturate(1.25)");
 	await expect(page.locator(".dock-app").first()).toHaveCSS("height", "64px");
 	await expect(page.locator('[data-app="about"] .app-glyph')).toHaveCSS("mask-image", "none");
 	await page.locator("#daylight").fill("54");

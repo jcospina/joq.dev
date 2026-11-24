@@ -2,9 +2,6 @@
 import AppView from "../apps/AppView.astro";
 import { apps, registry } from "../apps/catalog";
 import Button from "../components/controls/Button.astro";
-import AppContext from "../components/desktop/AppContext.astro";
-import Dock from "../components/desktop/Dock.astro";
-import MenuBar from "../components/desktop/MenuBar.astro";
 import StatusContent from "../components/desktop/StatusContent.astro";
 import Window from "../components/desktop/Window.astro";
 import MobileNavigation from "../components/mobile/Navigation.astro";
@@ -176,9 +173,7 @@ const canonical = new URL(path, "https://joq.dev");
 					></canvas>
 				</slot>
 				<SiteHeader>
-					<AppContext />
-					<MobileNavigation path={app.path} />
-					<MenuBar />
+					<MobileNavigation app={app} />
 				</SiteHeader>
 				<div
 					id="desktop"
@@ -189,9 +184,8 @@ const canonical = new URL(path, "https://joq.dev");
 					data-desktop-only={app.desktopOnly || undefined}
 				>
 					<AppView app={app} />
-					{app.desktopOnly && <Unavailable title={app.title} />}
+					{app.desktopOnly && <Unavailable app={app} />}
 				</div>
-				<Dock />
 				<nav
 					id="tasks"
 					class="tasks"

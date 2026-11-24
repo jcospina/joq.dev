@@ -21,6 +21,7 @@ export function mount(world: HTMLElement, area: HTMLElement) {
 	const stopWallpaper = wallpaper && mountWallpaper(wallpaper);
 	const context = mountAppContext(world);
 	const preferences = windowPreferences(layoutKey, (path) => registry.has(path), requestedPath);
+	const lab = document.documentElement.hasAttribute("data-lab");
 	const desktop = createDesktop({
 		...preferences,
 		onStateChange(state) {
@@ -39,10 +40,15 @@ export function mount(world: HTMLElement, area: HTMLElement) {
 		windowTemplate: query<HTMLTemplateElement>("#window-template"),
 		errorTemplate: query<HTMLTemplateElement>("#window-error-template"),
 		history: true,
-		historySearch: document.documentElement.hasAttribute("data-lab") ? "?lab=true" : "",
+		historySearch: lab ? "?lab=true" : "",
 		load: createHTMLLoader(document),
 		onActiveChange: (app) => updateMetadata(app && registry.get(app.path)),
 		mount: (node, app) => {
+			for (const edge of ["n", "ne", "e", "s", "sw", "w", "nw"]) {
+				const handle = node.ownerDocument.createElement("span");
+				handle.dataset.resize = edge;
+				node.append(handle);
+			}
 			keepLabLinks(node);
 			const resource = registry.get(app.path);
 			const id = node.dataset.instance;
