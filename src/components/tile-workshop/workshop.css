@@ -1,0 +1,283 @@
+@import "../../styles/frosted-glass/palette.css";
+@import "./library.css";
+@import "./controls.css";
+
+:root {
+	color-scheme: light;
+	--ink: var(--palette-pine-950);
+	--muted: color-mix(in srgb, var(--ink) 66%, var(--palette-white));
+	--paper: color-mix(in srgb, var(--palette-sage-200) 10%, var(--palette-white));
+	--line: color-mix(in srgb, var(--ink) 17%, var(--paper));
+	--surface: var(--palette-white);
+	--accent: var(--palette-coral-500);
+	--green: var(--palette-sage-700);
+	--mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+	font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+	background: var(--paper);
+	color: var(--ink);
+}
+* {
+	box-sizing: border-box;
+}
+body {
+	margin: 0;
+}
+button,
+input {
+	font: inherit;
+}
+button,
+.lighting label {
+	-webkit-tap-highlight-color: transparent;
+}
+button {
+	cursor: pointer;
+}
+a {
+	color: inherit;
+	text-decoration: none;
+}
+a:hover {
+	text-decoration: underline;
+}
+button:focus-visible,
+a:focus-visible,
+:where(input:focus-visible) + span {
+	outline: 3px solid var(--palette-blue-700);
+	outline-offset: 3px;
+}
+canvas {
+	display: block;
+	image-rendering: pixelated;
+}
+button svg,
+h2 svg,
+a svg,
+.readout svg {
+	flex: none;
+}
+.mast {
+	border-bottom: 1px solid var(--line);
+	background: var(--surface);
+}
+.mast-inner,
+main {
+	width: min(1560px, 95%);
+	margin-inline: auto;
+}
+.mast-inner {
+	min-height: 60px;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+.brand,
+.home {
+	display: inline-flex;
+	align-items: center;
+	gap: 9px;
+}
+.brand {
+	font-size: 1.06rem;
+	font-weight: 750;
+	letter-spacing: -0.045em;
+}
+.brand canvas {
+	width: 28px;
+	height: 28px;
+}
+.mast-divider {
+	color: var(--line);
+}
+.mast-label,
+.home {
+	font: 0.8rem var(--mono);
+	color: var(--muted);
+}
+.home {
+	margin-left: auto;
+	gap: 4px;
+}
+main {
+	padding-bottom: 40px;
+}
+.intro {
+	padding: 39px 0 28px;
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 24px;
+}
+h1,
+h2,
+h3,
+p {
+	margin: 0;
+}
+h1 {
+	font-size: clamp(2.75rem, 4.15vw, 4rem);
+	line-height: 1.04;
+	letter-spacing: -0.065em;
+	font-weight: 730;
+}
+h1 span {
+	color: var(--accent);
+}
+p {
+	line-height: 1.5;
+	color: var(--muted);
+}
+.intro p {
+	margin-top: 10px;
+}
+.preview {
+	overflow: hidden;
+	border-radius: 9px;
+	border: 1px solid var(--line);
+	background: var(--surface);
+}
+.preview-bar,
+.readout,
+.library-heading,
+.actions {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+.preview-bar {
+	flex-wrap: wrap;
+	padding: 10px 16px 10px 18px;
+	gap: 12px;
+	background: var(--ink);
+	color: var(--surface);
+}
+.preview-bar h2 {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 1rem;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+}
+.preview-bar h2 svg {
+	color: var(--palette-sage-300);
+}
+.actions {
+	gap: 8px;
+}
+.actions button {
+	color: var(--surface);
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	height: 32px;
+	padding-inline: 10px;
+	border: 1px solid color-mix(in srgb, var(--surface) 25%, var(--ink));
+	border-radius: 5px;
+	background: transparent;
+	font: 500 0.8rem var(--mono);
+}
+.actions button:hover,
+.actions button[aria-pressed="true"] {
+	background: var(--palette-graphite-700);
+}
+.actions button[aria-pressed="true"] {
+	border-color: var(--palette-sage-300);
+}
+.viewport {
+	height: clamp(576px, 72svh, 896px);
+	background: var(--palette-sage-300);
+}
+#world {
+	cursor: grab;
+	touch-action: none;
+	width: 100%;
+	height: 100%;
+}
+#world:active {
+	cursor: grabbing;
+}
+#world:focus-visible {
+	outline: 3px solid var(--palette-blue-700);
+	outline-offset: -3px;
+}
+.readout {
+	min-height: 34px;
+	padding: 5px 15px;
+	color: var(--muted);
+	font: 0.75rem var(--mono);
+}
+.readout span {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+.readout b {
+	font-weight: 550;
+	color: var(--ink);
+}
+@media (width <= 940px) {
+	.materials {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.intro {
+		padding-top: 29px;
+	}
+}
+@media (width <= 680px) {
+	.intro {
+		align-items: flex-start;
+		flex-direction: column;
+		gap: 16px;
+		padding-bottom: 20px;
+	}
+	.mast-inner {
+		min-height: 51px;
+	}
+	.preview-bar {
+		padding: 9px 10px;
+	}
+	.actions {
+		gap: 5px;
+	}
+	.actions button {
+		gap: 5px;
+		padding-inline: 7px;
+	}
+	.viewport {
+		height: clamp(448px, 64svh, 640px);
+	}
+	.library {
+		margin-top: 23px;
+	}
+}
+@media (width <= 540px) {
+	.materials {
+		grid-template-columns: 1fr;
+	}
+	.library-heading {
+		align-items: flex-start;
+	}
+	.total {
+		margin-top: 8px;
+	}
+	.preview-bar h2 {
+		gap: 5px;
+		font-size: 0.925rem;
+	}
+	.readout {
+		padding-inline: 9px;
+	}
+}
+
+@media (width <= 680px) {
+	.readout {
+		flex-wrap: wrap;
+		row-gap: 6px;
+	}
+	#pan-hint {
+		order: 1;
+		width: 100%;
+	}
+}

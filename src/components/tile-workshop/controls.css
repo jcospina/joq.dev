@@ -1,0 +1,145 @@
+.sr-only,
+.categories input,
+.lighting input {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+.biome-control {
+	display: grid;
+	gap: 7px;
+	font: 600 0.8rem var(--mono);
+}
+.select-wrap {
+	position: relative;
+	display: flex;
+	align-items: center;
+}
+.select-wrap > svg {
+	position: absolute;
+	left: 12px;
+	pointer-events: none;
+}
+.select-wrap > svg:last-child {
+	left: auto;
+	right: 12px;
+}
+.biome-control select {
+	appearance: none;
+	min-width: 182px;
+	font-weight: 500;
+	font-family: inherit;
+	font-size: 0.92rem;
+	color: var(--ink);
+	border: 1px solid var(--line);
+	background: var(--surface);
+	border-radius: 6px;
+	padding: 10px 38px;
+	cursor: pointer;
+}
+.biome-control select:focus-visible {
+	outline: 3px solid var(--palette-blue-700);
+	outline-offset: 2px;
+}
+.lighting,
+.categories {
+	border: 0;
+	padding: 0;
+	min-width: 0;
+}
+.lighting {
+	margin: 0 0 16px;
+}
+.lighting legend {
+	font-size: 0.96rem;
+	font-weight: 650;
+	padding: 0;
+	margin-bottom: 8px;
+}
+.light-options {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 9px;
+}
+.light-options label {
+	min-width: 0;
+	position: relative;
+	cursor: pointer;
+}
+.light-choice {
+	display: block;
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: 6px;
+	overflow: hidden;
+}
+.light-sample {
+	display: block;
+	height: 32px;
+	overflow: hidden;
+}
+.light-sample canvas {
+	height: 32px;
+	width: auto;
+}
+.light-name {
+	min-height: 34px;
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	padding: 5px 10px;
+	font: 0.84rem var(--mono);
+}
+.light-name i {
+	display: block;
+	margin-left: auto;
+	width: 10px;
+	height: 10px;
+	border: 1px solid var(--muted);
+	border-radius: 50%;
+}
+.lighting input:checked + .light-choice {
+	border-color: var(--ink);
+	box-shadow: 0 0 0 1px var(--ink);
+}
+.lighting input:checked + .light-choice i {
+	background: var(--ink);
+}
+.categories {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 0;
+}
+.categories label {
+	position: relative;
+	cursor: pointer;
+}
+.categories span {
+	display: block;
+	background: var(--surface);
+	border: 1px solid var(--line);
+	color: var(--muted);
+	border-radius: 5px;
+	font: 500 0.84rem var(--mono);
+	padding: 8px 12px;
+}
+.categories input:checked + span {
+	border-color: var(--ink);
+	background: var(--ink);
+	color: var(--surface);
+}
+@media (width <= 680px) {
+	.light-options {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.categories span {
+		padding: 7px 9px;
+	}
+}

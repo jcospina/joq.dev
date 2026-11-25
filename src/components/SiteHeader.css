@@ -15,6 +15,18 @@
 	gap: var(--topbar-gap);
 	border: 0;
 	box-shadow: var(--topbar-shadow);
+	/* What the bar's face does, for the glass rim to blend into (glass-rim/face.ts). */
+	--face-blur: var(--glass-blur);
+	--face-saturation: var(--glass-saturation);
+}
+/*
+ * The bar's only free edge is its bottom, so its glass rim runs along it. Where the GPU draws
+ * the rim (glass-rim/lens.ts) it eases the rim's clearer tint into the face's. Elsewhere (phones,
+ * where the bar floats over the page, and browsers without WebGL2) the face keeps one tint and
+ * only the rim's soft light marks the edge: a separate tint band would end in a hard line.
+ */
+.frosted-glass .world-bar:not(:has(> .glass-lens[data-gpu])) {
+	box-shadow: var(--rim-bar-light);
 }
 .frosted-glass .wordmark {
 	text-decoration: none;

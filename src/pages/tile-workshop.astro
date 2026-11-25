@@ -1,0 +1,175 @@
+---
+import Atlas from "../components/tile-workshop/Atlas.astro";
+import { biomeKeys, biomes, lightKeys, lights } from "../components/tile-workshop/climate";
+import Glyph from "../components/tile-workshop/Glyph.astro";
+import { TILE } from "../components/tile-workshop/tiles";
+import "../components/tile-workshop/workshop.css";
+
+const lightIcons = {
+	sunrise: "sun-horizon",
+	morning: "sun",
+	sunset: "cloud-sun",
+	night: "moon-stars",
+};
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1"
+		>
+		<meta
+			name="description"
+			content={`Explore a ${TILE}-pixel terrain atlas, four biomes, and their daylight palettes.`}
+		>
+		<title>Tile workshop · joq.dev</title>
+	</head>
+	<body>
+		<header class="mast">
+			<div class="mast-inner">
+				<a
+					href="#preview"
+					class="brand"
+					><canvas
+						data-cube="grass"
+						width="32"
+						height="32"
+					></canvas
+					>Worldkit</a
+				>
+				<span
+					class="mast-divider"
+					aria-hidden="true"
+					>/</span
+				><span class="mast-label">Terrain tools</span>
+				<a
+					class="home"
+					href="/"
+					>joq.dev
+					<Glyph
+						name="arrow-up-right"
+						size={14}
+					/></a
+				>
+			</div>
+		</header>
+		<main>
+			<section
+				class="intro"
+				aria-labelledby="title"
+			>
+				<div>
+					<h1 id="title">Tile workshop<span>.</span></h1>
+					<p>Explore the terrain, structures, and sprites of a {TILE}-pixel world.</p>
+				</div>
+				<label class="biome-control"
+					>Biome<span class="select-wrap"
+						><Glyph name="mountains" />
+						<select id="biome">
+							{biomeKeys.map((key) => <option value={key}>{biomes[key].label}</option>)}
+						</select><Glyph
+							name="caret-down"
+							size={14}
+						/></span
+					></label
+				>
+			</section>
+			<fieldset class="lighting">
+				<legend>Grass in different light</legend>
+				<div class="light-options">
+					{lightKeys.map((key) => (
+						<label>
+							<input type="radio" name="light" value={key} checked={key === "morning"} />
+							<span class="light-choice">
+								<span class="light-sample">
+									<canvas width={16 * TILE} height={TILE} data-strip={key}></canvas>
+								</span>
+								<span class="light-name">
+									<Glyph name={lightIcons[key]} size={17} />
+									{lights[key]}
+									<i aria-hidden="true"></i>
+								</span>
+							</span>
+						</label>
+					))}
+				</div>
+			</fieldset>
+			<section
+				class="preview"
+				id="preview"
+				aria-labelledby="preview-title"
+			>
+				<div class="preview-bar">
+					<h2 id="preview-title">
+						<Glyph
+							name="map-trifold"
+							size={21}
+						/>World preview
+					</h2>
+					<div class="actions">
+						<button
+							id="overview"
+							type="button"
+							aria-pressed="false"
+							title="View twice as far in each direction"
+						>
+							<Glyph name="magnifying-glass-minus" />Overview
+						</button>
+						<button
+							id="grid"
+							type="button"
+							aria-pressed="false"
+						>
+							<Glyph name="grid-four" />Grid
+						</button><button
+							id="reroll"
+							type="button"
+						>
+							<Glyph name="shuffle" />New seed
+						</button>
+					</div>
+				</div>
+				<div class="viewport">
+					<canvas
+						id="world"
+						tabindex="0"
+						aria-describedby="pan-hint"
+						role="img"
+						aria-label="Meadow in morning light"
+					></canvas>
+				</div>
+				<div class="readout">
+					<span
+						><Glyph
+							name="fingerprint-simple"
+							size={15}
+						/>Seed <b id="seed">0427</b></span
+					>
+					<span id="pan-hint"
+						><Glyph
+							name="hand-grabbing"
+							size={15}
+						/>Drag or use arrow keys to pan</span
+					>
+					<span
+						><Glyph
+							name="bounding-box"
+							size={15}
+						/><b>{TILE} × {TILE} px</b>
+						grid</span
+					>
+				</div>
+			</section>
+			<Atlas />
+			<noscript>Enable JavaScript to draw the tiles and world preview.</noscript>
+		</main>
+		<script>
+		import { initWorkshop } from "../components/tile-workshop/client";
+
+		initWorkshop();
+		</script>
+	</body>
+</html>

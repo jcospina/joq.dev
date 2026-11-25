@@ -1,0 +1,121 @@
+---
+import { roadNames, shoreNames } from "./connections";
+import Glyph from "./Glyph.astro";
+import { buildingNames, propNames } from "./pieces";
+import { materialNames, materials, TILE } from "./tiles";
+
+const sections = [
+	{
+		id: "shore",
+		label: "Shorelines",
+		detail: "Water meets land along these edges, corners, and diagonal crossings.",
+		items: shoreNames.map((label, i) => ({ key: String(i), label })).slice(1, -1),
+	},
+	{
+		id: "road",
+		label: "Roads",
+		detail: "Each path connects to its neighbours to the north, east, south, or west.",
+		items: roadNames.map((label, i) => ({ key: String(i), label })),
+	},
+	{
+		id: "building",
+		label: "Buildings & bridges",
+		detail:
+			"Walls, roof courses, and deck tiles take the selected wood or brick texture. Doors and windows layer over the wall.",
+		items: Object.entries(buildingNames).map(([key, label]) => ({ key, label })),
+	},
+	{
+		id: "prop",
+		label: "Nature & player",
+		detail: `Sprites share the ${TILE} px grid. Larger trees span several cells.`,
+		items: Object.entries(propNames).map(([key, label]) => ({ key, label })),
+	},
+];
+const categories = [
+	...sections.map(({ id, label }) => ({ id, label })),
+	{ id: "material", label: "Materials" },
+];
+---
+
+<section
+	class="library"
+	aria-labelledby="library-title"
+>
+	<div class="library-heading">
+		<h2 id="library-title">Tile atlas</h2>
+		<span class="atlas-scale">Artwork shown at 2×</span>
+	</div>
+	<fieldset class="categories">
+		<legend class="sr-only">Tile family</legend>
+		{categories.map(({ id, label }, i) => (
+			<label>
+				<input type="radio" name="family" value={id} checked={i === 0} />
+				<span>{label}</span>
+			</label>
+		))}
+	</fieldset>
+	{sections.map(({ id, detail, items }, index) => (
+		<section data-panel={id} hidden={index !== 0} aria-label={categories[index]?.label}>
+			<p class="atlas-note">{detail}</p>
+			<div class="asset-grid">
+				{items.map(({ key, label }) => (
+					<figure class="asset">
+						<div class="plate" aria-hidden="true">
+							<canvas data-family={id} data-key={key} width={TILE} height={TILE}></canvas>
+						</div>
+						<figcaption>
+							{label}
+							<small data-dim>
+								{TILE} × {TILE}
+							</small>
+						</figcaption>
+					</figure>
+				))}
+			</div>
+		</section>
+	))}
+	<section
+		data-panel="material"
+		hidden
+		aria-label="Materials"
+	>
+		<div class="library-heading atlas-note">
+			<p>Toggle the material variants used in the scene.</p>
+			<span class="total"
+				><i aria-hidden="true"></i><strong id="active-count">16</strong>
+				/ 16 active</span
+			>
+		</div>
+		<div class="materials">
+			{materialNames.map((material) => (
+				<section class="card">
+					<div class="card-head">
+						<h3>{material}</h3>
+					</div>
+					<div class="variants">
+						{materials[material].map((name, index) => (
+							<button
+								type="button"
+								class="variant"
+								data-material={material}
+								data-variant={index}
+								aria-label={`${material}, ${name}`}
+								aria-pressed="true"
+							>
+								<span class="sample" aria-hidden="true">
+									<canvas width={TILE} height={TILE}></canvas>
+								</span>
+								<span class="variant-label">
+									{name}
+									<span class="check" aria-hidden="true">
+										<Glyph name="check-bold" size={11} />
+									</span>
+								</span>
+							</button>
+						))}
+					</div>
+				</section>
+			))}
+		</div>
+	</section>
+</section>

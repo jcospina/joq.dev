@@ -15,7 +15,8 @@
 	--window-icon-size: 16px;
 	--content-gutter: var(--space-3);
 	--content-radius: var(--space-4);
-	--window-frame-blur: var(--glass-blur);
+	/* A light frost: the frame softens what lies behind a little more than polished glass would. */
+	--window-frame-blur: calc(1.6 * var(--glass-blur));
 	--content-shadow:
 		inset 0 0.9px 2.7px -0.3px color-mix(in srgb, var(--shade-day) 19.2%, transparent),
 		inset 0 0.3px 0.6px color-mix(in srgb, var(--shade-day) 18.8%, transparent),
@@ -30,6 +31,9 @@
 		color-mix(in srgb, var(--glint-night) 3.1%, transparent),
 		transparent 64%
 	);
+	/* What the frame's face does, for the glass rim to blend into (glass-rim/face.ts). */
+	--face-blur: var(--window-frame-blur);
+	--face-saturation: var(--glass-saturation);
 	position: absolute;
 	display: flex;
 	flex-direction: column;
@@ -39,10 +43,13 @@
 	border-radius: var(--window-radius);
 	box-shadow: var(--window-shadow);
 }
-/* Cut the inset out of the frame so both filters sample the desktop directly. */
+/*
+ * Cut the inset out of the frame so both filters sample the desktop directly. The frame is one
+ * light band of soda-lime glass: it takes the rim's tint, so nothing turns white above the pane.
+ */
 .window::before {
-	--light-color-night: var(--night-surface);
-	--light-color-day: var(--day-surface);
+	--light-color-night: color-mix(in srgb, var(--glass-night-tint) var(--rim-tint), transparent);
+	--light-color-day: color-mix(in srgb, var(--glass-day-tint) var(--rim-tint), transparent);
 	background-image: var(--light-gradient);
 	--left: var(--content-gutter);
 	--right: calc(100% - var(--content-gutter));

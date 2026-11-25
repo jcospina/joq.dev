@@ -69,7 +69,8 @@ test("design tokens update live and light remains aligned with inset content", a
 	});
 	const win = page.locator(".window-about");
 	await expect(win).toHaveCSS("border-radius", "24px");
-	await expect(win).toHaveCSS("backdrop-filter", "blur(4px) saturate(1.5)", { pseudo: "before" });
+	// The frame's light frost follows the glass blur at 1.6×.
+	await expect(win).toHaveCSS("backdrop-filter", "blur(6.4px) saturate(1.5)", { pseudo: "before" });
 	await expect(win.locator(".window-content")).toHaveCSS(
 		"backdrop-filter",
 		"blur(16px) saturate(1.5)",

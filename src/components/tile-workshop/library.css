@@ -1,0 +1,184 @@
+.library {
+	margin-top: 29px;
+}
+.library-heading {
+	gap: 12px;
+	margin-bottom: 16px;
+}
+.library-heading h2 {
+	font-size: clamp(1.5rem, 2.4vw, 2rem);
+	letter-spacing: -0.055em;
+	line-height: 1.16;
+}
+.library-heading p {
+	font-size: 0.94rem;
+	margin-top: 4px;
+}
+.total {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font: 0.77rem var(--mono);
+	color: var(--muted);
+}
+.total i {
+	height: 7px;
+	width: 7px;
+	border-radius: 2px;
+	margin-right: 3px;
+	background: var(--green);
+}
+.total strong {
+	color: var(--ink);
+}
+.materials {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 12px;
+}
+.card {
+	min-width: 0;
+	background: var(--surface);
+	border: 1px solid var(--line);
+	padding: 15px 14px 13px;
+	border-radius: 8px;
+}
+.card-head {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 9px;
+	margin-bottom: 13px;
+}
+.card-head canvas {
+	width: 28px;
+	height: 28px;
+}
+.card h3 {
+	text-transform: capitalize;
+	font-weight: 650;
+	letter-spacing: -0.035em;
+	font-size: 1.1rem;
+}
+.variants {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 6px;
+}
+.variant {
+	padding: 0;
+	background: transparent;
+	border: 0;
+	color: var(--muted);
+	min-width: 0;
+}
+.sample {
+	display: grid;
+	place-items: center;
+	min-height: 74px;
+	border: 1px solid var(--line);
+	border-radius: 4px;
+	background-color: var(--paper);
+	background-image: conic-gradient(
+		color-mix(in srgb, var(--line) 43%, transparent) 25%,
+		transparent 0 50%,
+		color-mix(in srgb, var(--line) 43%, transparent) 0 75%,
+		transparent 0
+	);
+	background-size: 8px 8px;
+}
+.sample canvas {
+	width: 64px;
+}
+.variant-label {
+	gap: 3px;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-top: 5px;
+	padding-inline: 2px;
+	font: 0.75rem var(--mono);
+}
+.check {
+	flex: none;
+	width: 12px;
+	height: 12px;
+	display: grid;
+	place-items: center;
+	border: 1px solid var(--green);
+	background: var(--green);
+	color: var(--surface);
+	border-radius: 2px;
+}
+.variant:hover .sample {
+	border-color: var(--green);
+}
+.variant[aria-pressed="false"] .check {
+	border-color: var(--line);
+	background: var(--surface);
+}
+.variant[aria-pressed="false"] svg {
+	visibility: hidden;
+}
+.variant[aria-pressed="false"] canvas {
+	opacity: 0.45;
+}
+.variant[aria-disabled="true"] {
+	cursor: default;
+}
+
+.atlas-scale {
+	font: 0.78rem var(--mono);
+	color: var(--muted);
+}
+.atlas-note {
+	margin: 12px 0;
+	font-size: 0.94rem;
+}
+.asset-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(119px, 1fr));
+	gap: 10px;
+}
+.asset {
+	margin: 0;
+	min-width: 0;
+	overflow: hidden;
+	padding: 8px;
+	border: 1px solid var(--line);
+	border-radius: 7px;
+	background: var(--surface);
+}
+.plate {
+	height: 72px;
+	display: grid;
+	place-items: center;
+	background-color: var(--paper);
+	background-image: conic-gradient(
+		color-mix(in srgb, var(--line) 46%, transparent) 25%,
+		transparent 0 50%,
+		color-mix(in srgb, var(--line) 46%, transparent) 0 75%,
+		transparent 0
+	);
+	background-size: 10px 10px;
+	border-radius: 3px;
+}
+.asset-grid:has([data-family="prop"]) {
+	grid-template-columns: repeat(auto-fill, minmax(min(214px, 100%), 1fr));
+}
+.asset:has([data-family="prop"]) .plate {
+	height: 206px;
+}
+.asset figcaption {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 8px 1px 0;
+	font-weight: 600;
+	font-size: 0.83rem;
+}
+.asset small {
+	font: 0.72rem var(--mono);
+	color: var(--muted);
+}

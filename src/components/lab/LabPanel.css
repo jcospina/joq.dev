@@ -21,6 +21,9 @@ html[data-lab] .lab-panel {
 			color-mix(in srgb, var(--glint-night) 12.2%, transparent)
 		);
 	backdrop-filter: blur(16px) saturate(var(--glass-saturation));
+	/* What the panel's face does, for the glass rim to blend into. */
+	--face-blur: 16px;
+	--face-saturation: var(--glass-saturation);
 	font: 500 0.8rem / 1.4 var(--font-body);
 }
 html[data-lab] .lab-panel:not([open]) {

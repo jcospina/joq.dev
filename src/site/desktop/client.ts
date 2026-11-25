@@ -7,6 +7,7 @@ import { registry, updateMetadata } from "../page";
 import { mountWallpaper } from "../wallpaper/live";
 import { mountAppContext } from "./app-context";
 import { mountFrameSheen } from "./appearance/frame-sheen";
+import { mountGlassRim } from "./appearance/glass-rim/mount";
 import { mountLightSlider } from "./appearance/light-slider";
 import { mountWindowMotion } from "./appearance/window-motion";
 import { mountClock } from "./clock";
@@ -84,6 +85,8 @@ function mountEffects(
 			return;
 		}
 		cleanups.push(mountIllumination(world));
+		// The glass rim is decoration: it starts once the desktop is usable and the page idles.
+		cleanups.push(mountGlassRim(world));
 		html.classList.add("desktop-ready");
 		delete html.dataset.desktopStart;
 		delete html.dataset.desktopMounting;

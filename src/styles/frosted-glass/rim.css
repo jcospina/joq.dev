@@ -1,0 +1,143 @@
+/*
+ * The soda-lime glass rim: a soft, rounded, fire-polished edge on every glass surface.
+ *
+ * - src/site/desktop/appearance/glass-rim/ reads the --rim-* tokens, draws the desktop bent
+ *   through each rim into a WebGL canvas inside the surface's .glass-lens, and fades it into the
+ *   face's own frost, which keeps blurring the real backdrop.
+ * - Where the GPU does not draw (phones, no WebGL2, reduced transparency), CSS carries the rim's
+ *   light instead, with no separate tint, so it stays seamless: the lens's ::after here, and the
+ *   header's own rule.
+ */
+.frosted-glass {
+	/* The lens's optics. Lengths are CSS px. */
+	--rim-width: 14px;
+	--rim-depth: 12;
+	/* Windows float about as high as their shadow drops. */
+	--rim-gap: 24;
+	--rim-profile: round;
+	--rim-softness: 0.35;
+	--rim-dispersion: 0.06;
+	/* Clear rim tint, lighter than a frosted face. The window frame shares it. */
+	--rim-tint: 24%;
+	/* Iron's sea-green, strongest where the light crosses the most glass. */
+	--rim-sea: color-mix(in srgb, var(--palette-sage-300) 55%, var(--palette-mist-300));
+	/* The outermost sliver turns mirror-like and reads as a fine line. */
+	--rim-sliver-width: 0.5px;
+	--rim-sliver: light-dark(
+		color-mix(in srgb, var(--palette-sage-700) 45%, transparent),
+		color-mix(in srgb, var(--palette-pine-950) 60%, transparent)
+	);
+	/* One continuous highlight on the rim that faces the light. */
+	--rim-glint-offset: 2.5px;
+	--rim-glint-blur: 2.5px;
+	--rim-glint-spread: -1px;
+	--rim-glint: light-dark(
+		color-mix(in srgb, var(--palette-white) 92%, transparent),
+		color-mix(in srgb, var(--palette-cream-50) 40%, transparent)
+	);
+	/* A faint lip on the far rim. */
+	--rim-far-offset: 1.5px;
+	--rim-far-blur: 2px;
+	--rim-far-spread: -1px;
+	--rim-far: light-dark(
+		color-mix(in srgb, var(--palette-white) 36%, transparent),
+		color-mix(in srgb, var(--palette-cream-50) 12%, transparent)
+	);
+	--rim-cast-blur: 7px;
+	--rim-cast-spread: 0.5px;
+	--rim-cast: light-dark(
+		color-mix(in srgb, var(--rim-sea) 60%, transparent),
+		color-mix(in srgb, var(--rim-sea) 26%, transparent)
+	);
+	/* A bottom-only rim (the header) lit without the GPU. */
+	--rim-bar-light:
+		inset 0 calc(-1 * var(--rim-sliver-width)) 0 var(--rim-sliver),
+		inset 0 calc(-1 * var(--rim-far-offset) - 1px) var(--rim-far-blur)
+		calc(var(--rim-far-spread) - 1px) var(--rim-far),
+		inset 0 calc(-0.5 * var(--rim-cast-blur)) var(--rim-cast-blur)
+		calc(-0.5 * var(--rim-cast-blur)) var(--rim-cast);
+}
+
+/*
+ * What each frosted face does (set by Window.css, SiteHeader.css and LabPanel.css), so the
+ * rim can blend into it. Registered, so the lens reads resolved lengths and numbers.
+ */
+@property --face-blur {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 0px;
+}
+@property --face-saturation {
+	syntax: "<number>";
+	inherits: true;
+	initial-value: 1;
+}
+
+/*
+ * The lens sits above the surface's frost and below its content. While the GPU draws it
+ * ([data-gpu]) its canvas carries the bent desktop, the rim's tint and its light together.
+ * Without the GPU, ::after lights the rim. Gecko repaints blurred inset shadows on every frame a
+ * window moves, so they stay off the GPU path.
+ */
+.frosted-glass {
+	.glass-lens {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		overflow: hidden;
+		border-radius: inherit;
+		pointer-events: none;
+	}
+	:is(.world-bar, .lab-panel) > .glass-lens {
+		z-index: -1;
+	}
+	/* glass-rim/rim-gl.ts sizes the canvas from its drawing buffer; the lens clips the rest. */
+	.glass-lens > canvas {
+		position: absolute;
+		top: 0;
+		left: 0;
+	}
+	/*
+	 * Without the GPU, only the rim's light marks the edge. The surface keeps one tint: a
+	 * separate, clearer tint band would end in a hard line where it meets the face.
+	 */
+	:is(.window, .lab-panel) > .glass-lens:not([data-gpu])::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		border-radius: inherit;
+		box-shadow:
+			inset 0 0 0 var(--rim-sliver-width) var(--rim-sliver),
+			inset calc(var(--rim-lx, -0.6) * -1 * var(--rim-glint-offset))
+			calc(var(--rim-ly, -0.8) * -1 * var(--rim-glint-offset)) var(--rim-glint-blur)
+			var(--rim-glint-spread) var(--rim-glint),
+			inset calc(var(--rim-lx, -0.6) * var(--rim-far-offset))
+			calc(var(--rim-ly, -0.8) * var(--rim-far-offset)) var(--rim-far-blur) var(--rim-far-spread)
+			var(--rim-far),
+			inset 0 0 var(--rim-cast-blur) var(--rim-cast-spread) var(--rim-cast);
+	}
+}
+
+/* Phones: windows lose their frame, and the header floats over the page, not the wallpaper. */
+@media screen and (width <= 1024px) {
+	.frosted-glass {
+		.window > .glass-lens,
+		.glass-lens > canvas {
+			display: none;
+		}
+	}
+}
+@media (prefers-reduced-transparency: reduce) {
+	.frosted-glass {
+		--rim-tint: 100%;
+		.glass-lens > canvas {
+			display: none;
+		}
+	}
+}
+@media (forced-colors: active) {
+	.frosted-glass .glass-lens {
+		display: none;
+	}
+}

@@ -1,0 +1,37 @@
+import { describe, expect, it } from "vitest";
+import { parseColor, parseMix } from "./scene";
+
+describe("parseColor", () => {
+	it("reads the palette's hex and rgb() forms as 0–1 channels", () => {
+		expect(parseColor("#d5dee5")).toEqual([213 / 255, 222 / 255, 229 / 255]);
+		expect(parseColor(" #fff ")).toEqual([1, 1, 1]);
+		expect(parseColor("rgb(36.000 43.000 41.000)")).toEqual([36 / 255, 43 / 255, 41 / 255]);
+		expect(parseColor("rgba(255, 0, 0, 0.5)")).toEqual([1, 0, 0]);
+		expect(parseColor("color(srgb 0.5 0.25 1)")).toEqual([0.5, 0.25, 1]);
+	});
+
+	it("leaves other syntaxes to the probe", () => {
+		expect(parseColor("color-mix(in srgb, #fff 24%, transparent)")).toBeNull();
+		expect(parseColor("light-dark(#fff, #000)")).toBeNull();
+		expect(parseColor("")).toBeNull();
+	});
+});
+
+describe("parseMix", () => {
+	it("reads a glass tint as its colour and coverage", () => {
+		expect(parseMix("color-mix(in srgb, #ffffff 50%, transparent)")).toEqual([1, 1, 1, 0.5]);
+		expect(parseMix("color-mix(in srgb, rgb(0 0 255) 24%, transparent)")).toEqual([0, 0, 1, 0.24]);
+		// As engines serialise a token written across lines.
+		expect(parseMix("color-mix(\n\t\tin srgb,\n\t\t#f6f9fc 50%,\n\t\ttransparent\n\t)")).toEqual([
+			246 / 255,
+			249 / 255,
+			252 / 255,
+			0.5,
+		]);
+	});
+
+	it("leaves other mixes to the probe", () => {
+		expect(parseMix("color-mix(in srgb, #fff 50%, #000)")).toBeNull();
+		expect(parseMix("color-mix(in oklab, #fff 50%, transparent)")).toBeNull();
+	});
+});

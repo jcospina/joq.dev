@@ -51,7 +51,9 @@ test("the live lab uses the production desktop and window material", async ({ pa
 	await page.goto("/");
 	const productionChrome = await chrome(page.locator(".desktop-dock"));
 	const win = page.locator(".window-about");
-	await expect(win).toHaveCSS("backdrop-filter", "blur(5px) saturate(1.5)", { pseudo: "before" });
+	// The frame is a light frost (1.6 × the glass blur) under the soda-lime rim's 24% tint.
+	await expect(win).toHaveCSS("backdrop-filter", "blur(8px) saturate(1.5)", { pseudo: "before" });
+	await expect(win).toHaveCSS("background-image", / \/ 0\.24\).* \/ 0\.24\)/, { pseudo: "before" });
 	await expect(win).toHaveCSS("clip-path", /shape\(evenodd/, { pseudo: "before" });
 	await expect(win).toHaveCSS("background-image", /radial-gradient\(circle/, { pseudo: "after" });
 	await expect(win).not.toHaveCSS("box-shadow", /inset/);
@@ -86,7 +88,7 @@ test("the live lab uses the production desktop and window material", async ({ pa
 		"background-image",
 		/ \/ 0\.85\).* \/ 0\.85\)/,
 	);
-	await expect(lab).toHaveCSS("backdrop-filter", "blur(5px) saturate(1.5)", { pseudo: "before" });
+	await expect(lab).toHaveCSS("backdrop-filter", "blur(8px) saturate(1.5)", { pseudo: "before" });
 	await expect(lab.locator(".window-content")).toHaveCSS(
 		"backdrop-filter",
 		"blur(20px) saturate(1.5)",
@@ -131,8 +133,10 @@ test("Blog and article share the reading surface and respect reduced transparenc
 		await expect(pane).toHaveCSS("backdrop-filter", "blur(12px) saturate(1.5)");
 	}
 	const frame = page.locator(".window-writing");
-	await expect(frame).toHaveCSS("background-image", / \/ 0\.5\).* \/ 0\.5\)/, { pseudo: "before" });
-	await expect(frame).toHaveCSS("backdrop-filter", "blur(5px) saturate(1.5)", { pseudo: "before" });
+	await expect(frame).toHaveCSS("background-image", / \/ 0\.24\).* \/ 0\.24\)/, {
+		pseudo: "before",
+	});
+	await expect(frame).toHaveCSS("backdrop-filter", "blur(8px) saturate(1.5)", { pseudo: "before" });
 	const header = page.locator(".world-bar");
 	await expect(header).toHaveCSS("background-image", / \/ 0\.5\).* \/ 0\.5\)/);
 	await expect(header).toHaveCSS("backdrop-filter", "blur(5px) saturate(1.25)");
