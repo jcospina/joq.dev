@@ -19,8 +19,16 @@
 		place-content: center;
 	}
 	.checkbox-field input:checked {
-		background: light-dark(var(--primary-glass-day), var(--primary-glass-night));
-		color: light-dark(var(--primary-ink-day), var(--primary-ink-night));
+		--selection: color-mix(
+			in srgb,
+			light-dark(var(--selection-day), var(--selection-night)) var(--selection-alpha),
+			transparent
+		);
+		background-image: linear-gradient(var(--selection), var(--selection));
+		color: light-dark(var(--selection-ink-day), var(--selection-ink-night));
+		box-shadow:
+			inset 0 0 0 1px var(--selection-rim),
+			var(--inset-shadow);
 	}
 	.checkbox-field input:checked::before {
 		content: "";

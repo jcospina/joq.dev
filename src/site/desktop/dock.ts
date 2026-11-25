@@ -14,7 +14,7 @@ export function mountDock(world: HTMLElement, desktop: ReturnType<typeof createD
 		let selected = buttons.find((button) => button.dataset.open === activePath);
 		group.querySelector("[aria-description]")?.removeAttribute("aria-description");
 		if (app && (app.kind === "article" || app.experiment)) {
-			const section = app.kind === "article" ? "writing" : "experiments";
+			const section = app.kind === "article" ? "blog" : "experiments";
 			selected = buttons.find((button) => button.dataset.app === section);
 			selected?.setAttribute("aria-description", `Current section. Active window is ${app.title}.`);
 		}

@@ -18,7 +18,7 @@ test("a fresh tab paints the saved wallpaper, light and window layout together",
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto("/");
 	await page.locator(".window-about [data-close]").click();
-	await page.locator('[data-app="writing"]').click();
+	await page.locator('[data-app="blog"]').click();
 	const blog = page.locator(".window-writing");
 	await blog.locator("[data-drag]").press("ArrowRight");
 	await blog.locator("[data-resize='se']").press("ArrowDown");
@@ -77,7 +77,7 @@ test("back navigation persists an empty desktop on the next visit", async ({ pag
 	await about.locator("[data-resize='se']").press("ArrowDown");
 	const bounds = await about.boundingBox();
 	await page.locator(".window-about [data-close]").click();
-	await page.locator('[data-app="writing"]').click();
+	await page.locator('[data-app="blog"]').click();
 	await expect(page.locator(".window-writing")).toBeVisible();
 	await page.goBack();
 	await expect(page.locator("#desktop [data-window]")).toHaveCount(0);

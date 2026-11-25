@@ -1,0 +1,18 @@
+language css
+
+// Every color comes from the frosted-glass palette (src/styles/frosted-glass/palette.css,
+// exempt in biome.json). Other stylesheets reference its tokens, so a component cannot
+// drift from the theme with a one-off hex, rgb()/hsl()-style or named color.
+or {
+	CssColor() as $color where {
+		register_diagnostic(span=$color, message="Literal colors belong only in src/styles/frosted-glass/palette.css. Use a theme or --palette-* token, mix transparency with color-mix(in srgb, var(--token) N%, transparent), or add a new token to the palette.")
+	},
+	CssFunction(name=$name) as $function where {
+		$name <: r"(?i)(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)",
+		register_diagnostic(span=$function, message="Literal colors belong only in src/styles/frosted-glass/palette.css. Use a theme or --palette-* token, mix transparency with color-mix(in srgb, var(--token) N%, transparent), or add a new token to the palette.")
+	},
+	CssIdentifier() as $name where {
+		$name <: r"(?i)(?:aliceblue|antiquewhite|aqua|aquamarine|azure|beige|bisque|black|blanchedalmond|blue|blueviolet|brown|burlywood|cadetblue|chartreuse|chocolate|coral|cornflowerblue|cornsilk|crimson|cyan|darkblue|darkcyan|darkgoldenrod|darkgray|darkgreen|darkgrey|darkkhaki|darkmagenta|darkolivegreen|darkorange|darkorchid|darkred|darksalmon|darkseagreen|darkslateblue|darkslategray|darkslategrey|darkturquoise|darkviolet|deeppink|deepskyblue|dimgray|dimgrey|dodgerblue|firebrick|floralwhite|forestgreen|fuchsia|gainsboro|ghostwhite|gold|goldenrod|gray|green|greenyellow|grey|honeydew|hotpink|indianred|indigo|ivory|khaki|lavender|lavenderblush|lawngreen|lemonchiffon|lightblue|lightcoral|lightcyan|lightgoldenrodyellow|lightgray|lightgreen|lightgrey|lightpink|lightsalmon|lightseagreen|lightskyblue|lightslategray|lightslategrey|lightsteelblue|lightyellow|lime|limegreen|linen|magenta|maroon|mediumaquamarine|mediumblue|mediumorchid|mediumpurple|mediumseagreen|mediumslateblue|mediumspringgreen|mediumturquoise|mediumvioletred|midnightblue|mintcream|mistyrose|moccasin|navajowhite|navy|oldlace|olive|olivedrab|orange|orangered|orchid|palegoldenrod|palegreen|paleturquoise|palevioletred|papayawhip|peachpuff|peru|pink|plum|powderblue|purple|rebeccapurple|red|rosybrown|royalblue|saddlebrown|salmon|sandybrown|seagreen|seashell|sienna|silver|skyblue|slateblue|slategray|slategrey|snow|springgreen|steelblue|tan|teal|thistle|tomato|turquoise|violet|wheat|white|whitesmoke|yellow|yellowgreen)",
+		register_diagnostic(span=$name, message="Literal and named colors belong only in src/styles/frosted-glass/palette.css. Use a theme or --palette-* token, mix transparency with color-mix(in srgb, var(--token) N%, transparent), or add a new token to the palette.")
+	}
+}

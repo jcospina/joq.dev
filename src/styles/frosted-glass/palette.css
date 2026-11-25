@@ -1,22 +1,101 @@
+/*
+ * Every literal color on the site lives in this file; Biome rejects them anywhere else
+ * (scripts/biome/color-tokens.grit). Components use these tokens, mixing alpha with color-mix().
+ * Pigments that the light controller also needs come from src/site/appearance/palette-colors.ts
+ * and are inlined on the root by the layout (--palette-amber-300, --palette-carbon-950,
+ * --palette-night-paper).
+ */
+:root {
+	/* Neutrals and the light that glass reflects */
+	--palette-white: #ffffff;
+	--palette-black: #000000;
+	--palette-cream-50: #fff4dc;
+	--palette-cream-100: #fff1d6;
+	--palette-stone-300: #b4ae98;
+	--palette-gray-500: #777777;
+	/* Shade: cool by day, pine at night */
+	--palette-slate-900: #14222d;
+	--palette-pine-800: #18312f;
+	--palette-pine-950: #091513;
+	--palette-navy-900: #001228;
+	--palette-navy-950: #0b1622;
+	--palette-graphite-400: #606779;
+	--palette-graphite-700: #343e43;
+	/* Sun and moon marks */
+	--palette-ochre-600: #ad7b22;
+	--palette-ochre-700: #986519;
+	--palette-sky-200: #aacaf0;
+	--palette-sky-500: #5882ba;
+	/* Destructive actions and errors */
+	--palette-red-100: #ffb4ab;
+	--palette-red-200: #f2b8b5;
+	--palette-red-700: #b3261e;
+	--palette-red-800: #8c1d18;
+	--palette-rust-200: #e7a58e;
+	--palette-rust-700: #79382c;
+	/* Reader tones and the wallpaper studio */
+	--palette-sand-200: #dec9a4;
+	--palette-sage-200: #aebfac;
+	--palette-sage-300: #adc8ac;
+	--palette-sage-700: #59725e;
+	--palette-mist-50: #f5fbff;
+	--palette-mist-100: #dbe9f1;
+	--palette-mist-150: #d6e8f3;
+	--palette-mist-200: #bbd6ea;
+	--palette-mist-300: #a5c6d4;
+	--palette-blue-300: #8dc6ff;
+	--palette-blue-700: #215bad;
+	--palette-coral-500: #e66b41;
+}
+
 /* The layout seeds the daylight palette. The light controller updates it on the theme root. */
 :root {
 	color: var(--paper-day-ink);
 	background: var(--ground-day);
 	--focus: var(--accent-day);
+	--scrollbar-ink: light-dark(var(--paper-day-ink), var(--paper-night-ink));
+}
+
+/* Scroll areas inherit the local ink. Glass remains visible through the native hover track. */
+@media (forced-colors: none) {
+	:root,
+	[data-lit-scheme] {
+		scrollbar-color: color-mix(in srgb, var(--scrollbar-ink) 46%, transparent) transparent;
+	}
 }
 
 .frosted-glass {
 	color: var(--ink);
 	--focus: var(--accent);
-	--primary-glass-day: #33373e;
-	--primary-glass-night: #eec77e;
-	--primary-ink-day: var(--paper-day);
-	--primary-ink-night: #30200c;
 	--field-ink-day: #282c34;
 	--field-ink-night: #ffe7bb;
+	/* Light caught by an edge, and the shade inside a cut. */
+	--glint-day: var(--palette-white);
+	--glint-night: var(--palette-cream-50);
+	--shade-day: var(--palette-slate-900);
+	--shade-night: var(--palette-pine-950);
+	/* A destructive action is a red cut; its label is the deeper red. */
+	--danger-day: var(--palette-red-700);
+	--danger-night: var(--palette-red-200);
+	--danger-ink-day: var(--palette-red-800);
+	--danger-ink-night: var(--palette-red-100);
 	--field-ink: light-dark(var(--field-ink-day), var(--field-ink-night));
-	--control-well-day: color-mix(in srgb, var(--primary-glass-day) 32%, var(--paper-day));
-	--control-well-night: color-mix(in srgb, var(--primary-glass-night) 32%, var(--paper-night));
+	/* The strongest ink on accent glass: darkest by day, brightest at night. */
+	--accent-ink-day: color-mix(in srgb, var(--accent-day) 50%, var(--palette-navy-950));
+	--accent-ink-night: color-mix(in srgb, var(--accent-night) 60%, var(--palette-cream-50));
+	/* Inset floors (fields, tracks, menus, quiet faces) take a trace of field ink. */
+	--control-well-day: color-mix(in srgb, var(--field-ink-day) 9%, var(--paper-day));
+	--control-well-night: color-mix(in srgb, var(--field-ink-night) 9%, var(--paper-night));
+	/* A selection (on switch, checked box, highlighted option) is a pale wash of accent glass. */
+	--selection-day: color-mix(in srgb, var(--accent-day) 36%, var(--paper-day));
+	--selection-night: color-mix(in srgb, var(--accent-night) 40%, var(--paper-night));
+	--selection-alpha: 88%;
+	--selection-ink-day: var(--accent-ink-day);
+	--selection-ink-night: var(--palette-cream-100);
+	--selection-rim: light-dark(
+		color-mix(in srgb, var(--accent-day) 22%, transparent),
+		color-mix(in srgb, var(--accent-night) 32%, transparent)
+	);
 }
 
 .frosted-glass ::selection {

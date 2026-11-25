@@ -99,7 +99,6 @@
 		flex: 1;
 		background: transparent;
 		color: var(--text);
-		scrollbar-color: var(--hairline) var(--sheet);
 		overscroll-behavior: contain;
 	}
 	.article-document {
@@ -302,24 +301,24 @@
 }
 [data-swatch="paper"],
 [data-ink="paper"] {
-	--sample: #edf0ea;
+	--sample: light-dark(var(--paper-day), var(--paper-night));
 }
 [data-swatch="sepia"],
 [data-ink="sepia"] {
-	--sample: #dec9a4;
+	--sample: var(--palette-sand-200);
 }
 [data-swatch="sage"],
 [data-ink="sage"] {
-	--sample: #aebfac;
+	--sample: var(--palette-sage-200);
 }
 [data-swatch="night"],
 [data-ink="night"] {
-	--sample: #343e43;
+	--sample: var(--palette-graphite-700);
 }
 [data-swatch] {
 	display: block;
 	border-radius: 50%;
-	border: 1px solid #7778;
+	border: 1px solid color-mix(in srgb, var(--palette-gray-500) 53.3%, transparent);
 	background: var(--sample);
 }
 .corner-dot {
@@ -333,7 +332,7 @@
 	border-radius: 0;
 }
 .page-key .type-mark {
-	font: 500 1rem var(--font-title);
+	font: 500 1em var(--font-title);
 }
 
 .world .window-article .reader-pill {
@@ -364,7 +363,7 @@
 		display: inline-flex;
 		margin: 0;
 	}
-	.reader-corner ~ .article-opening .opening-copy > :first-child {
+	.reader-corner:not([hidden]) ~ .article-opening .opening-copy > :first-child {
 		padding-inline-end: 3.3rem;
 		min-height: 1.9rem;
 	}
@@ -391,6 +390,7 @@
 	--reader-accent-day: var(--accent-day);
 	--reader-accent-night: var(--accent-night);
 	--text: light-dark(var(--reader-day-ink), var(--reader-night-ink));
+	--scrollbar-ink: var(--text);
 	--sheet: light-dark(var(--window-content-day), var(--window-content-night));
 	--hairline: color-mix(in srgb, var(--line) 38%, transparent);
 	--wash: color-mix(in srgb, var(--line) 9%, transparent);
@@ -409,14 +409,18 @@
 		--window-content-night: color-mix(in srgb, var(--glass-night-tint) 82%, var(--wallpaper-gold));
 	}
 	&[data-tone="sage"] {
-		--window-content-day: color-mix(in srgb, var(--glass-day-tint) 46%, #adc8ac);
-		--window-content-night: color-mix(in srgb, var(--glass-night-tint) 76%, #59725e);
+		--window-content-day: color-mix(in srgb, var(--glass-day-tint) 46%, var(--palette-sage-300));
+		--window-content-night: color-mix(
+			in srgb,
+			var(--glass-night-tint) 76%,
+			var(--palette-sage-700)
+		);
 	}
 	&[data-tone="night"] {
 		--window-content-day: color-mix(in srgb, var(--palette-carbon-950) 80%, var(--accent-day));
 		--window-content-night: color-mix(in srgb, var(--paper-night) 78%, var(--wallpaper-sunset));
-		--reader-day-ink: #d6e8f3;
-		--reader-accent-day: #bbd6ea;
+		--reader-day-ink: var(--palette-mist-150);
+		--reader-accent-day: var(--palette-mist-200);
 		--accent: var(--accent-night);
 	}
 }
@@ -430,11 +434,11 @@
 		background-image: var(--light-gradient);
 	}
 	.article-hero {
-		--mount-day: #f5fbffbe;
-		--mount-night: #a5c6d448;
+		--mount-day: color-mix(in srgb, var(--palette-mist-50) 74.5%, transparent);
+		--mount-night: color-mix(in srgb, var(--palette-mist-300) 28.2%, transparent);
 		--film-day: var(--mount-day);
 		--film-night: var(--mount-night);
-		--rim: light-dark(#dbe9f1, var(--accent-night));
+		--rim: light-dark(var(--palette-mist-100), var(--accent-night));
 	}
 	.article-body pre {
 		--film-day: color-mix(in srgb, var(--window-content-day) 90%, var(--reader-day-ink));
@@ -552,8 +556,8 @@
 	--track: color-mix(in srgb, currentColor 21%, transparent);
 	background: var(--wash);
 	color: var(--text);
-	--index-day: #215bad;
-	--index-night: #8dc6ff;
+	--index-day: var(--palette-blue-700);
+	--index-night: var(--palette-blue-300);
 	display: flex;
 	padding: var(--space-4);
 	flex-flow: column nowrap;

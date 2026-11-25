@@ -2,7 +2,7 @@
 	--topbar-height: 52px;
 	--topbar-padding: 0 var(--space-6);
 	--topbar-gap: var(--space-6);
-	--topbar-shadow: inset 0 -1px 0 #b4ae9833;
+	--topbar-shadow: inset 0 -1px 0 color-mix(in srgb, var(--palette-stone-300) 20%, transparent);
 }
 .frosted-glass .world-bar {
 	position: relative;

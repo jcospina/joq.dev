@@ -6,6 +6,10 @@
 	"plugins": [
 		{ "path": "./scripts/biome/typescript-source.grit", "includes": ["src/**/*.{js,jsx,mjs,cjs}"] },
 		{
+			"path": "./scripts/biome/color-tokens.grit",
+			"includes": ["src/**/*.css", "!src/styles/frosted-glass/palette.css"]
+		},
+		{
 			"path": "./scripts/biome/app-layout.grit",
 			"includes": [
 				"src/apps/**/*.css",

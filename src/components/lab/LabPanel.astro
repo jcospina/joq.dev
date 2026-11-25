@@ -1,0 +1,89 @@
+---
+import Button from "../controls/Button.astro";
+import ChoiceOption from "../controls/ChoiceOption.astro";
+import SingleSelect from "../controls/SingleSelect.astro";
+import Typography from "../Typography.astro";
+import { activeRound as round } from "./round";
+
+// Styles and behavior load from lab-panel.ts, so production pages ship only this inert template.
+// The template is cloned onto the desktop only with ?lab=true.
+// With no open round, nothing renders and the review controls stay hidden.
+const production = round?.studies[0];
+---
+
+{round && (
+	<template id="lab-template">
+		<details
+			class="lab-panel glass-frame glass-bar"
+			data-lab-round={round.attribute}
+			data-lit-surface
+			data-lit-scheme
+			open
+		>
+			<Button as="summary" intent="quiet" size="xs" class="lab-toggle" trailingIcon="caret-up-bold">
+				<span class="lab-kicker">Lab</span>
+				<span class="lab-round">{round.title}</span>
+				<span data-lab-current>{production?.name}</span>
+			</Button>
+			<div class="lab-body">
+				<SingleSelect
+					class="lab-studies"
+					state="aria-pressed"
+					role="toolbar"
+					aria-label={`${round.title} candidates`}
+				>
+					{round.studies.map((study) => (
+						<ChoiceOption
+							data-study={study.id}
+							aria-pressed={study === production ? "true" : "false"}
+							title={study.change}
+						>
+							<span data-choice-label>{study.name}</span>
+						</ChoiceOption>
+					))}
+				</SingleSelect>
+				<details class="lab-spec">
+					<Button as="summary" intent="quiet" size="xs">
+						Spec
+					</Button>
+					<Typography as="p" variant="xs" class="lab-question">
+						{round.question}
+					</Typography>
+					{round.studies.map((study) => (
+						<section data-study-spec={study.id} hidden={study !== production}>
+							<dl>
+								<dt>Parent</dt>
+								<dd>{study.parent}</dd>
+								<dt>Change</dt>
+								<dd>{study.change}</dd>
+								{study.secondary && (
+									<>
+										<dt>Secondary</dt>
+										<dd>{study.secondary}</dd>
+									</>
+								)}
+								{study.observation && (
+									<>
+										<dt>Why</dt>
+										<dd>{study.observation}</dd>
+									</>
+								)}
+							</dl>
+							{study.references.length > 0 && (
+								<ul>
+									{study.references.map((reference) => (
+										<li>
+											<a href={reference.href} target="_blank" rel="noopener noreferrer">
+												{reference.label}
+											</a>
+										</li>
+									))}
+								</ul>
+							)}
+						</section>
+					))}
+				</details>
+			</div>
+		</details>
+	</template>
+)}

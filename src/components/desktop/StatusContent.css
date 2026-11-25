@@ -31,7 +31,7 @@
 	background-repeat: repeat;
 	background-size: 16px 16px;
 	background-position: center;
-	mask-image: radial-gradient(ellipse, black 22%, transparent 72%);
+	mask-image: radial-gradient(ellipse, var(--palette-black) 22%, transparent 72%);
 }
 .status-visual [data-code] {
 	display: grid;

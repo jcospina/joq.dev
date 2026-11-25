@@ -24,15 +24,14 @@ export function mount(node: HTMLElement) {
 	const controller = new AbortController();
 	const layoutContents = bindContents(node, controller.signal);
 	bindReaderWindowActions(node, controller.signal);
-	const controls = bindReadingControls(node, controller.signal);
+	const mountToolbar = bindReadingControls(node, controller.signal);
 	bindWaypoints(node, controller.signal);
 	const stopLayout = observeAppLayout(query(".article-document", node), (mobile) => {
 		node.dataset.spread = mobile ? "compact" : "wide";
 		layoutContents?.(mobile);
-		controls.place();
 	});
 	return {
-		mountToolbar: controls.mountToolbar,
+		mountToolbar,
 		destroy() {
 			stopLayout();
 			controller.abort();

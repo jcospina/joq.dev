@@ -8,8 +8,10 @@
 	--slider-track-height: 4px;
 	--slider-track-radius: 9px;
 	--slider-thumb-size: 12px;
-	--slider-thumb-border: 2px solid var(--paper);
-	--slider-thumb-shadow: 0 1px 5px #12285b44;
+	/* The thumb is the night glass's green; a light rim keeps it apart from the dark end. */
+	--slider-thumb: var(--palette-night-paper);
+	--slider-thumb-border: 2px solid light-dark(var(--paper-day), var(--field-ink-night));
+	--slider-thumb-shadow: 0 1px 5px color-mix(in srgb, var(--shade-day) 26.7%, transparent);
 	--slider-day: var(--sky-day);
 	--slider-dusk: var(--sky-sunset);
 	--slider-night: var(--palette-carbon-950);
@@ -24,7 +26,7 @@
 	margin: 0 0 0 auto;
 }
 .frosted-glass .light-console [data-light-to="0"] {
-	color: #ad7b22;
+	color: var(--palette-ochre-600);
 }
 .frosted-glass .light-console .app-glyph {
 	background: currentColor;
@@ -32,7 +34,7 @@
 	height: 17px;
 }
 .frosted-glass .light-console [data-light-to="100"] {
-	color: #5882ba;
+	color: var(--palette-sky-500);
 	position: relative;
 }
 /* Align the waxing disc with the outer arc of the Phosphor crescent. */
@@ -44,7 +46,7 @@
 	translate: 0.5px -0.5px;
 	border-radius: 50%;
 	background: currentColor;
-	mask-image: radial-gradient(circle, transparent 7px, black 7.5px);
+	mask-image: radial-gradient(circle, transparent 7px, var(--palette-black) 7.5px);
 	mask-size: 200% 200%;
 	mask-position: 50% 50%;
 	transition: mask-position 420ms ease-in-out;
@@ -88,7 +90,7 @@
 	margin-top: calc((var(--slider-track-height) - var(--slider-thumb-size)) / 2);
 	border: var(--slider-thumb-border);
 	border-radius: 50%;
-	background: light-dark(var(--primary-glass-day), var(--primary-glass-night));
+	background: var(--slider-thumb);
 	box-shadow: var(--slider-thumb-shadow);
 }
 #daylight::-moz-range-thumb {
@@ -97,7 +99,7 @@
 	height: var(--slider-thumb-size);
 	border: var(--slider-thumb-border);
 	border-radius: 50%;
-	background: light-dark(var(--primary-glass-day), var(--primary-glass-night));
+	background: var(--slider-thumb);
 }
 .frosted-glass .light-console button {
 	background: transparent;

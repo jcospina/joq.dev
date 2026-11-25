@@ -13,7 +13,6 @@
 	overscroll-behavior: contain;
 	padding: var(--space-3) 14px var(--space-2);
 	gap: var(--space-3);
-	scrollbar-width: thin;
 }
 .atlas-charts {
 	flex: 1 0 auto;
@@ -142,10 +141,10 @@
 	box-sizing: content-box;
 	border: 2px solid var(--paper-day);
 	border-radius: 50%;
-	background: #e66b41;
+	background: var(--palette-coral-500);
 	box-shadow:
 		0 0 0 1px var(--paper-day-ink),
-		0 1px 3px #0005;
+		0 1px 3px color-mix(in srgb, var(--palette-black) 33.3%, transparent);
 }
 .atlas-pad canvas {
 	/* Lift the active inks on the night side of the wallpaper while keeping daylight strokes legible. */
@@ -183,7 +182,7 @@
 	box-shadow:
 		inset 0 1px 1px var(--inset-reflection),
 		inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent),
-		0 2px 5px #10182024;
+		0 2px 5px color-mix(in srgb, var(--shade-day) 14.1%, transparent);
 }
 .ink-wells,
 .ink-palettes {
@@ -209,10 +208,16 @@
 	height: 31px;
 	border: 3px solid light-dark(var(--material-window-day), var(--material-window-night));
 	border-radius: 50%;
-	background: radial-gradient(ellipse at 31% 24%, #ffffff95 0 4%, transparent 12%), var(--well);
+	background:
+		radial-gradient(
+			ellipse at 31% 24%,
+			color-mix(in srgb, var(--glint-day) 58.4%, transparent) 0 4%,
+			transparent 12%
+		),
+		var(--well);
 	background-clip: padding-box;
 	box-shadow:
-		inset 1px 3px 5px #0005,
+		inset 1px 3px 5px color-mix(in srgb, var(--palette-black) 33.3%, transparent),
 		0 1px 3px var(--inset-wall),
 		0 -1px 2px var(--inset-reflection);
 }

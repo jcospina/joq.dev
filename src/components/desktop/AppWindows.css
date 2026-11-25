@@ -127,7 +127,7 @@ html:not(.desktop-ready, [data-desktop-start]) .atlas-studio {
 		--light-color-day: var(--material-window-day);
 		background-image: var(--frame-sheen), var(--light-gradient);
 		backdrop-filter: blur(var(--window-frame-blur)) saturate(var(--glass-saturation));
-		box-shadow: 0 3px 9px #0002;
+		box-shadow: 0 3px 9px color-mix(in srgb, var(--palette-black) 13.3%, transparent);
 	}
 
 	&::before,

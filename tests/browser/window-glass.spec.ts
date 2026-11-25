@@ -176,7 +176,12 @@ test("the untouched lab shows the main desktop wallpaper across viewport sizes",
 
 test("Phosphor Duotone follows each app from the dock into its window", async ({ page }) => {
 	await page.goto("/");
-	for (const id of ["about", "writing", "experiments"]) {
+	// The Blog app keeps its original window class.
+	for (const [id, windowClass] of [
+		["about", "window-about"],
+		["blog", "window-writing"],
+		["experiments", "window-experiments"],
+	]) {
 		const button = page.locator(`.world-bar .desktop-dock [data-app="${id}"]`);
 		const title = (await button.locator(".dock-label").textContent())?.trim();
 		if (!title) {
@@ -186,7 +191,7 @@ test("Phosphor Duotone follows each app from the dock into its window", async ({
 		await expect(icon).toHaveCSS("mask-image", /\/icons\/phosphor\/[^/]+-duotone\./);
 		const mask = await icon.evaluate((el) => getComputedStyle(el).maskImage);
 		await button.click();
-		const win = page.locator(`.window-${id}`);
+		const win = page.locator(`.${windowClass}`);
 		await expect(win).toHaveAccessibleName(title);
 		await expect(win.locator("[data-drag] > .app-glyph")).toHaveCSS("mask-image", mask);
 	}
@@ -216,5 +221,25 @@ for (const width of [390, 1440]) {
 		await expect(html).not.toHaveAttribute("data-lab");
 		await page.goto("/blog/");
 		await expect(html).not.toHaveAttribute("data-lab");
+	});
+}
+
+for (const width of [390, 1440]) {
+	test(`native scrollbar follows the site theme at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 420 });
+		await page.emulateMedia({ reducedMotion: "reduce" });
+		await page.goto("/about/");
+		const mobile = width === 390;
+		await expect(page.locator("html")).toHaveClass(mobile ? /mobile-ready/ : /desktop-ready/);
+		const owner = page.locator(mobile ? "html" : ".window-about .window-content");
+		const day = await owner.evaluate((el) => getComputedStyle(el).scrollbarColor);
+		await page.locator(mobile ? ".mobile-theme" : '[data-light-to="100"]').click();
+		await expect(owner).toHaveCSS("color-scheme", "dark");
+		await expect(owner).toHaveCSS("scrollbar-color", /rgba\(0, 0, 0, 0\)$/);
+		await expect(owner).not.toHaveCSS("scrollbar-color", day);
+		await expect(owner).toHaveCSS(
+			"scrollbar-width",
+			await page.locator("body").evaluate((el) => getComputedStyle(el).scrollbarWidth),
+		);
 	});
 }

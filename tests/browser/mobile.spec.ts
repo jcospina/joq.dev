@@ -70,7 +70,7 @@ test("crossing to mobile preserves desktop windows and follows their history as 
 	page,
 }) => {
 	await page.goto("/");
-	await page.locator('[data-app="writing"]').click();
+	await page.getByRole("button", { name: "Open Blog" }).click();
 	await expect(page.locator(".window-writing")).toBeVisible();
 	const snapshot = () => page.evaluate(() => localStorage.getItem("joq-desktop-windows-v1"));
 	const desktop = await snapshot();
@@ -102,6 +102,30 @@ test("the mobile theme toggle animates and persists across pages", async ({ page
 	await expect(world).toHaveCSS("--light-progress", "0");
 	await page.reload();
 	await expect(toggle).toHaveAttribute("aria-pressed", "false");
+});
+
+test("Paper previews follow the site theme in reading settings and on the Aa button", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto("/blog/reading-the-moon/");
+	const sample = page.locator(".window-article");
+	const settings = sample.getByRole("button", { name: "Reading settings" });
+	const sheet = sample.locator(".page-sheet");
+	const dot = settings.locator(".corner-dot");
+	const toggle = page.getByRole("button", { name: "Dark mode" });
+	for (const scheme of ["light", "dark"]) {
+		if (scheme === "dark") {
+			await toggle.click();
+		}
+		await settings.click();
+		await expect(sheet).toHaveCSS("color-scheme", scheme);
+		const paper = await sheet.evaluate((el) => getComputedStyle(el).backgroundColor);
+		await expect(sheet.locator('[data-swatch="paper"]')).toHaveCSS("background-color", paper);
+		await expect(dot).toHaveCSS("background-color", paper);
+		await page.keyboard.press("Escape");
+	}
 });
 
 for (const reducedMotion of ["reduce", "no-preference"] as const) {

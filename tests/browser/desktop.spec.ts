@@ -11,31 +11,21 @@ for (const [width, height] of [
 		await page.goto("/blog/");
 		await expect(page.locator("html")).toHaveClass("desktop-ready");
 		const win = page.locator(".window-writing");
-		const title = win.locator("[data-drag]").getByRole("heading");
-		const close = await win.locator("[data-close]").boundingBox();
-		const maximize = await win.locator("[data-maximize]").boundingBox();
-		const heading = await title.boundingBox();
-		const frame = await win.boundingBox();
-		assert.ok(close && maximize && heading && frame);
-		expect(close.x + close.width).toBeLessThanOrEqual(maximize.x);
-		expect(maximize.x + maximize.width).toBeLessThanOrEqual(heading.x);
-		expect(frame.x + frame.width - (heading.x + heading.width)).toBeCloseTo(close.x - frame.x, 0);
-		expect(heading.x).toBeGreaterThan(frame.x + frame.width / 2);
+		// The Blog window hides its title, so it is dragged by an empty point on its header.
+		const handle = win.locator("[data-drag]");
+		await expect(handle.getByRole("heading")).toBeHidden();
 		const bar = await page.locator(".world-bar").boundingBox();
-		if (!bar) {
-			throw new Error("Menu bar is missing");
-		}
-		async function dragTo(x: number, y: number) {
-			await title.hover();
+		const header = await handle.boundingBox();
+		assert.ok(bar && header, "Menu bar or window header is missing");
+		const dragTo = async (x: number, y: number) => {
+			await handle.hover({ position: { x: header.width * 0.75, y: header.height / 2 } });
 			await page.mouse.down();
 			await page.mouse.move(x, y);
 			await page.mouse.up();
 			const bounds = await win.boundingBox();
-			if (!bounds) {
-				throw new Error("Blog window is missing");
-			}
+			assert.ok(bounds, "Blog window is missing");
 			return bounds;
-		}
+		};
 		const topLeft = await dragTo(0, 0);
 		expect(topLeft.x).toBe(0);
 		expect(topLeft.y).toBe(bar.y + bar.height);
@@ -154,7 +144,7 @@ test("production apps retain routes and dock actions", async ({ page }) => {
 	await page.goto("/");
 	await expect(page.locator("html")).toHaveClass("desktop-ready");
 	await expect(page.locator(".window-about")).toBeVisible();
-	await page.locator('[data-app="writing"]').click();
+	await page.locator('[data-app="blog"]').click();
 	await expect(page).toHaveURL(/\/blog\/$/);
 	await expect(page.getByRole("region").and(page.locator(".window-writing"))).toBeVisible();
 	await page.reload();
@@ -200,7 +190,7 @@ test("desktop scene renders with no missing local assets", async ({ page }) => {
 		}
 	});
 	await page.goto("/");
-	await page.locator('[data-app="writing"]').click();
+	await page.locator('[data-app="blog"]').click();
 	await expect(page.locator(".window-writing .writing-content")).toBeVisible();
 	await page.waitForFunction(() =>
 		[...document.querySelectorAll(".window")]
@@ -292,13 +282,13 @@ for (const [width, height] of [
 		await expect(buttons.first()).not.toHaveCSS("outline-style", "none");
 		const initialBounds = await dock.boundingBox();
 		await expect(page.locator('[data-app="about"]')).toHaveAttribute("aria-current", "true");
-		await page.locator('[data-app="writing"]').click();
+		await page.locator('[data-app="blog"]').click();
 		await expect(page.locator(".window-writing")).toBeVisible();
-		const writing = page.locator('[data-app="writing"]');
+		const writing = page.locator('[data-app="blog"]');
 		await expect(writing).toHaveAccessibleName(`Focus ${await writing.getAttribute("data-name")}`);
-		await expect(page.locator('[data-app="writing"]')).toHaveAttribute("aria-current", "true");
+		await expect(page.locator('[data-app="blog"]')).toHaveAttribute("aria-current", "true");
 		expect(await dock.boundingBox()).toEqual(initialBounds);
-		await page.locator('[data-app="writing"]').click();
+		await page.locator('[data-app="blog"]').click();
 		await expect(page.locator(".window-writing [data-close]")).toBeVisible();
 		await page.locator(".window-writing [data-maximize]").click();
 		await expect(page.locator(".window-writing")).toHaveClass(/maximized/);

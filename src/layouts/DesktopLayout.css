@@ -12,7 +12,7 @@
 	left: var(--space-1);
 	z-index: 100;
 	padding: var(--space-4);
-	background: #fff;
+	background: var(--palette-white);
 	color: var(--paper-day-ink);
 }
 .world {
@@ -135,8 +135,8 @@ html:not(.desktop-ready, [data-desktop-start]) {
 	}
 	.frosted-glass [data-lit-ink],
 	.frosted-glass textarea {
-		color: black !important;
-		-webkit-text-fill-color: black !important;
+		color: var(--palette-black) !important;
+		-webkit-text-fill-color: var(--palette-black) !important;
 		background-image: none !important;
 	}
 }

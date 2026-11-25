@@ -13,8 +13,18 @@
 		color-mix(in srgb, var(--control-well-night) var(--field-alpha), transparent)
 	);
 	--field-frost: blur(calc(6 * var(--glass-blur))) saturate(var(--glass-saturation));
-	--inset-wall: light-dark(color-mix(in srgb, var(--field-ink-day) 40%, transparent), #11141999);
-	--inset-reflection: light-dark(rgb(255 255 255 / 69%), rgb(255 249 226 / 56%));
+	--inset-wall: light-dark(
+		color-mix(in srgb, var(--field-ink-day) 40%, transparent),
+		color-mix(in srgb, var(--palette-pine-950) 60%, transparent)
+	);
+	--inset-reflection: light-dark(
+		color-mix(in srgb, var(--palette-white) 69%, transparent),
+		color-mix(in srgb, var(--palette-cream-50) 56%, transparent)
+	);
+	--inset-rim: light-dark(
+		color-mix(in srgb, var(--field-ink-day) 26%, transparent),
+		color-mix(in srgb, var(--field-ink-night) 28%, transparent)
+	);
 	--inset-rest: 0.65px;
 	--inset-hover: 2.2px;
 	--inset-press: 3.75px;
@@ -28,15 +38,19 @@
 		var(--glass-night-tint) var(--glass-night-opacity),
 		transparent
 	);
-	--elevation-window: 0 20px 60px #0005;
+	--elevation-window: 0 20px 60px color-mix(in srgb, var(--palette-black) 33.3%, transparent);
 }
 
-/* Resolve depth at the painted face, where the control state and local light meet. */
+/*
+ * Resolve depth at the painted face, where the control state and local light meet.
+ * The hairline rim marks the cut's edge, so an empty inset keeps its shape on pale glass.
+ */
 .inset-surface {
 	--inset-depth: var(--depth, var(--inset-rest));
 	--inset-shadow:
 		inset 0 var(--inset-depth) calc(2.5 * var(--inset-depth)) var(--inset-wall),
-		inset 0 calc(-1 * var(--inset-depth)) 1.5px var(--inset-reflection);
+		inset 0 calc(-1 * var(--inset-depth)) 1.5px var(--inset-reflection),
+		inset 0 0 0 1px var(--inset-rim, transparent);
 }
 
 .glass-frame {

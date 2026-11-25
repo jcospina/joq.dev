@@ -13,8 +13,8 @@ glass-dropdown :is(ui-select, ui-select-trigger, .dropdown-native) {
 	--night-ink: var(--paper-night-muted);
 }
 .dropdown-error {
-	--day-ink: #79382c;
-	--night-ink: #e7a58e;
+	--day-ink: var(--palette-rust-700);
+	--night-ink: var(--palette-rust-200);
 }
 .dropdown-native select {
 	width: 100%;
@@ -69,7 +69,6 @@ ui-select:has(ui-select-content[data-open][data-side="bottom"]) .dropdown-trigge
 	max-height: min(262px, var(--available-height));
 	overflow: auto;
 	overscroll-behavior: contain;
-	scrollbar-width: thin;
 	padding: 6px;
 	border: 0;
 	border-radius: var(--inset-radius);
@@ -127,13 +126,20 @@ ui-select:has(ui-select-content[data-open][data-side="bottom"]) .dropdown-trigge
 		);
 	}
 	.dropdown-option[data-highlighted] {
-		--field-day: var(--primary-glass-day);
-		--field-night: var(--primary-glass-night);
-		--day-ink: var(--primary-ink-day);
-		--night-ink: var(--primary-ink-night);
+		--field-day: color-mix(in srgb, var(--selection-day) var(--selection-alpha), transparent);
+		--field-night: color-mix(in srgb, var(--selection-night) var(--selection-alpha), transparent);
+		--day-ink: var(--selection-ink-day);
+		--night-ink: var(--selection-ink-night);
+		/* The selection rests at the surface; press still deepens it. */
+		--depth: var(--inset-rest);
 	}
 	.dropdown-option:is([data-highlighted], :active) {
 		box-shadow: var(--inset-shadow);
+	}
+	.dropdown-option[data-highlighted] {
+		box-shadow:
+			inset 0 0 0 1px var(--selection-rim),
+			var(--inset-shadow);
 	}
 	.frosted-glass :is(.dropdown-list, .dropdown-option[data-highlighted]) {
 		background-color: transparent;

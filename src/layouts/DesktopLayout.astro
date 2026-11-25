@@ -4,6 +4,7 @@ import { apps, registry } from "../apps/catalog";
 import Button from "../components/controls/Button.astro";
 import StatusContent from "../components/desktop/StatusContent.astro";
 import Window from "../components/desktop/Window.astro";
+import LabPanel from "../components/lab/LabPanel.astro";
 import MobileNavigation from "../components/mobile/Navigation.astro";
 import Unavailable from "../components/mobile/Unavailable.astro";
 import SiteHeader from "../components/SiteHeader.astro";
@@ -43,6 +44,7 @@ const canonical = new URL(path, "https://joq.dev");
 		"--window-min-height": `${minimumWindowSize.height}px`,
 		"--palette-amber-300": amber300,
 		"--palette-carbon-950": carbon950,
+		"--palette-night-paper": night.paper,
 		"--sky-sunset": sunset.sky,
 		"--sunset-progress": sunset.at,
 	}}
@@ -197,6 +199,7 @@ const canonical = new URL(path, "https://joq.dev");
 					class="sr-only"
 					id="desktop-status"
 				></div>
+				<LabPanel />
 			</section>
 		</main>
 		<noscript

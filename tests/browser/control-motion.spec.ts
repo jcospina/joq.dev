@@ -59,7 +59,7 @@ test("the recessed primary floor follows the desktop light boundary across a sin
 	await expect(save.locator(".action-surface")).toHaveCSS("backdrop-filter", /blur\(30px\)/);
 	await expect(save.locator(".action-surface")).toHaveCSS(
 		"background-image",
-		/radial-gradient.*\/ 0\.84\).*\/ 0\.85\)/,
+		/radial-gradient.*\/ 0\.12\).*\/ 0\.14\)/,
 	);
 	const screenshot = await save.screenshot();
 	const samples = await page.evaluate(async (base64) => {
@@ -81,9 +81,9 @@ test("the recessed primary floor follows the desktop light boundary across a sin
 			return Number(pixel[1]);
 		});
 	}, screenshot.toString("base64"));
-	// Honey lies inside the radial night field, graphite outside.
-	expect(samples[0]).toBeGreaterThan(150);
-	expect(samples[1]).toBeLessThan(120);
+	// The cut's dark night floor lies inside the radial night field, its pale day floor outside.
+	expect(samples[0]).toBeLessThan(140);
+	expect(samples[1]).toBeGreaterThan(160);
 });
 
 test("window icon buttons show translucent glass during a press and clear after release", async ({

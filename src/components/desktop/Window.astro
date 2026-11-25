@@ -22,6 +22,7 @@ const icon = Astro.props.icon ?? app?.icon ?? "document";
 	class={`window glass-frame ${classes}`}
 	aria-labelledby={`${id}-title`}
 	data-lit-surface
+	data-lit-scheme
 	data-window
 	data-app-content={content ? "" : undefined}
 	data-title={title}
@@ -72,6 +73,7 @@ const icon = Astro.props.icon ?? app?.icon ?? "document";
 	<div
 		class="window-content"
 		data-lit-surface
+		data-lit-scheme
 	>
 		<slot />
 	</div>

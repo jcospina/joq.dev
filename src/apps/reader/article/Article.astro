@@ -32,7 +32,10 @@ const outline = headings.filter(({ depth }) => depth === 2 || depth === 3);
 	icon="document"
 	classes="window-article"
 >
-	<div class="article-scroll">
+	<div
+		class="article-scroll"
+		data-lit-scheme
+	>
 		<Typography
 			as="article"
 			variant={defaultReadingSize.variant}

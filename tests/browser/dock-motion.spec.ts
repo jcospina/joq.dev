@@ -8,7 +8,7 @@ test("the selection ring reverses from its visible position", async ({ page }) =
 	await expect(dock.locator('[data-app="about"]')).toHaveAttribute("aria-current", "true");
 	const result = await dock.evaluate(async (el) => {
 		const about = el.querySelector<HTMLButtonElement>('[data-app="about"]');
-		const blog = el.querySelector<HTMLButtonElement>('[data-app="writing"]');
+		const blog = el.querySelector<HTMLButtonElement>('[data-app="blog"]');
 		if (!about || !blog) {
 			throw new Error("Expected two dock apps");
 		}
@@ -56,8 +56,8 @@ test("reduced motion switches apps immediately on the lab desktop", async ({ pag
 	await expect(dock.getByRole("button").first()).toHaveCSS("height", "32px");
 	await dock.locator('[data-app="about"]').click();
 	await expect(dock.locator('[data-app="about"]')).toHaveAttribute("aria-current", "true");
-	await dock.locator('[data-app="writing"]').press("Enter");
-	await expect(dock.locator('[data-app="writing"]')).toHaveAttribute("aria-current", "true");
+	await dock.locator('[data-app="blog"]').press("Enter");
+	await expect(dock.locator('[data-app="blog"]')).toHaveAttribute("aria-current", "true");
 	expect(await dock.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
 });
 
@@ -68,7 +68,7 @@ test("the labeled desktop dock uses 32px targets and the reader’s selection ri
 	await page.goto("/");
 	const dock = page.getByRole("navigation", { name: "Dock" });
 	const about = dock.locator('[data-app="about"]');
-	const blog = dock.locator('[data-app="writing"]');
+	const blog = dock.locator('[data-app="blog"]');
 	await expect(about).toHaveCSS("height", "32px");
 	await expect(dock.locator("[data-choice-label]:visible")).toHaveCount(
 		await dock.getByRole("button").count(),
@@ -137,7 +137,7 @@ test("returning from Experiments slides the ring without shifting the dock", asy
 	await page.goto("/?lab=true");
 	const dock = page.getByRole("navigation", { name: "Dock" });
 	const experiments = dock.locator('[data-app="experiments"]');
-	const blog = dock.locator('[data-app="writing"]');
+	const blog = dock.locator('[data-app="blog"]');
 	await experiments.click();
 	await expect(experiments).toHaveAttribute("aria-current", "true");
 	await experiments.locator("[data-choice-face]").evaluate(async (face) => {
@@ -151,7 +151,7 @@ test("returning from Experiments slides the ring without shifting the dock", asy
 				return { x, y, width, height };
 			});
 		const from = el.querySelector<HTMLElement>('[data-app="experiments"] [data-choice-face]');
-		const target = el.querySelector<HTMLButtonElement>('[data-app="writing"]');
+		const target = el.querySelector<HTMLButtonElement>('[data-app="blog"]');
 		const face = target?.querySelector<HTMLElement>("[data-choice-face]");
 		if (!from || !target || !face) {
 			throw new Error("Missing dock options");
@@ -195,7 +195,7 @@ test("Soft track keeps app labels visible while the reader’s rounded ring slid
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.goto("/blog/reading-the-moon/");
 	const dock = page.getByRole("navigation", { name: "Dock" });
-	const blog = dock.locator('[data-app="writing"]');
+	const blog = dock.locator('[data-app="blog"]');
 	await expect(blog).toHaveAttribute("aria-current", "true");
 	const labels = dock.locator("[data-choice-label]:visible");
 	const appNames = ["About me", "Blog", "Experiments"];

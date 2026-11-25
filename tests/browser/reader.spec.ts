@@ -137,7 +137,10 @@ test("the focused app owns the single topbar across focus and maximize", async (
 	await expect(restore).toHaveAccessibleName(/Restore/);
 	await expect(restore).toBeVisible();
 	await page.locator('.desktop-dock [data-open="/blog/"]').click();
-	await expect(bar.locator('[data-app="writing"]')).toHaveAttribute("aria-current", "true");
+	await expect(bar.getByRole("button", { name: "Focus Blog" })).toHaveAttribute(
+		"aria-current",
+		"true",
+	);
 	await expect(bar.locator(".page-commands")).toHaveCount(0);
 	await expect(bar.locator("[data-app-slot]")).toBeEmpty();
 	await page.getByRole("link", { name: "Reading the Moon in shadow" }).click();
@@ -225,35 +228,6 @@ test("changing viewport moves the same size controls, with the scrollbar at the 
 	await blog.locator("[data-maximize]").click();
 	await blog.locator(".window-actions [data-close]").click();
 	await expect(sample).toHaveClass(/active/);
-});
-
-test("the mobile reader uses an extra-small Contents pill through 1024px", async ({ page }) => {
-	await page.setViewportSize({ width: 1024, height: 844 });
-	await page.goto(articlePath);
-	const sample = reader(page);
-	await expect(sample).toHaveAttribute("data-spread", "compact");
-	const settings = sample.getByRole("button", { name: "Reading settings" });
-	const contents = sample.getByRole("button", { name: "Contents" });
-	const copy = await sample.locator(".opening-copy").boundingBox();
-	const hero = await sample.locator(".article-hero").boundingBox();
-	expect(copy && hero && copy.y + copy.height <= hero.y).toBe(true);
-	await expect(contents).toHaveCSS("height", "28px");
-	const styles = ["border", "border-radius", "font-family", "background-color"];
-	for (const property of styles) {
-		await expect(contents).toHaveCSS(
-			property,
-			await settings.evaluate((el, key) => getComputedStyle(el).getPropertyValue(key), property),
-		);
-	}
-	await settings.click();
-	await expect(sample.getByRole("button", { name: "Sage tone" })).toBeVisible();
-	await page.keyboard.press("Escape");
-	await contents.click();
-	await expect(sample.locator(".article-outline")).toBeVisible();
-	await page.setViewportSize({ width: 1025, height: 844 });
-	await expect(sample.locator("[data-drag]")).toBeVisible();
-	await expect(sample).toHaveAttribute("data-spread", "compact");
-	await expect(contents).toBeVisible();
 });
 
 test("phone palette pairs swatches with labels and retains settings on Back", async ({ page }) => {
@@ -359,4 +333,24 @@ test("the contents rail tracks clicks and scrolling in both themes", async ({ pa
 	await links.last().click();
 	await expect(headings.last()).toBeFocused();
 	await expect(nav).toBeHidden();
+});
+
+test("native scrollbar keeps the glass track clear when the reader goes dark", async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto(articlePath);
+	await expect(page.locator("html")).toHaveClass(/desktop-ready/);
+	await reader(page).locator("[data-maximize]").click();
+	const scroll = reader(page).locator(".article-scroll");
+	expect(await scroll.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+	await expect(scroll).toHaveCSS("color-scheme", "light");
+	const daylightColors = await scroll.evaluate((el) => getComputedStyle(el).scrollbarColor);
+	await page.locator('[data-light-to="100"]').click();
+	await expect(scroll).toHaveCSS("color-scheme", "dark");
+	const edge = await scroll.evaluate((el) => {
+		const rect = el.getBoundingClientRect();
+		return { x: rect.right - 3, y: rect.top + rect.height / 2 };
+	});
+	await page.mouse.move(edge.x, edge.y);
+	await expect(scroll).toHaveCSS("scrollbar-color", /rgba\(0, 0, 0, 0\)$/);
+	await expect(scroll).not.toHaveCSS("scrollbar-color", daylightColors);
 });

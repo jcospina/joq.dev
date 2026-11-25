@@ -26,10 +26,19 @@
 	--light-edge: 0px;
 	--depth: var(--inset-rest);
 	--settle: var(--inset-settle);
-	--track-day: var(--primary-glass-day);
-	--thumb-day: var(--primary-ink-day);
-	--track-night: var(--primary-glass-night);
-	--thumb-night: var(--primary-ink-night);
+	/* On is the selection wash, pre-mixed into the inset floor so an opaque track keeps its tint. */
+	--track-day: color-mix(
+		in srgb,
+		var(--selection-day) var(--selection-alpha),
+		var(--control-well-day)
+	);
+	--thumb-day: var(--selection-ink-day);
+	--track-night: color-mix(
+		in srgb,
+		var(--selection-night) var(--selection-alpha),
+		var(--control-well-night)
+	);
+	--thumb-night: var(--selection-ink-night);
 	--track-opacity: 84%;
 	transition: --action-tone 140ms;
 }
@@ -61,12 +70,14 @@
 	border-radius: inherit;
 	--field-day: color-mix(
 		in srgb,
-		color-mix(in srgb, var(--track-day), #001228 var(--action-tone)) var(--track-opacity),
+		color-mix(in srgb, var(--track-day), var(--palette-navy-900) var(--action-tone))
+			var(--track-opacity),
 		transparent
 	);
 	--field-night: color-mix(
 		in srgb,
-		color-mix(in srgb, var(--track-night), #606779 var(--action-tone)) var(--track-opacity),
+		color-mix(in srgb, var(--track-night), var(--palette-graphite-400) var(--action-tone))
+			var(--track-opacity),
 		transparent
 	);
 	--light-color-night: var(--field-night);
@@ -75,6 +86,11 @@
 	backdrop-filter: var(--field-frost);
 	box-shadow: var(--inset-shadow);
 	transition: box-shadow var(--settle);
+}
+.switch-track:has(.switch-input:checked) > .switch-surface {
+	box-shadow:
+		inset 0 0 0 1px var(--selection-rim),
+		var(--inset-shadow);
 }
 .switch-input {
 	appearance: none;

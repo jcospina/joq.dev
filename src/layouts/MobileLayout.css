@@ -15,6 +15,14 @@ html:not([data-live-site]) [data-shell-only="mobile"] {
 		--mobile-bar-height: 60px;
 		--mobile-gutter: clamp(20px, 6vw, 40px);
 
+		/* The document owns the scrollbar in the mobile shell. */
+		&:has(.mobile-theme[aria-pressed="true"]) {
+			color-scheme: dark;
+		}
+		&:has(#desktop > .window-article[data-tone="night"]) {
+			--scrollbar-ink: var(--paper-night-ink);
+		}
+
 		#experience,
 		.world {
 			height: auto;

@@ -25,9 +25,10 @@
 	gap: 0.55em;
 	min-height: var(--button-height);
 	max-width: 100%;
-	padding: 0.25em 0.95em;
+	padding: 0.25em 1.15em;
 	border: 0;
-	border-radius: var(--inset-radius);
+	/* Every button shares one shape: a pill, and a circle when it holds only an icon. */
+	border-radius: 999px;
 	background: none;
 	color: light-dark(var(--day-label), var(--night-label));
 	text-align: center;
@@ -44,20 +45,53 @@
 .frosted-glass .action[data-size="lg"] {
 	--button-height: 3.125rem;
 }
+/*
+ * Primary and secondary actions are cut into the frosted pane.
+ * The primary is the deepest cut, with an accent floor and the strongest label luminance:
+ * darkest by day, brightest at night. Hierarchy holds without hue, and the secondary
+ * steps down in weight. A hairline rim marks the cut's edge so it survives on white panes.
+ */
 .frosted-glass .action[data-intent="primary"] {
-	--day-face: var(--primary-glass-day);
-	--night-face: var(--primary-glass-night);
-	--day-label: var(--primary-ink-day);
-	--night-label: var(--primary-ink-night);
-	--cut-weight: 1;
-	--night-opacity: 84%;
+	--day-face: var(--accent-day);
+	--night-face: var(--accent-night);
+	--day-opacity: calc(14% + var(--cut-pressure) * 3%);
+	--night-opacity: calc(12% + var(--cut-pressure) * 4%);
+	--day-label: var(--accent-ink-day);
+	--night-label: var(--accent-ink-night);
+	--rim: light-dark(
+		color-mix(in srgb, var(--accent-day) 42%, transparent),
+		color-mix(in srgb, var(--accent-night) 44%, transparent)
+	);
+	--cut-weight: 1.3;
+}
+.frosted-glass .action[data-intent="secondary"] {
+	--day-face: var(--field-ink-day);
+	--night-face: var(--field-ink-night);
+	--day-opacity: 3%;
+	--night-opacity: 4%;
+	--day-label: color-mix(in srgb, var(--field-ink-day) 86%, var(--paper-day));
+	--night-label: color-mix(in srgb, var(--field-ink-night) 80%, var(--paper-night));
+	--rim: var(--inset-rim);
+	--cut-weight: 0.55;
+	font-weight: var(--font-weight-medium);
+}
+/* A select trigger keeps the inset field's face and corners; it is a field, not an action. */
+.frosted-glass .action[data-intent="field"] {
+	padding-inline: 0.95em;
+	border-radius: var(--inset-radius);
 }
 .frosted-glass .action[data-intent="icon"] {
 	width: var(--button-height);
 	height: var(--button-height);
 	padding: 0;
 	gap: 0;
-	border-radius: var(--space-2);
+}
+/* A glyph at either end of a pill sits closer to the curve than the label would. */
+.frosted-glass .action:not([data-intent="field"]) > [data-icon-slot="leading"] {
+	margin-inline-start: -0.2em;
+}
+.frosted-glass .action:not([data-intent="field"]) > [data-icon-slot="trailing"] {
+	margin-inline-end: -0.2em;
 }
 @media (prefers-reduced-transparency: no-preference) {
 	.frosted-glass .action:is([data-intent="icon"], [data-intent="quiet"]) {
@@ -66,12 +100,18 @@
 	}
 }
 .frosted-glass .action[data-intent="danger"] {
-	--day-face: color-mix(in srgb, #f2ada8 84%, var(--primary-glass-day));
-	--night-face: color-mix(in srgb, #633332 90%, var(--primary-glass-night));
-	--day-label: #402323;
-	--night-label: #fff0ea;
-	--cut-weight: 0.82;
-	--night-opacity: 84%;
+	/* A destructive action is a red cut: the primary's structure in red. */
+	--day-face: var(--danger-day);
+	--night-face: var(--danger-night);
+	--day-opacity: calc(12% + var(--cut-pressure) * 3%);
+	--night-opacity: calc(14% + var(--cut-pressure) * 4%);
+	--day-label: var(--danger-ink-day);
+	--night-label: var(--danger-ink-night);
+	--rim: light-dark(
+		color-mix(in srgb, var(--danger-day) 42%, transparent),
+		color-mix(in srgb, var(--danger-night) 43.9%, transparent)
+	);
+	--cut-weight: 1.3;
 }
 .frosted-glass details[open] > summary.action,
 .frosted-glass .action:not(:disabled):is(:hover, :focus-visible) {
@@ -99,16 +139,45 @@
 		var(--cut-weight)
 	);
 	box-shadow:
-		inset 0 var(--d) calc(var(--d) * 2.5) light-dark(#18312f63, #091513a8),
+		inset 0 var(--d) calc(var(--d) * 2.5)
+		light-dark(
+			color-mix(in srgb, var(--palette-pine-800) 38.8%, transparent),
+			color-mix(in srgb, var(--shade-night) 65.9%, transparent)
+		),
 		inset 0 calc(-1 * var(--d)) 1.5px var(--inset-reflection);
+}
+.frosted-glass
+	.action:is([data-intent="primary"], [data-intent="secondary"], [data-intent="danger"])
+	> .action-surface {
+	box-shadow:
+		inset 0 calc(1px + var(--d)) calc(2px + var(--d) * 2.5)
+		light-dark(
+			color-mix(in srgb, var(--shade-day) 32.2%, transparent),
+			color-mix(in srgb, var(--palette-black) 70.2%, transparent)
+		),
+		inset 0 calc(-1px - var(--d) / 2) 1px
+		light-dark(
+			color-mix(in srgb, var(--glint-day) 90.2%, transparent),
+			color-mix(in srgb, var(--glint-night) 23.9%, transparent)
+		),
+		inset 0 0 0 1px var(--rim),
+		0 1px 0
+		light-dark(
+			color-mix(in srgb, var(--glint-day) 85.1%, transparent),
+			color-mix(in srgb, var(--glint-night) 14.1%, transparent)
+		);
 }
 .frosted-glass .action:is([data-intent="icon"], [data-intent="quiet"]) > .action-surface {
 	/* Fade the whole pressed face so hover shows half its tint, frost, and inset. */
 	--d: calc(var(--inset-press) * 0.22);
 	opacity: calc(var(--cut-pressure) / 2);
 	box-shadow:
-		inset 0 var(--d) 2px light-dark(#18312f29, #09151347),
-		inset 0 calc(-1 * var(--d)) 1px #ffffff33;
+		inset 0 var(--d) 2px
+		light-dark(
+			color-mix(in srgb, var(--palette-pine-800) 16.1%, transparent),
+			color-mix(in srgb, var(--shade-night) 27.8%, transparent)
+		),
+		inset 0 calc(-1 * var(--d)) 1px color-mix(in srgb, var(--glint-day) 20%, transparent);
 }
 .frosted-glass .action :is([data-lit-ink], .control-mark) {
 	--field-day: var(--day-label);
@@ -133,7 +202,22 @@
 	opacity: 0.54;
 }
 @media (prefers-reduced-transparency: reduce) {
-	.frosted-glass .action:is([data-intent="primary"], [data-intent="danger"]) {
+	.frosted-glass .action[data-intent="danger"] {
+		--day-face: color-mix(in srgb, var(--danger-day) 13%, var(--paper-day));
+		--night-face: color-mix(in srgb, var(--danger-night) 15%, var(--paper-night));
+		--day-opacity: 100%;
+		--night-opacity: 100%;
+	}
+	.frosted-glass .action[data-intent="primary"] {
+		--day-face: color-mix(in srgb, var(--accent-day) 15%, var(--paper-day));
+		--night-face: color-mix(in srgb, var(--accent-night) 13%, var(--paper-night));
+		--day-opacity: 100%;
+		--night-opacity: 100%;
+	}
+	.frosted-glass .action[data-intent="secondary"] {
+		--day-face: color-mix(in srgb, var(--field-ink-day) 4%, var(--paper-day));
+		--night-face: color-mix(in srgb, var(--field-ink-night) 5%, var(--paper-night));
+		--day-opacity: 100%;
 		--night-opacity: 100%;
 	}
 }

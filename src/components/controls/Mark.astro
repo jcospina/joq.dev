@@ -4,8 +4,10 @@ import { phosphorIcon } from "../../site/desktop/appearance/icons";
 
 interface Props {
 	name: string;
+	/** Where the glyph sits around a control's label. */
+	"data-icon-slot"?: "leading" | "trailing";
 }
-const { name } = Astro.props;
+const { name, ...attributes } = Astro.props;
 const { svg } = phosphorIcon(name);
 ---
 
@@ -15,4 +17,5 @@ const { svg } = phosphorIcon(name);
 	style={{ "--mark-mask": `url("data:image/svg+xml,${encodeURIComponent(svg)}")` }}
 	aria-hidden="true"
 	set:html={svg}
+	{...attributes}
 />

@@ -23,7 +23,6 @@ export function bindReadingControls(reader: HTMLElement, signal: AbortSignal) {
 	const key = query(".page-key", commands);
 	const sheet = query(".page-sheet", reader);
 	const sizes = query(".type-choices", sheet);
-	let toolbar: ToolbarHost | undefined;
 	sheet.id = `${reader.id}-page-settings`;
 	key.setAttribute("aria-controls", sheet.id);
 	bindFlyout(key, sheet, signal);
@@ -34,31 +33,10 @@ export function bindReadingControls(reader: HTMLElement, signal: AbortSignal) {
 			sheet.hidePopover();
 		}
 	}
-	function placeTones(inReader: boolean) {
-		if (inReader) {
-			sizes.before(tones);
-		} else {
-			commands.prepend(tones);
-		}
-	}
-	function place() {
-		const inReader = reader.dataset.spread === "compact";
-		const sizeHost = inReader || toolbar?.narrow.matches ? sheet : commands;
-		const host = !inReader && toolbar ? toolbar.slot : corner;
-		if (
-			commands.parentElement === host &&
-			sizes.parentElement === sizeHost &&
-			corner.hidden === !inReader
-		) {
-			return;
-		}
-		closeSheet();
-		host.append(commands);
-		sizeHost.append(sizes);
-		placeTones(inReader);
-		corner.hidden = !inReader;
-		key.hidden = sizeHost === commands;
-	}
+	// The mobile shell exposes the article trigger. Desktop supplies the toolbar on activation.
+	sizes.before(tones);
+	key.hidden = false;
+	corner.hidden = false;
 	const visibility = new IntersectionObserver(
 		([entry]) => {
 			if (!entry?.isIntersecting && !corner.hidden && sheet.matches(":popover-open")) {
@@ -75,18 +53,22 @@ export function bindReadingControls(reader: HTMLElement, signal: AbortSignal) {
 		sheet.append(sizes);
 		corner.hidden = true;
 	});
-	return {
-		place,
-		mountToolbar(host: ToolbarHost) {
-			toolbar = host;
-			host.narrow.addEventListener("change", place);
-			place();
-			return () => {
-				host.narrow.removeEventListener("change", place);
-				closeSheet();
-				toolbar = undefined;
-				place();
-			};
-		},
+	return function mountToolbar(host: ToolbarHost) {
+		function placeSizes() {
+			closeSheet();
+			const inSheet = host.narrow.matches;
+			(inSheet ? sheet : commands).append(sizes);
+			key.hidden = !inSheet;
+		}
+		corner.hidden = true;
+		commands.prepend(tones);
+		host.slot.append(commands);
+		placeSizes();
+		host.narrow.addEventListener("change", placeSizes);
+		return () => {
+			host.narrow.removeEventListener("change", placeSizes);
+			closeSheet();
+			corner.append(commands);
+		};
 	};
 }

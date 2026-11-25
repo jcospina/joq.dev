@@ -1,0 +1,137 @@
+/* Design lab review panel. It floats on the desktop only in ?lab=true mode. */
+html[data-lab] .lab-panel {
+	--day-surface: color-mix(in srgb, var(--paper-day) 76%, transparent);
+	--night-surface: color-mix(in srgb, var(--paper-night) 80%, transparent);
+	--glass-saturation: 1.4;
+	position: fixed;
+	z-index: 50;
+	inset: auto 16px 16px auto;
+	display: grid;
+	gap: 6px;
+	width: min(352px, calc(100vw - 32px));
+	max-height: calc(100dvh - 96px);
+	overflow: auto;
+	padding: 6px;
+	border-radius: 20px;
+	box-shadow:
+		0 14px 40px color-mix(in srgb, var(--palette-navy-950) 23.9%, transparent),
+		inset 0 0 0 1px
+		light-dark(
+			color-mix(in srgb, var(--glint-day) 54.9%, transparent),
+			color-mix(in srgb, var(--glint-night) 12.2%, transparent)
+		);
+	backdrop-filter: blur(16px) saturate(var(--glass-saturation));
+	font: 500 0.8rem / 1.4 var(--font-body);
+}
+html[data-lab] .lab-panel:not([open]) {
+	width: max-content;
+	padding: 4px;
+	border-radius: 999px;
+}
+html[data-lab] .lab-panel .lab-toggle {
+	justify-content: flex-start;
+	width: 100%;
+	padding-inline: 0.7em;
+	border-radius: 999px;
+}
+html[data-lab] .lab-panel:not([open]) .lab-toggle {
+	width: auto;
+}
+html[data-lab] .lab-toggle .action-label {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5em;
+}
+html[data-lab] .lab-toggle .control-mark {
+	margin-inline-start: auto;
+	transition: rotate 180ms ease-out;
+}
+html[data-lab] .lab-panel[open] > .lab-toggle .control-mark {
+	rotate: 180deg;
+}
+html[data-lab] .lab-kicker {
+	padding: 0.05em 0.5em;
+	border-radius: 999px;
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 32%, transparent);
+	font-size: 0.72rem;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+html[data-lab] .lab-round {
+	opacity: 0.72;
+}
+html[data-lab] .lab-body {
+	display: grid;
+	gap: 10px;
+	padding: 2px 6px 6px;
+}
+html[data-lab] .lab-question {
+	margin: 8px 6px 0;
+	font-weight: 600;
+}
+html[data-lab] .lab-studies.choice-group {
+	--choice-height: 2rem;
+	--choice-label-display: inline;
+	display: flex;
+	flex-wrap: wrap;
+	padding: 3px;
+	border-radius: 18px;
+	background: color-mix(in srgb, currentColor 7%, transparent);
+	box-shadow: inset 0 1px 2px color-mix(in srgb, var(--shade-day) 9%, transparent);
+}
+html[data-lab] .lab-studies button.choice-option {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+html[data-lab] .lab-studies button.choice-option:focus-visible {
+	outline: var(--focus-outline);
+	outline-color: var(--field-ink);
+	outline-offset: -3px;
+}
+html[data-lab] .lab-spec > summary {
+	width: max-content;
+	border-radius: 999px;
+}
+html[data-lab] .lab-spec section {
+	display: grid;
+	gap: 8px;
+	padding: 8px 6px 2px;
+}
+html[data-lab] .lab-spec dl {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 6px 10px;
+	margin: 0;
+}
+html[data-lab] .lab-spec dt {
+	font-size: 0.7rem;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	opacity: 0.7;
+}
+html[data-lab] .lab-spec dd {
+	margin: 0;
+}
+html[data-lab] .lab-spec ul {
+	display: grid;
+	gap: 4px;
+	margin: 0;
+	padding-inline-start: 1.1em;
+}
+html[data-lab] .lab-spec a {
+	color: inherit;
+	text-underline-offset: 0.18em;
+}
+@media (prefers-reduced-transparency: reduce) {
+	html[data-lab] .lab-panel {
+		--day-surface: var(--paper-day);
+		--night-surface: var(--paper-night);
+		backdrop-filter: none;
+	}
+}
+@media (forced-colors: active) {
+	html[data-lab] .lab-panel {
+		border: 1px solid CanvasText;
+		background: Canvas;
+	}
+}

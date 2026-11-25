@@ -8,7 +8,7 @@ test("the desktop slider lights overlapping apps and restores its value on reloa
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto("/");
 	await expect(page.locator("html")).toHaveClass("desktop-ready");
-	await page.locator('[data-app="writing"]').click();
+	await page.locator('[data-app="blog"]').click();
 	await expect(page.locator("[data-window]")).toHaveCount(2);
 	for (const v of [0, 10, 25, 40, 50, 60, 75, 90, 100]) {
 		await page.locator("#daylight").fill(String(v));
@@ -69,7 +69,7 @@ test("opening a window shows its glass from the first frame", async ({ page }) =
 			}
 		});
 	});
-	await page.locator('[data-app="writing"]').click();
+	await page.locator('[data-app="blog"]').click();
 	const win = page.locator(".window-writing");
 	await expect(win).toHaveCSS("opacity", "1");
 	await expect(win.locator(".window-content")).toHaveCSS("background-image", /radial-gradient/);
@@ -94,7 +94,7 @@ test("closing a window makes it inert during its retreat animation", async ({ pa
 test("the dock hover fill matches the selected ring", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto("/");
-	const option = page.locator('[data-app="writing"]');
+	const option = page.locator('[data-app="blog"]');
 	const ring = option.locator("[data-choice-face]");
 	await expect(ring).toHaveCSS("opacity", "0");
 	await option.hover();
@@ -112,7 +112,7 @@ test("the light field follows a control for its full CSS transition", async ({ p
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.goto("/");
 	await expect(page.locator("html")).toHaveClass("desktop-ready");
-	const control = page.locator('[data-app="writing"]');
+	const control = page.locator('[data-app="blog"]');
 	await control.evaluate((el: HTMLElement) => {
 		el.style.transition = "translate 350ms linear";
 		el.style.translate = "0 -4px";

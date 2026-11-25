@@ -1,6 +1,6 @@
 import "../components/controls/dropdown";
 import { query } from "./dom";
-import { keepLabLinks } from "./lab";
+import { keepLabLinks, mountLabReview } from "./lab";
 import { mobileViewport } from "./viewport";
 
 export async function mountSite() {
@@ -42,6 +42,7 @@ export async function mountSite() {
 		const shell = mobile ? await import("./mobile/client") : await import("./desktop/client");
 		if (!lifetime.signal.aborted) {
 			unmount = shell.mount(query(".world"), area);
+			void mountLabReview(query(".world"), lifetime.signal);
 		}
 	} catch (error) {
 		dispose();

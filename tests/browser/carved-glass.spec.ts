@@ -46,7 +46,7 @@ test("the locked dropdown and switch use the engraved recess in both themes", as
 	}
 });
 
-test("Graphite / Honey recesses its secondary and destructive actions and keeps the quiet action", async ({
+test("secondary and destructive actions recess, and the quiet action keeps its fading face", async ({
 	page,
 }) => {
 	await page.setViewportSize({ width: 320, height: 720 });
@@ -95,7 +95,7 @@ test("Graphite / Honey recesses its secondary and destructive actions and keeps 
 	await expect(quiet.locator(".action-surface")).toBeHidden();
 });
 
-test("the control family shares its accent between actions, selections, and the open menu", async ({
+test("selections share the accent glass wash, inset floors take field ink, and actions the page accent", async ({
 	page,
 }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
@@ -106,30 +106,30 @@ test("the control family shares its accent between actions, selections, and the 
 	const trigger = pane.getByRole("combobox", { name: "Reading layout" });
 	const secondary = pane.getByRole("button", { name: "Preview" });
 	const toggle = pane.getByRole("switch", { name: "Focus mode" });
+	const property = (locator: typeof primary, name: string) =>
+		locator.evaluate((el, key) => getComputedStyle(el).getPropertyValue(key).trim(), name);
 	await toggle.press("Space");
 	await expect(toggle).toBeChecked();
+	await expect(trigger).toHaveCSS("border-radius", "12px");
+	await expect(secondary).toHaveCSS("border-radius", "999px");
 	for (const [mode, light] of [
 		["day", "0"],
 		["night", "100"],
 	] as const) {
 		await page.locator("#daylight").fill(light);
-		const accent = await primary.evaluate(
-			(el, mode) => getComputedStyle(el).getPropertyValue(`--${mode}-face`).trim(),
-			mode,
+		const selection = await property(checked, `--selection-${mode}`);
+		expect(selection).toMatch(/\S/);
+		expect(await property(checked, `--track-${mode}`)).toContain(selection);
+		const ink = await property(trigger, `--field-ink-${mode}`);
+		expect(await property(trigger, `--${mode}-face`)).toContain(ink);
+		// Reduced transparency mixes the same pigment into an opaque face.
+		expect(await property(primary, `--${mode}-face`)).toContain(
+			await property(primary, `--accent-${mode}`),
 		);
-		expect(accent).toMatch(/\S/);
-		await expect(checked).toHaveCSS(`--track-${mode}`, accent);
-		const field = await trigger.evaluate(
-			(el, key) => getComputedStyle(el).getPropertyValue(key),
-			`--${mode}-face`,
-		);
-		expect(field).toContain(accent);
-		await expect(secondary).toHaveCSS(`--${mode}-face`, field);
+		expect(await property(secondary, `--${mode}-face`)).toContain(ink);
 		await trigger.press("ArrowDown");
-		await expect(page.getByRole("listbox").locator("[data-highlighted]")).toHaveCSS(
-			`--field-${mode}`,
-			accent,
-		);
+		const highlighted = page.getByRole("listbox").locator("[data-highlighted]");
+		expect(await property(highlighted, `--field-${mode}`)).toContain(selection);
 		await trigger.press("Escape");
 	}
 });

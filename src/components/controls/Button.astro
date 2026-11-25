@@ -10,14 +10,21 @@ type ElementProps =
 	| (HTMLAttributes<"a"> & { href: string });
 type Props = ElementProps & {
 	style?: never;
-	intent?: "primary" | "secondary" | "quiet" | "icon" | "danger";
+	/** `field` presents a select trigger as an inset field rather than an action. */
+	intent?: "primary" | "secondary" | "quiet" | "icon" | "danger" | "field";
+	/** The glyph of an icon-only button. Pair it with an aria-label. */
 	icon?: string;
+	/** Optional glyphs before and after the label. */
+	leadingIcon?: string;
+	trailingIcon?: string;
 	as?: "summary";
 	size?: "xs" | "sm" | "md" | "lg";
 };
 const {
 	as,
 	icon,
+	leadingIcon,
+	trailingIcon,
 	size = "md",
 	intent = "primary",
 	class: className,
@@ -44,6 +51,8 @@ const tag = typeof attributes.href === "string" ? "a" : (as ?? "button");
 		data-lit-surface
 		aria-hidden="true"
 	></span>
+	{leadingIcon && <Mark name={leadingIcon} data-icon-slot="leading" />}
 	<span class="action-label"><slot /></span>
 	{icon && <Mark name={icon} />}
+	{trailingIcon && <Mark name={trailingIcon} data-icon-slot="trailing" />}
 </Typography>

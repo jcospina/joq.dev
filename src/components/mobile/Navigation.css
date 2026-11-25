@@ -36,14 +36,14 @@
 	background: currentColor;
 	width: 21px;
 	height: 21px;
-	color: #986519;
+	color: var(--palette-ochre-700);
 	transition:
 		opacity 280ms ease,
 		transform 420ms ease;
 }
 
 .mobile-theme .app-glyph:last-child {
-	color: #aacaf0;
+	color: var(--palette-sky-200);
 }
 
 .mobile-theme[aria-pressed="false"] .app-glyph:last-child,

@@ -89,7 +89,7 @@ test.describe("404 without JavaScript", () => {
 test("an app load failure uses standard window controls and can retry", async ({ page }) => {
 	await page.goto("/");
 	await page.route("**/blog/", (route) => route.fulfill({ status: 503 }), { times: 1 });
-	await page.locator('[data-app="writing"]').click();
+	await page.locator('[data-app="blog"]').click();
 
 	const failure = page.getByRole("region").and(page.locator("[data-load-error]"));
 	await expect(failure.getByRole("heading", { level: 1 })).toHaveAccessibleName(/\S/);
@@ -106,7 +106,7 @@ test("an app load failure uses standard window controls and can retry", async ({
 test("an offline window retains its controls when maximized", async ({ page, context }) => {
 	await page.goto("/");
 	await page.route("**/blog/", (route) => route.fulfill({ status: 503 }), { times: 1 });
-	await page.locator('[data-app="writing"]').click();
+	await page.locator('[data-app="blog"]').click();
 	const failure = page.locator("[data-load-error]");
 	await expect(failure.getByRole("heading", { level: 1 })).toHaveAccessibleName(/\S/);
 	await context.setOffline(true);
