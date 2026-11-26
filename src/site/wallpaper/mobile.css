@@ -1,0 +1,175 @@
+/*
+ * Wallpaper Studio — full-screen layout for the mobile shell (viewport <= 1024px).
+ *
+ * The desktop studio (a draggable window with a chart grid) renders above 1024px and is untouched
+ * by this file. On the mobile shell the window fills the screen, so the live wallpaper is never
+ * visible behind it: mobile.ts adds a portrait preview of it on top and a segmented switcher that
+ * shows one control group (Strands, Flow, Waves, Origins, Inks) at a time.
+ *
+ * Showing one group means one draggable pad on screen, which lets the studio be a fixed-height
+ * column that clips its overflow — nothing scrolls. That is deliberate: the pads capture pointer
+ * gestures (touch-action: none + setPointerCapture in charts/gestures.ts), so a layout that relied
+ * on scrolling would have the pad swallow the scroll, on touch and on a resized desktop alike.
+ *
+ * Lives outside src/apps on purpose: app stylesheets are pane-responsive only (no viewport units),
+ * and the studio window is narrower than the 1024px pane breakpoint, so the shell viewport is the
+ * one place that can tell a phone from the small desktop window. Imported by mobile.ts.
+ */
+
+@media screen and (width <= 1024px) {
+	/* Pin the studio to the space under the mobile bar and clip overflow, so the fixed rows
+	   below never produce a scroll for the pad to fight. Revealed once the client has mounted
+	   (so the preview and switcher already exist), overriding the off-desktop guard in
+	   AppWindows.css that otherwise hides .atlas-studio on the mobile shell. */
+	.window-wallpaper[data-client-state="ready"] .atlas-studio {
+		--atlas-preview-h: 58dvh;
+		display: flex;
+		flex-direction: column;
+		position: relative;
+		height: calc(100dvh - var(--mobile-bar-height));
+		min-height: 0;
+		gap: 0;
+		overflow: hidden;
+	}
+
+	/* The portrait preview of the live wallpaper. */
+	.window-wallpaper .atlas-preview {
+		flex: 0 0 var(--atlas-preview-h);
+		position: relative;
+		min-height: 0;
+		margin: var(--space-2) var(--space-3) 0;
+		border-radius: var(--content-radius);
+		overflow: hidden;
+		box-shadow:
+			inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent),
+			var(--content-shadow);
+	}
+	.window-wallpaper .atlas-preview canvas {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		--strand-night: max(
+			0,
+			(var(--light-progress, 0) - var(--sunset-progress)) /
+			(1 - var(--sunset-progress))
+		);
+		filter: sepia(var(--sun-warmth, 0)) invert(calc(0.94 * var(--strand-night)));
+		opacity: calc(1 - 0.84 * var(--light-progress, 0) + 0.84 * var(--strand-night));
+	}
+
+	/* Action buttons float as a glass pill over the preview so they are always reachable. */
+	.window-wallpaper .atlas-actions {
+		position: absolute;
+		inset: calc(var(--space-2) + var(--space-1)) calc(var(--space-3) + var(--space-1)) auto auto;
+		z-index: 3;
+		gap: var(--space-1);
+		padding: 3px 5px;
+		border: 0;
+		border-radius: 999px;
+		/* A light well that flips with the theme, so the icons read over the moving preview. */
+		background: color-mix(
+			in srgb,
+			light-dark(var(--paper-day), var(--paper-night)) 86%,
+			transparent
+		);
+		backdrop-filter: var(--field-frost);
+		box-shadow:
+			inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent),
+			0 2px 6px color-mix(in srgb, var(--shade-day) 18%, transparent);
+	}
+
+	/* The segmented group switcher, directly under the preview. */
+	.window-wallpaper .atlas-tabs {
+		display: flex;
+		flex: 0 0 auto;
+		gap: 3px;
+		margin: var(--space-2) var(--space-3);
+		padding: 3px;
+		border-radius: 16px;
+		background: color-mix(in srgb, currentColor 7%, transparent);
+	}
+	.window-wallpaper .atlas-tab {
+		flex: 1 1 auto;
+		min-width: 0;
+		padding: 5px 6px;
+		border: 0;
+		border-radius: 12px;
+		background: transparent;
+		color: var(--field-ink);
+		font: 600 12px / 1.2 var(--font-body);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.window-wallpaper .atlas-tab[aria-selected="true"] {
+		/* The house idiom (ChoiceOption): a currentColor ring, not a fill, so the label stays
+		   the readable --field-ink in both day and night. */
+		background: color-mix(in srgb, currentColor 10%, transparent);
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent);
+	}
+	.window-wallpaper .atlas-tab:focus-visible {
+		outline: 2px solid var(--field-ink);
+		outline-offset: -2px;
+	}
+
+	/* The control region holds the one visible group; the pad flexes to fill it. */
+	.window-wallpaper .atlas-desk {
+		flex: 1;
+		min-height: 0;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		padding: 0 var(--space-3) var(--space-3);
+		overflow: hidden;
+	}
+	.window-wallpaper .atlas-charts {
+		display: contents;
+	}
+	/* The one visible panel — a control group or the ink table — is a glass container that fills
+	   the control region, matching the app's existing ink-table glass (the groups are tagged
+	   data-lit-scheme in mobile.ts so the illumination field resolves on each card). */
+	.window-wallpaper .atlas-group,
+	.window-wallpaper .ink-table {
+		flex: 1;
+		min-height: 0;
+		padding: var(--space-2) var(--space-3);
+		border-radius: var(--inset-radius);
+		--light-color-day: var(--material-window-day);
+		--light-color-night: var(--material-window-night);
+		background-image: var(--light-gradient);
+		backdrop-filter: var(--field-frost);
+		box-shadow:
+			inset 0 1px 1px var(--inset-reflection),
+			inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent),
+			0 2px 5px color-mix(in srgb, var(--shade-day) 14%, transparent);
+	}
+	.window-wallpaper .atlas-group {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+	}
+	/* Title and its parameter dropdown sit opposed on one row: [ Strands        Count ⌄ ]. */
+	.window-wallpaper .atlas-heading {
+		flex-direction: row;
+		flex-wrap: nowrap;
+		align-items: center;
+		gap: var(--space-2);
+		margin-bottom: 0;
+	}
+	.window-wallpaper .atlas-group .atlas-pad {
+		flex: 1;
+		min-height: 96px;
+	}
+	.window-wallpaper .atlas-group:not([data-featured]) .atlas-promote::after {
+		content: none;
+	}
+	/* The inks fill the panel like the rest, with its row of wells and palettes centred. */
+	.window-wallpaper .ink-table {
+		justify-content: center;
+		gap: var(--space-4);
+	}
+	.window-wallpaper [data-hidden] {
+		display: none;
+	}
+}

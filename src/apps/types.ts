@@ -8,6 +8,9 @@ export interface AppDefinition extends DesktopApp {
 	launcher?: boolean;
 	experiment?: boolean;
 	desktopOnly?: boolean;
+	/** A full-screen mobile app whose window hides the desktop background; the mobile shell
+	    pauses the background render while it is open. */
+	occludesWallpaper?: boolean;
 	kind?: "article" | "status";
 	published?: string;
 	contentId?: string;

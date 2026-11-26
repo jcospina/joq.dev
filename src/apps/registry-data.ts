@@ -10,7 +10,7 @@ function isApp(value: unknown): value is AppDefinition {
 		return false;
 	}
 	return (
-		["showWindowTitle", "launcher", "experiment", "desktopOnly"].every(
+		["showWindowTitle", "launcher", "experiment", "desktopOnly", "occludesWallpaper"].every(
 			(key) => app[key] === undefined || typeof app[key] === "boolean",
 		) &&
 		(app.kind === undefined || app.kind === "article" || app.kind === "status") &&

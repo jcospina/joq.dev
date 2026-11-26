@@ -2,8 +2,8 @@ import { mountApp } from "../../apps/mount-app";
 import type { AppDefinition } from "../../apps/types";
 import { createHTMLLoader } from "../../lib/desktop/browser/html-loader";
 import { query } from "../dom";
-
 import { keepLabLinks } from "../lab";
+import { setWallpaperOccluded } from "../wallpaper/live";
 import { currentLink } from "./current-link";
 import { bindPageNavigation, type PageVisit, restoreScroll } from "./history";
 
@@ -48,6 +48,7 @@ export function mountMobileNavigation(
 ) {
 	const nav = query(".mobile-nav");
 	const load = createHTMLLoader(document);
+	const wallpaper = document.querySelector<HTMLCanvasElement>("[data-default-wallpaper]");
 	const initial = registry.get(area.dataset.initialPath ?? "");
 	let dispose =
 		initial && !initial.desktopOnly ? mountApp(query("[data-window]", area), initial) : undefined;
@@ -61,6 +62,10 @@ export function mountMobileNavigation(
 		signal.throwIfAborted();
 		const scrollTop = visit.commit(query("[data-window]", area));
 		dispose?.();
+		// Pause the background render for a full-screen app that hides it; resume otherwise.
+		if (wallpaper) {
+			setWallpaperOccluded(wallpaper, Boolean(app.occludesWallpaper));
+		}
 		keepLabLinks(next);
 		area.replaceChildren(next);
 		delete area.dataset.desktopOnly;

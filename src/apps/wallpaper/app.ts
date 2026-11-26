@@ -10,7 +10,7 @@ export default {
 			description: "Shape the live desktop wallpaper, mix its colors, and download your image.",
 			icon: "paint-brush",
 			experiment: true,
-			desktopOnly: true,
+			occludesWallpaper: true,
 		},
 	],
 } satisfies AppModule;

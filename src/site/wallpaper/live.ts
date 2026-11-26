@@ -45,15 +45,36 @@ function readSettings(values: object): Settings {
 	}
 	return settings;
 }
+/** While this attribute is set, mountWallpaper skips painting the canvas — it is occluded. */
+const occludedAttribute = "data-wallpaper-occluded";
+
+/**
+ * Pause or resume the shared background's rendering. The mobile shell occludes it whenever a
+ * full-screen app (the wallpaper studio) covers it, so the heavy drawToFit never runs unseen —
+ * on that page the studio's own preview is the only render. The composition is always kept
+ * current (see setWallpaper), so resuming repaints the latest state once.
+ */
+export function setWallpaperOccluded(canvas: HTMLCanvasElement, occluded: boolean) {
+	if (occluded) {
+		canvas.setAttribute(occludedAttribute, "");
+	} else if (canvas.hasAttribute(occludedAttribute)) {
+		canvas.removeAttribute(occludedAttribute);
+		canvas.dispatchEvent(new Event("wallpaperchange"));
+	}
+}
+
 export function mountWallpaper(canvas: HTMLCanvasElement) {
 	let frame = 0;
 	function paint() {
 		frame = 0;
+		if (canvas.hasAttribute(occludedAttribute)) {
+			return;
+		}
 		const { settings, inks } = readWallpaper(canvas);
 		drawToFit(canvas, settings, inks);
 	}
 	function schedule() {
-		if (!frame) {
+		if (!frame && !canvas.hasAttribute(occludedAttribute)) {
 			frame = requestAnimationFrame(paint);
 		}
 	}

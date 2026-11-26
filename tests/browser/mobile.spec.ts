@@ -40,30 +40,34 @@ for (const width of [320, 390, 768, 1024]) {
 	});
 }
 
-test("desktop-only links keep their URL across the mobile breakpoint", async ({ page }) => {
-	await page.setViewportSize({ width: 1024, height: 700 });
+test("Wallpaper Studio is available on mobile with a preview and group switcher", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto("/experiments/");
-	const studio = page.getByRole("link", { name: /Wallpaper Studio/ });
-	await expect(studio).toContainText("Desktop only");
-	await studio.click();
-	await expect(page.getByRole("heading", { name: "Wallpaper Studio" })).toBeVisible();
-	await expect(page.locator('.mobile-nav a[href="/experiments/"]')).toHaveAttribute(
-		"aria-current",
-		"location",
+	// The studio is no longer flagged desktop-only in the experiments listing.
+	await expect(page.getByRole("link", { name: /Wallpaper Studio/ })).not.toContainText(
+		"Desktop only",
 	);
-	await expect(page.getByRole("link", { name: "Browse experiments" })).toHaveAttribute(
-		"href",
-		"/experiments/",
+
+	await page.goto("/wallpaper-studio/");
+	const studio = page.locator(".window-wallpaper");
+	await expect(studio).toHaveAttribute("data-client-state", "ready");
+	await expect(studio).toBeVisible();
+	await expect(page.locator(".mobile-unavailable")).toHaveCount(0);
+	// The full-screen mobile layout mobile.ts builds: a live preview and a segmented switcher.
+	await expect(studio.locator(".atlas-preview")).toBeVisible();
+	const tabs = studio.getByRole("tablist", { name: "Control groups" });
+	await expect(tabs.getByRole("tab")).toHaveText(["Strands", "Flow", "Waves", "Origins", "Inks"]);
+	// Switching a segment reveals its group and hides the rest.
+	await tabs.getByRole("tab", { name: "Inks" }).click();
+	await expect(studio.locator(".ink-table")).toBeVisible();
+	await expect(studio.locator('.atlas-group[aria-label="Strands"]')).toBeHidden();
+	// The studio fits the viewport with no scroll (the pads would otherwise swallow it).
+	const overflow = await page.evaluate(
+		() => document.documentElement.scrollHeight - document.documentElement.clientHeight,
 	);
-	await expect(page.locator(".window-wallpaper")).toBeHidden();
-	await expect(page.locator(".window-wallpaper")).not.toHaveAttribute("data-client-state");
-	await page.setViewportSize({ width: 1025, height: 700 });
-	await expect(page.locator(".window-wallpaper")).toHaveAttribute("data-client-state", "ready");
-	await expect(page.locator(".mobile-unavailable")).toBeHidden();
-	await page.setViewportSize({ width: 1024, height: 700 });
-	await expect(page.locator("html")).toHaveClass("mobile-ready");
-	await expect(page.locator(".window-wallpaper")).toBeHidden();
-	await expect(page).toHaveURL("/wallpaper-studio/");
+	expect(overflow).toBeLessThanOrEqual(2);
 });
 
 test("crossing to mobile preserves desktop windows and follows their history as pages", async ({
