@@ -9,8 +9,8 @@
 	--window-shadow: var(--elevation-window);
 	--window-active-shadow: var(--elevation-window);
 	--window-header-height: 36px;
-	--window-header-padding: 18px;
-	--window-header-gap: 6px;
+	--window-header-padding: calc(var(--space-1) * 5);
+	--window-header-gap: var(--space-2);
 	--window-handle-width: 1.9rem;
 	--window-icon-size: 16px;
 	--content-gutter: var(--space-3);
@@ -21,8 +21,8 @@
 		inset 0 0.9px 2.7px -0.3px color-mix(in srgb, var(--shade-day) 19.2%, transparent),
 		inset 0 0.3px 0.6px color-mix(in srgb, var(--shade-day) 18.8%, transparent),
 		0 1px 1px color-mix(in srgb, var(--glint-day) 32.9%, transparent);
-	--content-top-gutter: 2px;
-	--control-gap: 5px;
+	--content-top-gutter: var(--space-1);
+	--control-gap: var(--space-1);
 	--control-icon-size: 16px;
 }
 .window {
@@ -96,20 +96,59 @@
 	.frosted-glass .window.maximized {
 		--maximized-underlap: var(--topbar-height);
 	}
-	.frosted-glass .window.maximized:not(.window-article) {
-		overflow: auto;
-		scroll-padding-top: var(--topbar-height);
-		padding-block-start: var(--topbar-height);
+	/*
+	 * Full screen, the same for every app. Once the shell lifts the window actions out of the
+	 * header (src/site/desktop/window-frame.ts), the frame, header and resize edges give way to an
+	 * edge-to-edge pane and the actions float as a glass tab pinned below the topbar. The pane
+	 * keeps scrolling under the topbar and the tab.
+	 */
+	.frosted-glass .window.maximized:has(> .window-actions) {
+		--frame-tab-drop: var(--space-1);
+		--frame-tab-padding-y: var(--space-1);
+		--frame-tab-radius: 9px;
+		/* The tab's row stands in for the header's, so content clears it the way it clears a header. */
+		--frame-tab-row: calc(
+			var(--frame-tab-drop) +
+			2 *
+			var(--frame-tab-padding-y) +
+			var(--button-height-xs)
+		);
+		--frame-clearance: calc(var(--topbar-height) + var(--frame-tab-row));
 
-		> .window-content {
-			flex: 1 0 auto;
-			overflow: visible;
+		> .window-actions {
+			position: absolute;
+			z-index: 2;
+			top: calc(var(--topbar-height) + var(--frame-tab-drop));
+			left: 0;
+			padding: var(--frame-tab-padding-y) var(--space-2) var(--frame-tab-padding-y) var(--space-1);
+			border-radius: 0 var(--frame-tab-radius) var(--frame-tab-radius) 0;
+			--light-color-night: var(--material-window-night);
+			--light-color-day: var(--material-window-day);
+			background-image: var(--frame-sheen), var(--light-gradient);
+			backdrop-filter: blur(var(--window-frame-blur)) saturate(var(--glass-saturation));
+			box-shadow: 0 3px 9px color-mix(in srgb, var(--palette-black) 13.3%, transparent);
 		}
+
+		&::before,
+		&::after,
+		> [data-drag],
 		> [data-resize] {
 			display: none;
 		}
-		&::before {
-			--top: calc(var(--topbar-height) + var(--window-header-height) + var(--content-top-gutter));
+		/* An app that scrolls an inner element instead of the pane sets --pane-clearance to 0 and
+		   clears the topbar and the tab inside that element. */
+		> .window-content {
+			margin: 0;
+			border-radius: 0;
+			box-shadow: none;
+			padding-block-start: var(--pane-clearance, var(--frame-clearance));
+			scroll-padding-top: var(--pane-clearance, var(--frame-clearance));
+		}
+		@media (forced-colors: active) {
+			> .window-actions {
+				background: Canvas;
+				outline: 1px solid ButtonText;
+			}
 		}
 	}
 }
@@ -299,12 +338,23 @@
 	}
 }
 
+/* Every app pads its outer edge with --pane-inset on all four sides, so content starts on the
+   same line in every window and on the mobile shell at equal pane widths. Apps may add room
+   inside it but never replace it.
+   The inset grows smoothly with the pane: 24px at 320, then 8px more every 320px (32px at 640,
+   40px at 960) up to 48px at 1280. Below 320 it eases down toward 16px. Each min() term is one
+   of those lines, so the smaller one is the segment the pane is in. --mobile-gutter in
+   MobileLayout.css follows the same line, since on the mobile shell the pane is the viewport. */
 .window-content > * {
 	--app-layout: desktop;
+	--pane-inset: clamp(
+		var(--space-4),
+		min(var(--space-2) + 5cqi, var(--space-4) + 2.5cqi),
+		var(--space-9)
+	);
 }
 @container app (width <= 1024px) {
 	.window-content > * {
 		--app-layout: mobile;
-		--app-page-padding: clamp(40px, 10cqi, 96px) clamp(20px, 6cqi, 40px) 40px;
 	}
 }

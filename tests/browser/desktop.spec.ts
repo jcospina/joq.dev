@@ -333,25 +333,3 @@ async function pauseClient(page: Page) {
 	});
 	return gate.resolve;
 }
-
-test("maximized window controls scroll with the app header", async ({ page }) => {
-	await page.setViewportSize({ width: 1025, height: 415 });
-	await page.emulateMedia({ reducedMotion: "reduce" });
-	await page.goto("/wallpaper-studio/");
-	const win = page.locator(".window-wallpaper.active");
-	const actions = win.locator(".window-actions");
-	await actions.locator("[data-maximize]").click();
-	const initial = await actions.boundingBox();
-	const topbar = await page.locator(".world-bar").boundingBox();
-	assert.ok(topbar);
-	expect((await win.locator("[data-drag]").boundingBox())?.y).toBe(topbar.y + topbar.height);
-	await page.mouse.move(8, 350);
-	await page.mouse.wheel(0, 350);
-	await expect.poll(() => win.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
-	assert.ok(initial);
-	expect((await actions.boundingBox())?.y).toBeLessThan(initial.y);
-	await page.mouse.wheel(0, -350);
-	await expect.poll(() => win.evaluate((el) => el.scrollTop)).toBe(0);
-	await actions.locator("[data-maximize]").click();
-	await expect(win).not.toHaveClass(/maximized/);
-});

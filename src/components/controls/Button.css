@@ -22,10 +22,10 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: 0.55em;
+	gap: var(--space-2);
 	min-height: var(--button-height);
 	max-width: 100%;
-	padding: 0.25em 1.15em;
+	padding: var(--space-1) var(--space-4);
 	border: 0;
 	/* Every button shares one shape: a pill, and a circle when it holds only an icon. */
 	border-radius: 999px;
@@ -77,7 +77,7 @@
 }
 /* A select trigger keeps the inset field's face and corners; it is a field, not an action. */
 .frosted-glass .action[data-intent="field"] {
-	padding-inline: 0.95em;
+	padding-inline: var(--space-4);
 	border-radius: var(--inset-radius);
 }
 .frosted-glass .action[data-intent="icon"] {
@@ -88,10 +88,10 @@
 }
 /* A glyph at either end of a pill sits closer to the curve than the label would. */
 .frosted-glass .action:not([data-intent="field"]) > [data-icon-slot="leading"] {
-	margin-inline-start: -0.2em;
+	margin-inline-start: calc(var(--space-1) * -1);
 }
 .frosted-glass .action:not([data-intent="field"]) > [data-icon-slot="trailing"] {
-	margin-inline-end: -0.2em;
+	margin-inline-end: calc(var(--space-1) * -1);
 }
 @media (prefers-reduced-transparency: no-preference) {
 	.frosted-glass .action:is([data-intent="icon"], [data-intent="quiet"]) {

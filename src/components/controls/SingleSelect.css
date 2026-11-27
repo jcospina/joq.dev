@@ -1,7 +1,7 @@
 .choice-group {
 	--choice-unit: calc(var(--choice-height, 2rem) / 2);
 	--choice-ring: inset 0 0 0 1px color-mix(in srgb, currentColor 32%, transparent);
-	gap: calc(0.2 * var(--choice-unit));
+	gap: var(--space-1);
 	display: flex;
 	align-items: center;
 	isolation: isolate;

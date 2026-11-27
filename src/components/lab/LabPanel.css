@@ -5,13 +5,13 @@ html[data-lab] .lab-panel {
 	--glass-saturation: 1.4;
 	position: fixed;
 	z-index: 50;
-	inset: auto 16px 16px auto;
+	inset: auto var(--space-4) var(--space-4) auto;
 	display: grid;
-	gap: 6px;
+	gap: var(--space-2);
 	width: min(352px, calc(100vw - 32px));
 	max-height: calc(100dvh - 96px);
 	overflow: auto;
-	padding: 6px;
+	padding: var(--space-2);
 	border-radius: 20px;
 	box-shadow:
 		0 14px 40px color-mix(in srgb, var(--palette-navy-950) 23.9%, transparent),
@@ -28,13 +28,13 @@ html[data-lab] .lab-panel {
 }
 html[data-lab] .lab-panel:not([open]) {
 	width: max-content;
-	padding: 4px;
+	padding: var(--space-1);
 	border-radius: 999px;
 }
 html[data-lab] .lab-panel .lab-toggle {
 	justify-content: flex-start;
 	width: 100%;
-	padding-inline: 0.7em;
+	padding-inline: var(--space-2);
 	border-radius: 999px;
 }
 html[data-lab] .lab-panel:not([open]) .lab-toggle {
@@ -43,7 +43,7 @@ html[data-lab] .lab-panel:not([open]) .lab-toggle {
 html[data-lab] .lab-toggle .action-label {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.5em;
+	gap: var(--space-2);
 }
 html[data-lab] .lab-toggle .control-mark {
 	margin-inline-start: auto;
@@ -53,7 +53,7 @@ html[data-lab] .lab-panel[open] > .lab-toggle .control-mark {
 	rotate: 180deg;
 }
 html[data-lab] .lab-kicker {
-	padding: 0.05em 0.5em;
+	padding: 0 var(--space-1);
 	border-radius: 999px;
 	box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 32%, transparent);
 	font-size: 0.72rem;
@@ -65,11 +65,11 @@ html[data-lab] .lab-round {
 }
 html[data-lab] .lab-body {
 	display: grid;
-	gap: 10px;
-	padding: 2px 6px 6px;
+	gap: var(--space-3);
+	padding: var(--space-1) var(--space-2) var(--space-2);
 }
 html[data-lab] .lab-question {
-	margin: 8px 6px 0;
+	margin: var(--space-2) var(--space-2) 0;
 	font-weight: 600;
 }
 html[data-lab] .lab-studies.choice-group {
@@ -77,7 +77,7 @@ html[data-lab] .lab-studies.choice-group {
 	--choice-label-display: inline;
 	display: flex;
 	flex-wrap: wrap;
-	padding: 3px;
+	padding: var(--space-1);
 	border-radius: 18px;
 	background: color-mix(in srgb, currentColor 7%, transparent);
 	box-shadow: inset 0 1px 2px color-mix(in srgb, var(--shade-day) 9%, transparent);
@@ -97,13 +97,13 @@ html[data-lab] .lab-spec > summary {
 }
 html[data-lab] .lab-spec section {
 	display: grid;
-	gap: 8px;
-	padding: 8px 6px 2px;
+	gap: var(--space-2);
+	padding: var(--space-2) var(--space-2) var(--space-1);
 }
 html[data-lab] .lab-spec dl {
 	display: grid;
 	grid-template-columns: max-content 1fr;
-	gap: 6px 10px;
+	gap: var(--space-2) var(--space-3);
 	margin: 0;
 }
 html[data-lab] .lab-spec dt {
@@ -117,9 +117,9 @@ html[data-lab] .lab-spec dd {
 }
 html[data-lab] .lab-spec ul {
 	display: grid;
-	gap: 4px;
+	gap: var(--space-1);
 	margin: 0;
-	padding-inline-start: 1.1em;
+	padding-inline-start: var(--space-4);
 }
 html[data-lab] .lab-spec a {
 	color: inherit;

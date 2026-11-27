@@ -10,6 +10,10 @@
 			"includes": ["src/**/*.css", "!src/styles/frosted-glass/palette.css"]
 		},
 		{
+			"path": "./scripts/biome/spacing-tokens.grit",
+			"includes": ["src/**/*.css", "!src/styles/frosted-glass/spacing.css"]
+		},
+		{
 			"path": "./scripts/biome/app-layout.grit",
 			"includes": [
 				"src/apps/**/*.css",

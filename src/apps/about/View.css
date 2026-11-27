@@ -1,20 +1,13 @@
 .frosted-glass .about-copy {
-	--about-padding: 28px 34px;
-	--about-heading-margin: 20px 0;
-	padding: var(--about-padding);
+	padding: var(--pane-inset);
 }
 .frosted-glass .about-copy h1 {
-	margin: var(--about-heading-margin);
+	margin: var(--space-4) 0;
 }
 .frosted-glass .about-copy p {
 	max-width: 38ch;
-	margin-bottom: 18px;
+	margin-bottom: var(--space-4);
 }
 .frosted-glass .about-copy .action {
 	margin-top: var(--space-2);
-}
-@container app (width <= 1024px) {
-	.frosted-glass .about-copy {
-		--about-padding: var(--app-page-padding);
-	}
 }

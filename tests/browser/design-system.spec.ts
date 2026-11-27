@@ -22,7 +22,7 @@ test("Frosted Glass is the default without study assets", async ({ page }) => {
 	const header = page.locator(".window-about [data-drag]");
 	await expect(header).toHaveCSS("height", "36px");
 	await expect(header).toHaveCSS("height", "2px", { pseudo: "before" });
-	await expect(page.locator(".window-about .window-content")).toHaveCSS("margin", "2px 12px 12px");
+	await expect(page.locator(".window-about .window-content")).toHaveCSS("margin", "4px 12px 12px");
 	const wallpaper = page.locator(".desktop-wallpaper");
 	await expect(wallpaper).toHaveAttribute("height", "720");
 	expect(await wallpaper.boundingBox()).toEqual({ x: 0, y: 0, width: 1280, height: 720 });

@@ -83,7 +83,7 @@ html:not(.desktop-ready, [data-desktop-start]) {
 	.desktop {
 		position: relative;
 		inset: auto;
-		padding: 2rem 1rem;
+		padding: var(--space-8) var(--space-4);
 	}
 	.window {
 		position: relative;
@@ -102,8 +102,8 @@ html:not(.desktop-ready, [data-desktop-start]) {
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: center;
-	gap: 1rem;
-	padding: 1rem;
+	gap: var(--space-4);
+	padding: var(--space-4);
 }
 .static-navigation a {
 	color: inherit;

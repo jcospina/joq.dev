@@ -72,17 +72,18 @@
 }
 
 .frosted-glass .window-wallpaper {
+	--wallpaper-frame-width: 556px;
 	top: 4%;
-	left: max(2%, calc(100% - 584px));
-	width: min(556px, 96%);
-	height: min(515px, 82%);
+	left: max(2%, calc(100% - var(--wallpaper-frame-width) - var(--space-1) * 7));
+	width: min(var(--wallpaper-frame-width), 96%);
+	height: min(550px, 82%);
 }
 
 @media (max-width: 700px) {
 	.frosted-glass .window-wallpaper {
 		left: 2%;
 		top: 2%;
-		height: min(515px, 95%);
+		height: min(550px, 95%);
 	}
 }
 
@@ -91,8 +92,8 @@ html:not(.desktop-ready, [data-desktop-start]) .atlas-studio {
 }
 
 .frosted-glass .window-status {
-	--status-width: min(var(--status-max-width, 480px), calc(100% - 24px));
-	top: min(10%, 72px);
+	--status-width: min(var(--status-max-width, 480px), calc(100% - var(--space-6)));
+	top: min(10%, calc(var(--space-6) * 3));
 	left: calc((100% - var(--status-width)) / 2);
 	width: var(--status-width);
 	height: min(var(--status-max-height, 390px), 84%);
@@ -110,67 +111,30 @@ html:not(.desktop-ready, [data-desktop-start]) .atlas-studio {
 	top: 3.5%;
 }
 
+/* Full screen comes from Window.css. The reader scrolls its article rather than the pane, so the
+   article runs under the topbar and clears it itself; the opening kicker and the contents rail
+   make room for the frame tab. */
 .window-article.maximized:has(> .window-actions) {
-	--frame-tab-drop: var(--space-1);
-	--frame-tab-padding-y: 3px;
-	--frame-tab-radius: 9px;
-	--reader-outline-inset: 1.25rem;
+	--pane-clearance: 0px;
 
-	> .window-actions {
-		position: absolute;
-		z-index: 2;
-		top: calc(var(--topbar-height) + var(--frame-tab-drop));
-		left: 0;
-		padding: var(--frame-tab-padding-y) 7px var(--frame-tab-padding-y) 5px;
-		border-radius: 0 var(--frame-tab-radius) var(--frame-tab-radius) 0;
-		--light-color-night: var(--material-window-night);
-		--light-color-day: var(--material-window-day);
-		background-image: var(--frame-sheen), var(--light-gradient);
-		backdrop-filter: blur(var(--window-frame-blur)) saturate(var(--glass-saturation));
-		box-shadow: 0 3px 9px color-mix(in srgb, var(--palette-black) 13.3%, transparent);
-	}
-
-	&::before,
-	&::after,
-	> [data-drag],
-	> [data-resize] {
-		display: none;
-	}
-	> .window-content {
-		margin: 0;
-		border-radius: 0;
-		box-shadow: none;
-	}
-	.article-opening {
-		padding-block-start: calc(var(--topbar-height) + var(--pad));
+	.article-document {
+		padding-block-start: calc(var(--topbar-height) + var(--pane-inset));
 	}
 	.article-scroll {
 		scroll-padding-top: var(--topbar-height);
 	}
 	.opening-kicker {
 		/* Reserve the tab's row at the top of the cover. */
-		padding-block-start: calc(1.75rem + 0.4rem);
+		padding-block-start: calc(var(--button-height-xs) + var(--space-2));
 	}
 	.opening-kicker .article-tags {
 		margin: 0;
 	}
 	&[data-spread="wide"] .reader-spread > .article-outline {
-		top: calc(var(--topbar-height) + var(--reader-outline-inset));
+		top: calc(var(--topbar-height) + var(--reader-outline-inset, var(--pane-inset)));
 	}
 	/* At these widths the sticky contents rail shares the tab's horizontal space. */
 	@media (max-width: 89rem) {
-		--reader-outline-inset: calc(
-			var(--frame-tab-drop) +
-			1.75rem +
-			2 *
-			var(--frame-tab-padding-y) +
-			var(--space-2)
-		);
-	}
-	@media (forced-colors: active) {
-		> .window-actions {
-			background: Canvas;
-			outline: 1px solid ButtonText;
-		}
+		--reader-outline-inset: calc(var(--frame-tab-row) + var(--space-2));
 	}
 }

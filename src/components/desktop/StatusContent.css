@@ -3,7 +3,7 @@
 	align-content: center;
 	justify-items: center;
 	min-height: 100%;
-	padding: var(--space-6) var(--space-4);
+	padding: var(--pane-inset);
 	text-align: center;
 }
 .status-visual {
@@ -81,9 +81,6 @@
 	border-bottom: 1px solid var(--line);
 }
 @container app (width <= 1024px) {
-	.status-content {
-		padding-block: var(--space-4);
-	}
 	.status-visual {
 		min-height: 88px;
 	}

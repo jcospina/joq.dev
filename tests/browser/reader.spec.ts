@@ -168,21 +168,23 @@ test("maximized reader controls stay pinned to the frame while the article scrol
 	expect(controls.y).toBe(
 		await page.locator(".world-bar").evaluate((bar) => bar.getBoundingClientRect().bottom + 4),
 	);
-	await expect(tab).toHaveCSS("padding", "3px 7px 3px 5px");
+	await expect(tab).toHaveCSS("padding", "4px 8px 4px 4px");
 	const outline = sample.locator(".article-outline");
 	expect((await outline.locator(":scope > span").boundingBox())?.x).toBe(
 		(await outline.boundingBox())?.x,
 	);
 	const hero = await sample.locator(".article-opening").boundingBox();
 	const spread = await sample.locator(".reader-spread").boundingBox();
-	expect(hero?.width).toBe(82 * 16);
+	// The 82rem document keeps the pane inset, 48px on a 1440px pane, on both sides of its content.
+	expect(hero?.width).toBe(82 * 16 - 2 * 48);
 	expect(hero?.x).toBe(spread?.x);
 	expect(hero?.width).toBe(spread?.width);
 	const columns = await sample
 		.locator(".reader-spread")
 		.evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").map(parseFloat));
 	const [left, center, right] = columns;
-	expect(left).toBe(right);
+	// The side columns share one definition; they differ only by sub-pixel rounding.
+	expect(left).toBeCloseTo(right ?? Number.NaN, 1);
 	expect(center).toBeGreaterThan(columns.reduce((total, width) => total + width, 0) * 0.69);
 	await page.setViewportSize({ width: 1025, height: 800 });
 	const scroll = sample.locator(".article-scroll");

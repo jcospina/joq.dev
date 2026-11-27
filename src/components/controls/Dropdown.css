@@ -1,6 +1,6 @@
 glass-dropdown {
 	display: grid;
-	gap: 5px;
+	gap: var(--space-1);
 	min-width: 0;
 	--dropdown-frost: var(--field-frost);
 	--dropdown-opacity: 84%;
@@ -57,7 +57,7 @@ glass-dropdown :is(ui-select, ui-select-trigger, .dropdown-native) {
 	height: 0.8em;
 }
 ui-select:has(ui-select-content[data-open][data-side="bottom"]) .dropdown-trigger {
-	margin-block-end: calc(var(--pocket-height, 0px) + 6px);
+	margin-block-end: calc(var(--pocket-height, 0px) + var(--space-2));
 }
 .dropdown-list {
 	display: block;
@@ -69,7 +69,7 @@ ui-select:has(ui-select-content[data-open][data-side="bottom"]) .dropdown-trigge
 	max-height: min(262px, var(--available-height));
 	overflow: auto;
 	overscroll-behavior: contain;
-	padding: 6px;
+	padding: var(--space-2);
 	border: 0;
 	border-radius: var(--inset-radius);
 	outline: 0;
@@ -95,7 +95,7 @@ ui-select:has(ui-select-content[data-open][data-side="bottom"]) .dropdown-trigge
 	justify-content: space-between;
 	gap: var(--space-3);
 	min-height: 33px;
-	padding: 5px 9px;
+	padding: var(--space-1) var(--space-2);
 	border-radius: calc(var(--inset-radius) - 5px);
 	overflow-wrap: anywhere;
 	cursor: default;

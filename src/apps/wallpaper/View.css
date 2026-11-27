@@ -1,4 +1,5 @@
 .atlas-studio {
+	--atlas-gap: var(--space-3);
 	display: flex;
 	flex-direction: column;
 	height: 100%;
@@ -11,29 +12,36 @@
 	min-height: 0;
 	overflow: auto;
 	overscroll-behavior: contain;
-	padding: var(--space-3) 14px var(--space-2);
-	gap: var(--space-3);
+	padding: var(--pane-inset);
+	gap: var(--atlas-gap);
 }
+/* The featured chart fills every column but the last, across the first three rows, and the
+   other charts share the last column. When the grid has a single column, both placements
+   resolve to it, so the featured chart sits on top and the rest stack below it. */
 .atlas-charts {
 	flex: 1 0 auto;
 	display: grid;
 	grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-	grid-template-rows: repeat(3, minmax(72px, 1fr));
+	--atlas-row: 72px;
+	grid-template-rows: repeat(3, minmax(var(--atlas-row), 1fr));
+	/* Implicit rows exist only when the charts stack, so this sizes the stacked charts alone. */
+	grid-auto-rows: minmax(calc(2 * var(--atlas-row)), auto);
 	grid-auto-flow: dense;
-	gap: 10px var(--space-3);
+	gap: var(--atlas-gap);
 }
 .atlas-group[data-featured] {
-	grid-column: 1;
-	grid-row: 1 / 4;
+	grid-column: 1 / -2;
+	grid-row: 1 / span 3;
 }
 .atlas-group:not([data-featured]) {
-	grid-column: 2;
+	grid-column: -2 / -1;
 }
 .atlas-actions {
 	display: flex;
 	align-items: center;
 	gap: var(--space-1);
-	padding: 5px var(--space-3);
+	/* The icon buttons' own padding brings their glyphs back onto the inset line. */
+	padding: var(--space-1) calc(var(--pane-inset) - var(--space-1));
 	border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
 }
 .atlas-actions .control-mark {
@@ -47,17 +55,22 @@
 	clip-path: inset(50%);
 }
 .atlas-status[data-error] {
-	padding: var(--space-1) var(--space-3);
+	padding: var(--space-1) var(--pane-inset);
 	font-size: 12px;
 }
 @container app (width <= 1024px) {
-	.atlas-desk {
-		padding-inline: var(--space-2);
-		gap: var(--space-2);
-	}
 	.atlas-charts {
-		grid-template-columns: minmax(0, 1.7fr) minmax(7.25rem, 1fr);
-		gap: 6px;
+		/* A narrower pane trades the 1.7 : 1 split for three equal tracks, the featured chart
+		   taking two. Below --atlas-stack-below the clamp() term grows to the full width, so
+		   only one track fits and the charts stack instead of squeezing the featured chart.
+		   Each third gives up a third of a gap, so rounding never pushes three tracks past the width. */
+		--atlas-stack-below: 26rem;
+		--atlas-third: calc((100% - 3 * var(--atlas-gap)) / 3);
+		--atlas-stacked: clamp(0px, (var(--atlas-stack-below) - 100%) * 999, 100%);
+		grid-template-columns: repeat(
+				auto-fit,
+				minmax(max(var(--atlas-third), var(--atlas-stacked)), 1fr)
+			);
 	}
 }
 
@@ -71,19 +84,23 @@
 	display: flex;
 	align-items: center;
 	flex-wrap: wrap;
-	gap: 0 5px;
+	gap: 0 var(--space-1);
 	justify-content: space-between;
 	margin-bottom: var(--space-1);
 }
 .world .atlas-promote {
 	display: inline-flex;
 	align-items: center;
+	align-self: stretch;
 	gap: var(--space-1);
-	padding: 2px 0;
+	padding: 0;
 	background: transparent;
 	border: 0;
 	color: inherit;
 	font: 600 14px / 1.25 var(--font-body);
+	/* Title and parameters share a row when the chart is wide enough for both. In a narrow
+	   column the title claims the whole first line, so every narrow heading wraps the same way. */
+	min-width: clamp(0px, (13rem - 100%) * 999, 100%);
 }
 .atlas-heading select {
 	width: auto;
@@ -159,19 +176,13 @@
 	outline-offset: -3px;
 	outline-color: var(--field-ink);
 }
-@container app (width <= 1024px) {
-	.atlas-heading {
-		flex-direction: column;
-		align-items: flex-start;
-	}
-}
-
 .ink-table {
 	display: flex;
 	flex-shrink: 0;
+	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
-	gap: 10px;
+	gap: var(--space-3);
 	padding: var(--space-2) var(--space-3);
 	color: var(--field-ink);
 	border-radius: var(--inset-radius);
@@ -200,8 +211,8 @@
 	color: inherit;
 }
 .world .ink-wells button {
-	padding: 2px 5px;
-	gap: 3px;
+	padding: 0 var(--space-1);
+	gap: var(--space-1);
 }
 .ink-wells i {
 	width: 31px;
@@ -230,21 +241,22 @@
 }
 .ink-stock {
 	display: grid;
-	gap: 5px;
-	width: min(43%, 205px);
+	gap: var(--space-1);
+	/* Beside the wells while the table is at least 16rem wide; below that the palettes take
+	   the full width on a line of their own instead of shrinking their swatches. */
+	width: max(min(43%, 205px), clamp(0px, (16rem - 100%) * 999, 100%));
 }
 .ink-palettes {
 	border: 0;
 	padding: 0;
 	margin: 0;
 	min-width: 0;
-	gap: 3px;
 }
 .world .ink-palettes button {
 	flex: 1;
 	min-width: 0;
 	height: 26px;
-	padding: 3px 2px;
+	padding: var(--space-1) 0;
 	border-radius: 4px;
 }
 .ink-palettes i {
@@ -270,8 +282,5 @@
 @container app (width <= 1024px) {
 	.ink-wells {
 		gap: 0;
-	}
-	.ink-table {
-		padding-inline: 6px;
 	}
 }

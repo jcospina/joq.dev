@@ -51,9 +51,10 @@ test("the recessed primary floor follows the desktop light boundary across a sin
 		const css = getComputedStyle(button);
 		const x = button.clientWidth / 2 - Number.parseFloat(css.getPropertyValue("--lit-x"));
 		const y = button.clientHeight / 4 - Number.parseFloat(css.getPropertyValue("--lit-y"));
-		return Math.round(
-			(100 * Math.hypot(x, y)) / Number.parseFloat(css.getPropertyValue("--night-radius")),
-		);
+		// Round to the slider's 0.1 step so the boundary lands on the button's middle.
+		const percent =
+			(100 * Math.hypot(x, y)) / Number.parseFloat(css.getPropertyValue("--night-radius"));
+		return Math.round(percent * 10) / 10;
 	});
 	await slider.fill(String(middle));
 	await expect(save.locator(".action-surface")).toHaveCSS("backdrop-filter", /blur\(30px\)/);

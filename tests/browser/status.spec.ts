@@ -117,7 +117,10 @@ test("an offline window retains its controls when maximized", async ({ page, con
 	}
 	await zoom.click();
 	await expect(failure.locator("[data-maximize]")).toHaveAttribute("aria-pressed", "true");
-	await expect(chrome.locator("[data-maximize]").locator(".app-glyph").last()).toBeVisible();
+	// Full screen lifts the actions out of the header into the frame tab.
+	await expect(
+		failure.locator(":scope > .window-actions [data-maximize] .app-glyph").last(),
+	).toBeVisible();
 	await context.setOffline(false);
 	await failure.locator("[data-retry]").click();
 	await expect(page.locator(".window-writing .writing-content")).toBeVisible();

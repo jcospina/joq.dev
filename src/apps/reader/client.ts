@@ -1,5 +1,4 @@
 import { observeAppLayout } from "../../site/app-layout";
-import { bindReaderWindowActions } from "../../site/desktop/reader-frame";
 import { query } from "../../site/dom";
 import { bindReadingControls } from "./controls/reading-controls";
 import { bindContents } from "./navigation/contents";
@@ -23,7 +22,6 @@ export function mount(node: HTMLElement) {
 	bindArticleLight(node);
 	const controller = new AbortController();
 	const layoutContents = bindContents(node, controller.signal);
-	bindReaderWindowActions(node, controller.signal);
 	const mountToolbar = bindReadingControls(node, controller.signal);
 	bindWaypoints(node, controller.signal);
 	const stopLayout = observeAppLayout(query(".article-document", node), (mobile) => {

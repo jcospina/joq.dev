@@ -15,15 +15,15 @@
 	overflow-wrap: anywhere;
 }
 .article-body :is(h2, h3, h4, h5, h6) {
-	margin-block: 1.6em 0.6em;
-	scroll-margin-top: 1rem;
+	margin-block: calc(var(--space-1) * 11) var(--space-4);
+	scroll-margin-top: var(--space-4);
 }
 .article-body :is(h2, h3)[id] {
 	/* This inset also sets the reading line for the contents rail. */
-	scroll-margin-top: min(5rem, 10dvh);
+	scroll-margin-top: min(calc(var(--space-4) * 5), 10dvh);
 }
 .article-body p {
-	margin-block: 0.9em;
+	margin-block: var(--space-4);
 }
 .article-body :is(img, video) {
 	max-width: 100%;
@@ -32,11 +32,11 @@
 .article-body pre {
 	max-width: 100%;
 	overflow: auto;
-	padding: 1rem;
+	padding: var(--space-4);
 }
 .article-body blockquote {
-	margin: 1.2em 0;
-	padding: 0.2em 1em;
+	margin: var(--space-6) 0;
+	padding: var(--space-1) calc(var(--space-1) * 5);
 	border-inline-start: 2px solid currentColor;
 }
 .article-body table {
@@ -45,7 +45,7 @@
 	border-collapse: collapse;
 }
 .article-body :is(th, td) {
-	padding: 0.4em 0.7em;
+	padding: var(--space-2) var(--space-3);
 	border: 1px solid currentColor;
 }
 .article-body a,
@@ -57,8 +57,8 @@
 .article-tags {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.85em;
-	margin: 0 0 1em;
+	gap: var(--space-2);
+	margin: 0 0 var(--space-3);
 	padding: 0;
 	list-style: none;
 }
@@ -68,7 +68,7 @@
 	height: auto;
 }
 .article-hero figcaption {
-	margin-block-start: 0.6em;
+	margin-block-start: var(--space-2);
 }
 
 @container app (width <= 1024px) {
@@ -83,7 +83,6 @@
 /* Article layout */
 .window-article {
 	--article-max-width: 82rem;
-	--pad: clamp(1.1rem, 4cqi, 3rem);
 	.window-content {
 		display: flex;
 		flex-direction: column;
@@ -93,7 +92,7 @@
 		display: flex;
 		align-items: center;
 		gap: var(--space-2);
-		margin-block-start: 0.75rem;
+		margin-block-start: var(--space-3);
 	}
 	.article-scroll {
 		flex: 1;
@@ -101,8 +100,10 @@
 		color: var(--text);
 		overscroll-behavior: contain;
 	}
+	/* The document takes the pane inset once. The opening, the contents rail, the body and the
+	   end all start on that line and add no inline padding of their own. */
 	.article-document {
-		padding: 0;
+		padding: var(--pane-inset);
 		margin: 0 auto;
 		max-width: var(--article-max-width);
 		font-family: var(--font-body);
@@ -115,12 +116,10 @@
 		max-width: 100%;
 	}
 	.article-opening {
-		padding: var(--pad);
-		padding-bottom: 0;
 		&:has(.article-hero) {
 			display: grid;
 			grid-template-columns: minmax(0, 1fr);
-			gap: 1rem;
+			gap: var(--space-4);
 			align-items: center;
 		}
 	}
@@ -135,13 +134,13 @@
 	}
 	.article-tags li + li::before {
 		content: "/";
-		margin-right: 0.85em;
+		margin-right: var(--space-2);
 		opacity: 0.6;
 	}
 	.article-opening h1 {
 		font-size: clamp(2.25rem, 5.4cqi, var(--type-size-5xl));
 		line-height: 1.04;
-		margin: 0.34em 0;
+		margin: calc(var(--space-1) * 5) 0;
 		text-wrap: balance;
 	}
 	.article-dek {
@@ -163,22 +162,23 @@
 	figcaption,
 	.article-body p:has(> img:only-child) + p:has(> em:only-child) {
 		font: 400 0.76rem / 1.52 var(--font-code);
-		margin: 0.55rem 0 0.1rem;
+		margin: var(--space-2) 0 0;
 		color: var(--text);
 	}
-	.article-body {
-		padding: 1.7rem var(--pad) 0;
-		max-width: 78ch;
-		margin-inline: auto;
-		margin-top: var(--pad);
+	.reader-spread {
+		margin-top: var(--pane-inset);
+		padding-top: var(--space-6);
 		border-top: 1px solid var(--hairline);
+	}
+	.article-body {
+		max-width: 78ch;
 	}
 	.article-body > :first-child {
 		margin-top: 0;
 	}
 	.article-body h2 {
 		font-size: 1.65em;
-		margin: 1.45em 0 0.45em;
+		margin: calc(var(--space-1) * 11) 0 var(--space-4);
 	}
 	figcaption a,
 	.article-body a {
@@ -204,8 +204,8 @@
 		display: grid;
 		justify-items: start;
 		gap: var(--space-3);
-		margin: 3rem var(--pad) 0;
-		padding: 1.5rem 0;
+		margin-top: var(--space-8);
+		padding-top: var(--space-6);
 		border-top: 1px solid var(--hairline);
 		font: 0.86rem var(--font-body);
 	}
@@ -216,11 +216,11 @@
 		justify-content: space-between;
 		align-items: center;
 		flex-wrap: wrap;
-		gap: 1rem;
+		gap: var(--space-4);
 	}
 	.window-article .article-opening:has(.article-hero) {
 		grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
-		gap: var(--pad);
+		gap: var(--space-8);
 	}
 	.window-article .article-hero img {
 		height: clamp(14rem, 29cqi, 21rem);
@@ -278,7 +278,7 @@
 		clip-path: none;
 		width: auto;
 		height: auto;
-		margin-bottom: 0.3rem;
+		margin-bottom: var(--space-1);
 		font: 500 0.75rem var(--font-code);
 	}
 }
@@ -290,14 +290,14 @@
 	font: 0.85rem / 1.45 var(--font-body);
 }
 .page-sheet h3 {
-	margin: 0 0 0.9rem;
+	margin: 0 0 var(--space-4);
 	font: 600 1.15rem / 1.2 var(--font-title);
 }
 .page-commands {
 	--key-line: color-mix(in srgb, currentColor 25%, transparent);
 	display: flex;
 	align-items: center;
-	gap: 0.2rem;
+	gap: var(--space-1);
 }
 [data-swatch="paper"],
 [data-ink="paper"] {
@@ -327,8 +327,8 @@
 .page-commands .type-choices,
 .page-commands .page-key {
 	border-inline-start: 1px solid var(--key-line);
-	padding-inline-start: 0.65rem;
-	margin-inline-start: 0.35rem;
+	padding-inline-start: var(--space-3);
+	margin-inline-start: var(--space-1);
 	border-radius: 0;
 }
 .page-key .type-mark {
@@ -338,8 +338,8 @@
 .world .window-article .reader-pill {
 	align-items: center;
 	justify-content: center;
-	gap: 0.35rem;
-	padding: 0.25rem 0.55rem;
+	gap: var(--space-1);
+	padding: var(--space-1) var(--space-2);
 	min-height: 44px;
 	min-width: 44px;
 	border: 1px solid var(--hairline);
@@ -357,14 +357,14 @@
 	}
 	.reader-corner .page-commands {
 		position: absolute;
-		inset: 0.4rem var(--pad) auto auto;
+		inset: 0 0 auto auto;
 	}
 	.reader-corner .page-key {
 		display: inline-flex;
 		margin: 0;
 	}
 	.reader-corner:not([hidden]) ~ .article-opening .opening-copy > :first-child {
-		padding-inline-end: 3.3rem;
+		padding-inline-end: calc(var(--space-1) * 13);
 		min-height: 1.9rem;
 	}
 	.reader-corner .corner-dot {
@@ -379,7 +379,7 @@
 		--flyout-width: 21rem;
 	}
 	.page-sheet .direct-tools {
-		margin-bottom: 0.8rem;
+		margin-bottom: var(--space-3);
 	}
 }
 
@@ -463,27 +463,27 @@
 .window-article {
 	.note-reference {
 		display: inline-block;
-		padding-inline: 0.22em;
+		padding-inline: var(--space-1);
 		font: 600 0.72em / 1 var(--font-code);
 		vertical-align: super;
 	}
 	.collected-notes {
 		border-block-start: 1px solid var(--hairline);
-		padding-block: 0.8rem;
-		margin-block: 2rem 1rem;
+		padding-block: var(--space-3);
+		margin-block: var(--space-8) var(--space-4);
 	}
 	.collected-notes .endnotes-title {
-		margin: 0 0 1rem;
+		margin: 0 0 var(--space-4);
 		font: 500 0.82rem / 1.4 var(--font-code);
 	}
 	.margin-note {
 		display: grid;
 		grid-template-columns: minmax(1.4em, max-content) minmax(0, 1fr);
-		gap: 0.25rem 0.65rem;
+		gap: var(--space-1) var(--space-3);
 		align-items: baseline;
-		margin-block: 1.2rem;
+		margin-block: calc(var(--space-1) * 5);
 		font: 0.88rem / 1.55 var(--font-body);
-		scroll-margin-block: 1rem;
+		scroll-margin-block: var(--space-4);
 	}
 	.note-number {
 		--day-ink: var(--reader-accent-day);
@@ -500,7 +500,7 @@
 		grid-column: 2;
 		justify-self: start;
 		font: 0.75rem / 1.5 var(--font-body);
-		padding-block: 0.2rem;
+		padding-block: var(--space-1);
 	}
 }
 
@@ -510,7 +510,7 @@
 	inset: var(--flyout-top, 0) auto auto var(--flyout-left, 0);
 	margin: 0;
 	width: min(var(--flyout-width, 17rem), calc(100cqi - 1rem));
-	padding: 1rem;
+	padding: var(--space-4);
 	max-height: var(--flyout-max-height, 72dvh);
 	overflow: auto;
 	border: 1px solid var(--flyout-border, var(--line));
@@ -522,7 +522,7 @@
 .window-article .waypoint-clock {
 	display: block;
 	border-top: 1px solid var(--track);
-	padding-top: 0.65rem;
+	padding-top: var(--space-3);
 	margin-top: var(--dot-center);
 	font: 0.69rem / 1.45 var(--font-code);
 	color: var(--text);
@@ -579,18 +579,18 @@
 .window-article .article-outline > span {
 	font: 500 0.68rem / 1.5 var(--font-code);
 	letter-spacing: 0.065em;
-	margin-bottom: 0.55rem;
+	margin-bottom: var(--space-2);
 }
 .window-article .article-outline a {
 	position: relative;
 	flex: none;
-	margin-inline-start: 0.3rem;
-	padding: 0.45rem 0.2rem 0.45rem 0.85rem;
+	margin-inline-start: var(--space-1);
+	padding: var(--space-2) var(--space-1) var(--space-2) var(--space-3);
 	font: 400 0.78rem / 1.45 var(--font-body);
 	text-decoration: none;
 }
 .window-article .article-outline a[data-depth="3"] {
-	padding-inline-start: 1.25rem;
+	padding-inline-start: calc(var(--space-1) * 5);
 }
 .window-article .article-outline a [data-lit-ink] {
 	text-decoration: none;
@@ -620,19 +620,14 @@
 }
 .window-article[data-spread="wide"] {
 	.reader-spread {
-		--rail-gap: clamp(1rem, 2cqi, 2rem);
 		display: grid;
 		grid-template-columns: minmax(8rem, 3fr) minmax(0, 14fr) minmax(8rem, 3fr);
-		column-gap: var(--rail-gap);
-		width: 100%;
-		margin: var(--pad) auto 0;
-		padding: 1.6rem clamp(1.15rem, 2.5cqi, 2.5rem) 0;
-		border-top: 1px solid var(--hairline);
+		column-gap: var(--space-6);
 	}
 	.reader-spread > :first-child:not(.article-body) {
 		display: flex;
 		position: sticky;
-		top: calc(var(--mobile-bar-height, 0px) + 1.25rem);
+		top: var(--pane-inset);
 		align-self: start;
 		max-height: min(26rem, 54dvh);
 		overflow: auto;
@@ -643,9 +638,6 @@
 		grid-template-columns: subgrid;
 		grid-auto-rows: min-content;
 		max-width: none;
-		margin: 0;
-		padding: 0;
-		border: 0;
 	}
 	.article-body > * {
 		grid-column: 1;
@@ -663,7 +655,7 @@
 .window-article .article-outline:popover-open {
 	--flyout-max-height: min(24rem, 48dvh);
 	--flyout-border: var(--hairline);
-	padding: 1rem;
+	padding: var(--space-4);
 	display: flex;
 	color: var(--text);
 	--light-color-night: var(--window-content-night);

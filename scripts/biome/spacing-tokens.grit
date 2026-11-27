@@ -1,0 +1,30 @@
+language css
+
+// Every padding, margin, gap, scroll offset and inset comes from the spacing scale in
+// src/styles/frosted-glass/spacing.css (exempt in biome.json). A value is a token, a whole-number
+// multiple of one such as calc(var(--space-1) * 7), or a fluid clamp() between two tokens. A value
+// no token can make rounds to the nearest 4px step (29px becomes 28px), not to the nearest token.
+// Custom properties whose name ends in a spacing word (--header-padding, --pane-inset,
+// --frame-tab-padding-y) follow the same rule. Zero, auto, percentages and var() stay valid.
+pattern spacing_declaration() {
+	CssGenericProperty(name=r"(?i)(?:(?:margin|padding|scroll-margin|scroll-padding|inset)(?:-[a-z-]+)?|(?:row-|column-)?gap|top|right|bottom|left|--[a-z0-9-]*(?:padding|margin|gap|gutter|inset|spacing|clearance)(?:-(?:x|y|block|inline|top|right|bottom|left|start|end))?)")
+}
+
+or {
+	CssRegularDimension() as $length where {
+		$length <: r"(?i)[+-]?[0-9.]*[1-9][0-9.]*(?:e[+-]?[0-9]+)?(?:px|r?em|r?ex|r?ch|r?cap|r?ic|r?lh|pt|pc|cm|mm|q|in)",
+		$length <: within spacing_declaration(),
+		register_diagnostic(span=$length, message="Spacing comes from the --space-* tokens in src/styles/frosted-glass/spacing.css. Use var(--space-N) or a whole-number multiple such as calc(var(--space-1) * 7), rounding to the nearest 4px step when no token fits.")
+	},
+	CssRegularDimension() as $fluid where {
+		$fluid <: r"(?i)[+-]?[0-9.]*[1-9][0-9.]*(?:e[+-]?[0-9]+)?(?:[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max))",
+		$fluid <: within spacing_declaration(),
+		not $fluid <: within CssFunction(name=r"(?i)clamp|min|max"),
+		register_diagnostic(span=$fluid, message="Fluid spacing stays between tokens. Bound viewport and container units with clamp(var(--space-N), <fluid>, var(--space-M)), or cap them with min()/max() and a token.")
+	},
+	CssNumber() as $factor where {
+		$factor <: r"[+-]?[0-9]*\.[0-9]*[1-9][0-9]*",
+		$factor <: within spacing_declaration(),
+		register_diagnostic(span=$factor, message="Scale spacing tokens by whole numbers, such as calc(var(--space-2) * 3). Round to the nearest 4px step instead of using a fractional factor.")
+	}
+}

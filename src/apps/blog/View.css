@@ -1,23 +1,22 @@
 .writing-content {
-	--writing-padding: 26px 28px;
-	padding: var(--writing-padding);
+	padding: var(--pane-inset);
 }
 .writing-content h3 {
 	margin: var(--space-3) 0;
 }
 .writing-content p {
 	max-width: 40ch;
-	margin: 18px 0;
+	margin: var(--space-4) 0;
 }
 .writing-content > h1 {
-	margin: 0 0 1rem;
+	margin: 0 0 var(--space-4);
 }
 .writing-index {
 	display: flex;
 	align-items: start;
-	gap: clamp(0.75rem, 3cqi, 1.5rem);
+	gap: var(--space-4);
 	text-decoration: none;
-	padding: 1rem 0;
+	padding: var(--space-4) 0;
 	border-top: 1px solid var(--line);
 }
 .writing-thumbnail {
@@ -32,14 +31,14 @@
 .writing-meta {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.2rem 0.6rem;
+	gap: var(--space-1) var(--space-2);
 }
 .writing-meta > span {
 	border-inline-start: 1px solid var(--line);
-	padding-inline-start: 0.6rem;
+	padding-inline-start: var(--space-2);
 }
 .writing-entry h2 {
-	margin: 0.35rem 0;
+	margin: var(--space-1) 0;
 	line-height: 1.2;
 }
 .writing-entry p {
@@ -49,10 +48,4 @@
 .writing-index:is(:hover, :focus-visible) h2 {
 	text-decoration: underline;
 	text-underline-offset: 0.16em;
-}
-
-@container app (width <= 1024px) {
-	.writing-content {
-		--writing-padding: var(--app-page-padding);
-	}
 }

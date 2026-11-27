@@ -88,9 +88,13 @@ export class Desktop {
 	focusActive() {
 		const node = this.state.active ? this.view.nodes.get(this.state.active) : undefined;
 		const { focusFallback, toggle, desktop } = this.options;
-		(node ? query("[data-drag]", node) : (focusFallback ?? toggle ?? desktop)).focus({
-			preventScroll: true,
-		});
+		const target = node ? query("[data-drag]", node) : (focusFallback ?? toggle ?? desktop);
+		target.focus({ preventScroll: true });
+		// A host skin may hide the title bar of a maximized window; its maximize control then
+		// keeps keyboard focus on the window the user just brought forward.
+		if (node && this.window.document.activeElement !== target) {
+			node.querySelector<HTMLElement>("[data-maximize]")?.focus({ preventScroll: true });
+		}
 	}
 
 	#metadata() {

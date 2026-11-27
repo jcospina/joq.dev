@@ -1,9 +1,19 @@
+/* The inset every window gives its content, defined by pane width in Window.css. Registered so it
+   resolves once against the pane and descendants inherit a length. The fallback is --space-4. */
+@property --pane-inset {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 16px;
+}
+
 :root {
 	--space-1: 4px;
 	--space-2: 8px;
 	--space-3: 12px;
 	--space-4: 16px;
 	--space-6: 24px;
+	--space-8: 32px;
+	--space-9: 48px;
 	--button-height-xs: 1.75rem;
 	--button-height-sm: 2.25rem;
 }

@@ -13,7 +13,12 @@ html:not([data-live-site]) [data-shell-only="mobile"] {
 	html[data-live-site] {
 		scroll-padding-top: var(--mobile-bar-height);
 		--mobile-bar-height: 60px;
-		--mobile-gutter: clamp(20px, 6vw, 40px);
+		/* The same line as --pane-inset in Window.css: on the mobile shell the pane is the viewport. */
+		--mobile-gutter: clamp(
+			var(--space-4),
+			min(var(--space-2) + 5vw, var(--space-4) + 2.5vw),
+			var(--space-9)
+		);
 
 		/* The document owns the scrollbar in the mobile shell. */
 		&:has(.mobile-theme[aria-pressed="true"]) {
@@ -67,7 +72,7 @@ html:not([data-live-site]) [data-shell-only="mobile"] {
 		}
 
 		.mobile-page-inset {
-			padding: clamp(40px, 10svh, 96px) var(--mobile-gutter) 40px;
+			padding: var(--mobile-gutter);
 		}
 	}
 }

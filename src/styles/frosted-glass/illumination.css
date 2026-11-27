@@ -40,8 +40,8 @@
    Extend the gradient's paint bounds, not the text's layout width. The light
    controller samples the padded element, preserving the shared light field. */
 .frosted-glass :is(.dock-label, h1, h2, h3) [data-lit-ink] {
-	padding: 0.16em 0.22em;
-	margin: -0.16em -0.22em;
+	padding: var(--space-2);
+	margin: calc(var(--space-2) * -1);
 	max-width: none;
 	overflow: visible;
 }

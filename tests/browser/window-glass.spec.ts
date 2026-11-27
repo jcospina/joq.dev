@@ -73,7 +73,7 @@ test("the live lab uses the production desktop and window material", async ({ pa
 	await expect(content).toHaveCSS("backdrop-filter", "blur(20px) saturate(1.5)");
 	await expect(content).toHaveCSS("border-radius", "16px");
 	await expect(content).toHaveCSS("box-shadow", /0px 0\.9px 2\.7px -0\.3px inset/);
-	await expect(content).toHaveCSS("margin", "2px 12px 12px");
+	await expect(content).toHaveCSS("margin", "4px 12px 12px");
 
 	const labPath = "/?lab=true";
 	await page.goto(labPath);
@@ -83,7 +83,7 @@ test("the live lab uses the production desktop and window material", async ({ pa
 	await expect(page.locator("#desktop [data-window]")).toHaveCount(1);
 	await expect(page.locator("#chrome-review-template, .chrome-review")).toHaveCount(0);
 	await expect(page.getByRole("button", { name: "Open Design lab" })).toHaveCount(0);
-	await expect(lab.locator(".window-content")).toHaveCSS("margin", "2px 12px 12px");
+	await expect(lab.locator(".window-content")).toHaveCSS("margin", "4px 12px 12px");
 	await expect(lab.locator(".window-content")).toHaveCSS(
 		"background-image",
 		/ \/ 0\.85\).* \/ 0\.85\)/,

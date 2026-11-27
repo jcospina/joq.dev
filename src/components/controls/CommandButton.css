@@ -6,7 +6,7 @@
 	cursor: pointer;
 	border-radius: 0.3rem;
 	min-height: 2rem;
-	padding: 0.25rem 0.45rem;
+	padding: var(--space-1) var(--space-2);
 }
 .world button.command-button[data-size="xs"] {
 	min-height: var(--button-height-xs);

@@ -21,7 +21,7 @@
 	isolation: isolate;
 	display: inline-flex;
 	flex: none;
-	margin-inline-end: 2px;
+	margin-inline-end: var(--space-1);
 	border-radius: var(--inset-radius);
 	--light-edge: 0px;
 	--depth: var(--inset-rest);

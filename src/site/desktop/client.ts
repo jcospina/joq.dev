@@ -13,6 +13,7 @@ import { mountWindowMotion } from "./appearance/window-motion";
 import { mountClock } from "./clock";
 import { mountDock } from "./dock";
 import { layoutKey, windowPreferences } from "./preferences";
+import { mountWindowFrame } from "./window-frame";
 
 export function mount(world: HTMLElement, area: HTMLElement) {
 	const motion = mountWindowMotion(world);
@@ -51,12 +52,18 @@ export function mount(world: HTMLElement, area: HTMLElement) {
 				node.append(handle);
 			}
 			keepLabLinks(node);
+			// Every window, including loading and error windows, goes full screen the same way.
+			const stopFrame = mountWindowFrame(node);
 			const resource = registry.get(app.path);
 			const id = node.dataset.instance;
-			if (id && resource) {
-				return mountApp(node, resource, (toolbar) => context.register(id, resource.title, toolbar));
-			}
-			return undefined;
+			const stopApp =
+				id && resource
+					? mountApp(node, resource, (toolbar) => context.register(id, resource.title, toolbar))
+					: undefined;
+			return () => {
+				stopApp?.();
+				stopFrame();
+			};
 		},
 	});
 	return mountEffects(world, motion, desktop, stopWallpaper);
@@ -87,6 +94,14 @@ function mountEffects(
 		cleanups.push(mountIllumination(world));
 		// The glass rim is decoration: it starts once the desktop is usable and the page idles.
 		cleanups.push(mountGlassRim(world));
+		if (import.meta.env.DEV) {
+			// Development aid: measures the active window while it is resized. Dropped from builds.
+			void import("./size-readout").then(({ mountSizeReadout }) => {
+				if (!disposed) {
+					cleanups.push(mountSizeReadout(world));
+				}
+			});
+		}
 		html.classList.add("desktop-ready");
 		delete html.dataset.desktopStart;
 		delete html.dataset.desktopMounting;

@@ -5,7 +5,7 @@
 	width: 1px;
 	height: 1px;
 	padding: 0;
-	margin: -1px;
+	margin: 0;
 	overflow: hidden;
 	clip-path: inset(50%);
 	white-space: nowrap;
@@ -13,7 +13,7 @@
 }
 .biome-control {
 	display: grid;
-	gap: 7px;
+	gap: var(--space-2);
 	font: 600 0.8rem var(--mono);
 }
 .select-wrap {
@@ -23,12 +23,12 @@
 }
 .select-wrap > svg {
 	position: absolute;
-	left: 12px;
+	left: var(--space-3);
 	pointer-events: none;
 }
 .select-wrap > svg:last-child {
 	left: auto;
-	right: 12px;
+	right: var(--space-3);
 }
 .biome-control select {
 	appearance: none;
@@ -40,7 +40,7 @@
 	border: 1px solid var(--line);
 	background: var(--surface);
 	border-radius: 6px;
-	padding: 10px 38px;
+	padding: var(--space-3) calc(var(--space-2) * 5);
 	cursor: pointer;
 }
 .biome-control select:focus-visible {
@@ -54,18 +54,18 @@
 	min-width: 0;
 }
 .lighting {
-	margin: 0 0 16px;
+	margin: 0 0 var(--space-4);
 }
 .lighting legend {
 	font-size: 0.96rem;
 	font-weight: 650;
 	padding: 0;
-	margin-bottom: 8px;
+	margin-bottom: var(--space-2);
 }
 .light-options {
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
-	gap: 9px;
+	gap: var(--space-2);
 }
 .light-options label {
 	min-width: 0;
@@ -92,8 +92,8 @@
 	min-height: 34px;
 	display: flex;
 	align-items: center;
-	gap: 7px;
-	padding: 5px 10px;
+	gap: var(--space-2);
+	padding: var(--space-1) var(--space-3);
 	font: 0.84rem var(--mono);
 }
 .light-name i {
@@ -114,7 +114,7 @@
 .categories {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 4px;
+	gap: var(--space-1);
 	margin: 0;
 }
 .categories label {
@@ -128,7 +128,7 @@
 	color: var(--muted);
 	border-radius: 5px;
 	font: 500 0.84rem var(--mono);
-	padding: 8px 12px;
+	padding: var(--space-2) var(--space-3);
 }
 .categories input:checked + span {
 	border-color: var(--ink);
@@ -140,6 +140,6 @@
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 	.categories span {
-		padding: 7px 9px;
+		padding: var(--space-2);
 	}
 }
