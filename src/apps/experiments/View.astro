@@ -3,11 +3,13 @@ import Icon from "../../components/desktop/Icon.astro";
 import Window from "../../components/desktop/Window.astro";
 import Typography from "../../components/Typography.astro";
 import { apps } from "../catalog";
-import type { AppDefinition } from "../types";
+import type { AppViewProps } from "../types";
 import wallpaperPrint from "./previews/wallpaper-print.webp";
 import "./View.css";
 
-const { app } = Astro.props as { app: AppDefinition };
+type Props = AppViewProps;
+
+const { app } = Astro.props;
 const experiments = apps.filter((resource) => resource.experiment);
 ---
 

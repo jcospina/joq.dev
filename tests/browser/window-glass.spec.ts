@@ -1,7 +1,10 @@
 import { createHash } from "node:crypto";
 import { type CDPSession, expect, type Locator, test } from "@playwright/test";
+import { paintLight, setTheme } from "./light";
 
-test("the visible wallpaper follows the slider and restores the same drawing", async ({ page }) => {
+test("the visible wallpaper follows the theme switch and restores the same drawing", async ({
+	page,
+}) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto("/?lab=true");
 	const wallpaper = page.locator(".desktop-wallpaper");
@@ -11,16 +14,16 @@ test("the visible wallpaper follows the slider and restores the same drawing", a
 		return page.screenshot({ clip: { x: 8, y: 610, width: 30, height: 140 } });
 	};
 	const day = await sample();
-	await page.locator("#daylight").fill("50");
+	await paintLight(page, 50);
 	const sunset = await sample();
 	expect(sunset.equals(day)).toBe(false);
-	await page.locator('[data-light-to="100"]').click();
+	await setTheme(page, "night");
 	const night = await sample();
 	expect(night.equals(sunset)).toBe(false);
 	expect(night.equals(day)).toBe(false);
 	await page.reload();
 	expect((await sample()).equals(night)).toBe(true);
-	await page.locator('[data-light-to="0"]').click();
+	await setTheme(page, "day");
 	expect((await sample()).equals(day)).toBe(true);
 });
 
@@ -108,20 +111,22 @@ test("the live lab uses the production desktop and window material", async ({ pa
 	await expect(lab).toHaveCSS("--glass-night-opacity", "100%");
 });
 
-test("Blog and article share the reading surface and respect reduced transparency", async ({
+test("Blog and article share the reading tint, the article frosts deeper, and both respect reduced transparency", async ({
 	page,
 }) => {
 	const media = await page.context().newCDPSession(page);
 	await setTransparency(media, "no-preference");
 	await page.goto("/blog/");
 	await expect(page.locator("html")).toHaveClass(/desktop-ready/);
-	await page.getByRole("link", { name: "Reading the Moon in shadow" }).click();
+	await page.getByRole("link", { name: "The Craft Still Lives" }).click();
 	const blog = page.locator(".window-writing .window-content");
 	const article = page.locator(".window-article .window-content");
 	for (const pane of [blog, article]) {
 		await expect(pane).toHaveCSS("background-image", / \/ 0\.85\).* \/ 0\.85\)/);
-		await expect(pane).toHaveCSS("backdrop-filter", "blur(20px) saturate(1.5)");
 	}
+	await expect(blog).toHaveCSS("backdrop-filter", "blur(20px) saturate(1.5)");
+	// The article's own frost (10 × --glass-blur) turns a window behind it into tint.
+	await expect(article).toHaveCSS("backdrop-filter", "blur(50px) saturate(1.5)");
 
 	await page.getByRole("button", { name: "Night tone", exact: true }).click();
 	await page.locator(".frosted-glass").evaluate((world) => {
@@ -130,8 +135,9 @@ test("Blog and article share the reading surface and respect reduced transparenc
 	});
 	for (const pane of [blog, article]) {
 		await expect(pane).toHaveCSS("background-image", / \/ 0\.72\).* \/ 0\.72\)/);
-		await expect(pane).toHaveCSS("backdrop-filter", "blur(12px) saturate(1.5)");
 	}
+	await expect(blog).toHaveCSS("backdrop-filter", "blur(12px) saturate(1.5)");
+	await expect(article).toHaveCSS("backdrop-filter", "blur(50px) saturate(1.5)");
 	const frame = page.locator(".window-writing");
 	await expect(frame).toHaveCSS("background-image", / \/ 0\.24\).* \/ 0\.24\)/, {
 		pseudo: "before",
@@ -210,8 +216,8 @@ for (const width of [390, 1440]) {
 		await page.goto("/blog/?lab=true");
 		const html = page.locator("html");
 		await expect(html).toHaveAttribute("data-lab", "");
-		await page.getByRole("link", { name: "Reading the Moon in shadow" }).click();
-		const article = "/blog/reading-the-moon/";
+		await page.getByRole("link", { name: "The Craft Still Lives" }).click();
+		const article = "/blog/the-craft-still-lives/";
 		await expect(page).toHaveURL(`${article}?lab=true`);
 		await page.reload();
 		await expect(html).toHaveAttribute("data-lab", "");
@@ -236,8 +242,15 @@ for (const width of [390, 1440]) {
 		const mobile = width === 390;
 		await expect(page.locator("html")).toHaveClass(mobile ? /mobile-ready/ : /desktop-ready/);
 		const owner = page.locator(mobile ? "html" : ".window-about .window-content");
+		// Overlay bars (headless hides scrollbars) already auto-hide, so the thumb stays inked.
+		await expect(page.locator("html")).not.toHaveAttribute("data-scrollbars");
 		const day = await owner.evaluate((el) => getComputedStyle(el).scrollbarColor);
-		await page.locator(mobile ? ".mobile-theme" : '[data-light-to="100"]').click();
+		if (mobile) {
+			await page.getByRole("button", { name: "Menu" }).click();
+			await page.getByRole("switch", { name: "Dark theme" }).check();
+		} else {
+			await setTheme(page, "night");
+		}
 		await expect(owner).toHaveCSS("color-scheme", "dark");
 		await expect(owner).toHaveCSS("scrollbar-color", /rgba\(0, 0, 0, 0\)$/);
 		await expect(owner).not.toHaveCSS("scrollbar-color", day);

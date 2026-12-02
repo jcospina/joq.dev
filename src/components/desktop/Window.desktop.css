@@ -1,0 +1,250 @@
+/* Desktop window chrome: the frame's glass and sheen, the draggable header, the actions and the
+   resize edges. On the mobile shell a window is the page and shows none of them. */
+/*
+ * The sheen follows the pointer: frame-sheen.ts sets --sheen-x and --sheen-y on #desktop every
+ * pointer frame. These and --frame-sheen are registered without inheritance and handed down only
+ * to each window and the layers that paint the sheen (its ::after, and the actions tab when
+ * maximized), so a pointer frame restyles those few boxes instead of every element on the desktop.
+ */
+@property --sheen-x {
+	syntax: "<percentage>";
+	inherits: false;
+	initial-value: 50%;
+}
+@property --sheen-y {
+	syntax: "<percentage>";
+	inherits: false;
+	initial-value: 35%;
+}
+@property --frame-sheen {
+	syntax: "*";
+	inherits: false;
+}
+.window {
+	--sheen-x: inherit;
+	--sheen-y: inherit;
+	--frame-sheen: radial-gradient(
+		circle at var(--sheen-x) var(--sheen-y),
+		color-mix(in srgb, var(--glint-night) 3.1%, transparent),
+		transparent 64%
+	);
+}
+/*
+ * Cut the inset out of the frame so both filters sample the desktop directly. The frame is one
+ * light band of soda-lime glass: it takes the rim's tint, so nothing turns white above the pane.
+ */
+.window::before {
+	--light-color-night: color-mix(in srgb, var(--glass-night-tint) var(--rim-tint), transparent);
+	--light-color-day: color-mix(in srgb, var(--glass-day-tint) var(--rim-tint), transparent);
+	background-image: var(--light-gradient);
+	--left: var(--content-gutter);
+	--right: calc(100% - var(--content-gutter));
+	--top: calc(var(--window-header-height) + var(--content-top-gutter));
+	--bottom: calc(100% - var(--content-gutter));
+	--r: var(--content-radius);
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	pointer-events: none;
+	clip-path: shape(
+		evenodd from 0 0,
+		hline to 100%,
+		vline to 100%,
+		hline to 0,
+		close,
+		move to calc(var(--left) + var(--r)) var(--top),
+		hline to calc(var(--right) - var(--r)),
+		arc by var(--r) var(--r) of var(--r) cw,
+		vline to calc(var(--bottom) - var(--r)),
+		arc to calc(var(--right) - var(--r)) var(--bottom) of var(--r) cw,
+		hline to calc(var(--left) + var(--r)),
+		arc to var(--left) calc(var(--bottom) - var(--r)) of var(--r) cw,
+		vline to calc(var(--top) + var(--r)),
+		arc to calc(var(--left) + var(--r)) var(--top) of var(--r) cw,
+		close
+	);
+	backdrop-filter: blur(var(--window-frame-blur)) saturate(var(--glass-saturation));
+}
+
+@media screen {
+	.frosted-glass .window.maximized {
+		--maximized-underlap: var(--topbar-height);
+	}
+	/*
+	 * Full screen, the same for every app: once window-frame.ts lifts the actions out of the header,
+	 * the pane goes edge to edge and keeps scrolling under the topbar and the floating actions tab.
+	 */
+	.frosted-glass .window.maximized:has(> .window-actions) {
+		--frame-tab-drop: var(--space-1);
+		--frame-tab-padding-y: var(--space-1);
+		--frame-tab-radius: 9px;
+		/* The tab's row stands in for the header's, so content clears it the way it clears a header. */
+		--frame-tab-row: calc(
+			var(--frame-tab-drop) +
+			2 *
+			var(--frame-tab-padding-y) +
+			var(--button-height-xs)
+		);
+		--frame-clearance: calc(var(--topbar-height) + var(--frame-tab-row));
+
+		> .window-actions {
+			position: absolute;
+			z-index: 2;
+			top: calc(var(--topbar-height) + var(--frame-tab-drop));
+			left: 0;
+			padding: var(--frame-tab-padding-y) var(--space-2) var(--frame-tab-padding-y) var(--space-1);
+			border-radius: 0 var(--frame-tab-radius) var(--frame-tab-radius) 0;
+			--light-color-night: var(--material-window-night);
+			--light-color-day: var(--material-window-day);
+			--frame-sheen: inherit;
+			background-image: var(--frame-sheen), var(--light-gradient);
+			backdrop-filter: blur(var(--window-frame-blur)) saturate(var(--glass-saturation));
+			box-shadow: 0 3px 9px color-mix(in srgb, var(--palette-black) 13.3%, transparent);
+		}
+
+		&::before,
+		&::after,
+		> [data-drag],
+		> [data-resize] {
+			display: none;
+		}
+		/* An app that scrolls an inner element instead of the pane sets --pane-clearance to 0 and
+		   clears the topbar and the tab inside that element. */
+		> .window-content {
+			margin: 0;
+			border-radius: 0;
+			box-shadow: none;
+			padding-block-start: var(--pane-clearance, var(--frame-clearance));
+			scroll-padding-top: var(--pane-clearance, var(--frame-clearance));
+		}
+		@media (forced-colors: active) {
+			> .window-actions {
+				background: Canvas;
+				outline: 1px solid ButtonText;
+			}
+		}
+	}
+}
+.window [data-drag] {
+	display: flex;
+	align-items: center;
+	flex-shrink: 0;
+	cursor: grab;
+	touch-action: none;
+	user-select: none;
+	border-bottom: 1px solid transparent;
+	min-height: var(--window-header-height);
+	padding-inline: var(--window-header-padding);
+	gap: var(--window-header-gap);
+}
+.window [data-drag]:active {
+	cursor: grabbing;
+}
+.window [data-drag]::before {
+	content: "";
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	translate: -50%;
+	width: var(--window-handle-width);
+	height: 2px;
+	border-radius: 1px;
+	background: color-mix(in srgb, var(--line) 52%, transparent);
+	pointer-events: none;
+}
+.window [data-drag] h2 {
+	min-width: 0;
+	margin: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.window header > .app-glyph {
+	margin-inline-start: auto;
+	width: var(--window-icon-size);
+	height: var(--window-icon-size);
+}
+.window[data-hide-window-title] > [data-drag] > :is(h2, .app-glyph) {
+	display: none;
+}
+.frosted-glass .window::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	pointer-events: none;
+	--frame-sheen: inherit;
+	background: var(--frame-sheen);
+	z-index: 0;
+}
+.window-actions {
+	display: flex;
+	flex: none;
+	gap: var(--control-gap);
+}
+.window [data-drag] > .window-actions {
+	/* Keep the title and its icon clear of the centered handle at every width. */
+	flex-basis: calc(50% + var(--window-handle-width) / 2);
+}
+.window-actions .app-glyph {
+	width: var(--control-icon-size);
+	height: var(--control-icon-size);
+}
+.window-actions [data-maximize][aria-pressed="false"] .app-glyph:last-child,
+.window-actions [data-maximize][aria-pressed="true"] .app-glyph:first-child {
+	display: none;
+}
+[data-pointer-focus] .window :is([data-drag], [data-resize]):focus {
+	outline: none;
+}
+.frosted-glass .window [data-resize] {
+	--edge: 6px;
+	--corner: 18px;
+	position: absolute;
+	min-height: 0;
+	padding: 0;
+	border: 0;
+	/* Resize edges are window geometry, not buttons; they keep the inset corner. */
+	border-radius: var(--inset-radius);
+	background: transparent;
+	touch-action: none;
+
+	&[data-resize^="n"] {
+		top: 0;
+	}
+	&[data-resize^="s"] {
+		bottom: 0;
+	}
+	&[data-resize$="w"] {
+		left: 0;
+	}
+	&[data-resize$="e"] {
+		right: 0;
+	}
+
+	&:is([data-resize="n"], [data-resize="s"]) {
+		inset-inline: var(--corner);
+		height: var(--edge);
+		cursor: ns-resize;
+	}
+	&:is([data-resize="w"], [data-resize="e"]) {
+		inset-block: var(--corner);
+		width: var(--edge);
+		cursor: ew-resize;
+	}
+	&:is([data-resize="nw"], [data-resize="ne"], [data-resize="sw"], [data-resize="se"]) {
+		width: var(--corner);
+		height: var(--corner);
+		cursor: nwse-resize;
+	}
+	&:is([data-resize="ne"], [data-resize="sw"]) {
+		cursor: nesw-resize;
+	}
+}
+@media (forced-colors: active) {
+	.frosted-glass .window::before,
+	.frosted-glass .window::after {
+		display: none;
+	}
+}

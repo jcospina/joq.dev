@@ -1,0 +1,21 @@
+---
+import Typography from "./Typography.astro";
+import "./TagList.css";
+
+interface Props {
+	tags: string[];
+	class?: string;
+}
+
+const { tags, class: className } = Astro.props;
+---
+
+<Typography
+	as="ul"
+	variant="xs"
+	family="code"
+	class:list={["tag-list", className]}
+	aria-label="Tags"
+>
+	{tags.map((tag) => <li data-lit-scheme>{tag}</li>)}
+</Typography>

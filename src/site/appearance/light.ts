@@ -14,7 +14,7 @@ function paintPalette(world: HTMLElement, value: number) {
 		world.style.setProperty(`--${key}`, color);
 	}
 	world.style.setProperty("--light-progress", String(value / 100));
-	world.dispatchEvent(new CustomEvent("illuminationchange"));
+	world.dispatchEvent(new Event("illuminationchange"));
 }
 
 function bindRestore(signal: AbortSignal, restore: (value: number) => void) {

@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
+import { setTheme } from "./light";
 
-const articlePath = "/blog/reading-the-moon/";
+const articlePath = "/blog/the-craft-still-lives/";
 const reader = (page: Page) => page.locator(".window-article:not([inert])");
 test("the cover ships with the site title face and its byline inside the article", async ({
 	browser,
@@ -109,13 +110,11 @@ test("opening and closing a published article brings the reader back to the Blog
 }) => {
 	await page.goto("/");
 	await page.locator('.desktop-dock [data-open="/blog/"]').click();
-	const listing = page.getByRole("link", { name: "Reading the Moon in shadow" });
+	const listing = page.getByRole("link", { name: "The Craft Still Lives" });
 	await expect(listing.locator("img")).toBeVisible();
 	await listing.click();
 	await expect(page).toHaveURL(articlePath);
-	await expect(reader(page).getByRole("heading", { level: 1 })).toHaveText(
-		"Reading the Moon in shadow",
-	);
+	await expect(reader(page).getByRole("heading", { level: 1 })).toHaveText("The Craft Still Lives");
 	await reader(page).locator(".window-actions [data-close]").click();
 	await expect(page).toHaveURL("/blog/");
 	await expect(listing).toBeVisible();
@@ -126,7 +125,7 @@ test("the focused app owns the single topbar across focus and maximize", async (
 	const sample = reader(page);
 	const bar = page.locator(".world-bar");
 	await expect(bar.locator("[data-app-slot]")).toHaveAccessibleName(
-		"Reading the Moon in shadow controls",
+		"The Craft Still Lives controls",
 	);
 	await bar.getByRole("button", { name: "Sage tone" }).click();
 	await expect(sample).toHaveAttribute("data-tone", "sage");
@@ -143,7 +142,7 @@ test("the focused app owns the single topbar across focus and maximize", async (
 	);
 	await expect(bar.locator(".page-commands")).toHaveCount(0);
 	await expect(bar.locator("[data-app-slot]")).toBeEmpty();
-	await page.getByRole("link", { name: "Reading the Moon in shadow" }).click();
+	await page.getByRole("link", { name: "The Craft Still Lives" }).click();
 	await expect(bar.locator(".page-commands")).toHaveCount(1);
 	await expect(sample).toHaveAttribute("data-tone", "sage");
 	await restore.click();
@@ -316,17 +315,19 @@ test("the contents rail tracks clicks and scrolling in both themes", async ({ pa
 	await headings.nth(1).evaluate((el) => el.scrollIntoView({ block: "start" }));
 	await expect(active).toHaveText("Borrow a familiar shape");
 	await expect(nav).toBeInViewport();
-	await page.locator("#daylight").fill("100");
+	await setTheme(page, "night");
 	await expect(active).toBeVisible();
-	const contents = sample.locator(".article-meta > [data-contents]");
+	// On a cover the corner holds Contents just before Aa, a pair of icon buttons 8px apart.
+	const contents = sample.locator(".reader-corner [data-contents]");
 	for (const width of [1024, 769, 768, 390, 320]) {
 		await page.setViewportSize({ width, height: 820 });
 		await expect(contents).toBeVisible();
-		const rightEdge = (el: Element) => el.getBoundingClientRect().right;
 		const settings = sample.getByRole("button", { name: "Reading settings" });
+		const left = (el: Element) => el.getBoundingClientRect().left;
+		const right = (el: Element) => el.getBoundingClientRect().right;
 		await expect
-			.poll(async () => (await contents.evaluate(rightEdge)) - (await settings.evaluate(rightEdge)))
-			.toBe(0);
+			.poll(async () => (await settings.evaluate(left)) - (await contents.evaluate(right)))
+			.toBe(8);
 	}
 	await sample.getByRole("button", { name: "Contents" }).click();
 	await expect(links.last()).toBeVisible();
@@ -346,7 +347,7 @@ test("native scrollbar keeps the glass track clear when the reader goes dark", a
 	expect(await scroll.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
 	await expect(scroll).toHaveCSS("color-scheme", "light");
 	const daylightColors = await scroll.evaluate((el) => getComputedStyle(el).scrollbarColor);
-	await page.locator('[data-light-to="100"]').click();
+	await setTheme(page, "night");
 	await expect(scroll).toHaveCSS("color-scheme", "dark");
 	const edge = await scroll.evaluate((el) => {
 		const rect = el.getBoundingClientRect();

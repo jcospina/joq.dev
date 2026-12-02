@@ -1,18 +1,14 @@
 import { type DesktopState, type Rect, readRect, readSnapshot, reduce } from "../../lib/desktop";
 
+import { isRecord } from "../objects";
 import { readPreference, writePreference } from "../preferences";
 
 export const layoutKey = "joq-desktop-windows-v1";
+export const fullScreenParam = "full";
 
 function savedPositions(saved: unknown, hasPath: (path: string) => boolean) {
 	const positions = new Map<string, Rect>();
-	if (
-		saved &&
-		typeof saved === "object" &&
-		"positions" in saved &&
-		saved.positions &&
-		typeof saved.positions === "object"
-	) {
+	if (isRecord(saved) && isRecord(saved.positions)) {
 		for (const [path, value] of Object.entries(saved.positions)) {
 			const rect = readRect(value);
 			if (rect && hasPath(path)) {

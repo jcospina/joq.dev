@@ -1,22 +1,13 @@
 /**
- * GLSL for the rounded glass rim. The geometry covers only the rim band (rim-gl.ts), and
- * pixels inside it but past the rim are discarded, so a draw touches a thin ring of pixels.
+ * GLSL for the rounded glass rim. The geometry covers only the rim band (rim-gl.ts) and discards
+ * pixels past the rim, so a draw touches a thin ring.
  *
- * Optics, per rim pixel (x = 0 at the outer edge, 1 where the flat face begins):
- * a straight-down view ray meets the convex shoulder (height h(x)), bends toward the plate's
- * centre entering glass (n = 1.5), bends again leaving the flat underside and crosses the
- * air gap to the desktop. The inward offset grows toward the edge, so a floating pane shows a
- * squeezed, mirrored strip of what lies under its face. Red, green and blue bend slightly
- * differently (dispersion).
- *
- * Seen through the rim, the desktop grows blurrier from the polished outer edge inward until it
- * matches the frosted face's blur, saturation and tint where the rim ends, and the lens fades
- * out there, so the browser's own frost (which blurs the real backdrop) takes over without a
- * seam. The lens knows only the wallpaper, so wherever the rim would show a window lying
- * beneath, it turns transparent and the real backdrop shows through instead. The rim also takes
- * its tint (day or night, easing into the face's) and four
- * inset-shadow layers of light, composited exactly as CSS paints inset box-shadows: a layer
- * with offset o, blur b and spread s covers Φ(−(d + o·n − s) / (b / 2)) at inward distance d.
+ * Optics, per rim pixel (x = 0 at the outer edge, 1 where the flat face begins): a straight-down ray
+ * bends into the convex shoulder (n = 1.5), out of the flat underside and across the air gap, so the
+ * rim shows a squeezed, mirrored strip of the desktop, each channel bending slightly differently.
+ * Blur grows inward to match the face, where the lens fades into the browser's frost, and the lens
+ * turns transparent over a window beneath. Light layers composite like CSS inset box-shadows:
+ * offset o, blur b and spread s cover Φ(−(d + o·n − s) / (b / 2)) at inward distance d.
  */
 export const vertexShader = `#version 300 es
 in vec2 corner;         // CSS px within the surface
@@ -272,11 +263,11 @@ void main() {
 	} else {
 		c = desktop(toDesktop(g), sigma);
 	}
-	// The rim's tint eases into the face's while the lens fades out, so the browser's face
-	// (same blur, same tint) shows through and nothing doubles or steps. Over a window beneath,
-	// the lens steps aside too and the real backdrop shows.
-	bool night = distance(toDesktop(p), vec2(origin)) <= nightRadius;
-	vec4 tint = mix(night ? tintNight : tintDay, night ? faceTintNight : faceTintDay, smoothstep(0.0, 1.0, x));
+	// The terminator, smoothed over one device pixel like the CSS light field's (--light-edge).
+	float night = clamp(0.5 - (distance(toDesktop(p), vec2(origin)) - nightRadius) * density, 0.0, 1.0);
+	// The tint eases into the face's as the lens fades, so the browser's face shows through without
+	// doubling; over a window beneath, the lens steps aside and the real backdrop shows.
+	vec4 tint = mix(mix(tintDay, tintNight, night), mix(faceTintDay, faceTintNight, night), smoothstep(0.0, 1.0, x));
 	float lens = clarity(x) * (1.0 - beneath(toDesktop(g), sigma)) * cut;
 	vec4 rimColor = over(vec4(c, 1.0), tint.rgb, tint.a) * lens;
 	for (int i = 3; i >= 0; i--) {

@@ -1,9 +1,11 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Open+Sans:ital,wght@0,400..700;1,400..700&family=Sora:wght@400..700&display=swap");
-
 :root {
-	--font-title: "Sora", system-ui, sans-serif;
-	--font-body: "Open Sans", system-ui, sans-serif;
-	--font-code: "DM Mono", ui-monospace, monospace;
+	/* Fonts.astro defines each family's stack: the self-hosted font, its metric-matched
+	   fallback, then system fonts (see the fonts list in astro.config.mjs). */
+	--font-title: var(--font-sora);
+	--font-body: var(--font-open-sans);
+	--font-code: var(--font-dm-mono);
+	/* Handwriting is for signatures and captions only, never for facts or links. */
+	--font-hand: var(--font-caveat);
 	--font-weight-regular: 400;
 	--font-weight-medium: 500;
 	--font-weight-semibold: 600;
@@ -102,6 +104,9 @@
 }
 [data-typography-family="code"] {
 	font-family: var(--font-code);
+}
+[data-typography-family="hand"] {
+	font-family: var(--font-hand);
 }
 
 [data-typography-weight="regular"] {

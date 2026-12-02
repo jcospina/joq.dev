@@ -1,46 +1,5 @@
 import { fragmentShader, vertexShader } from "./rim-shader";
-
-/** Values one draw needs. Lengths are CSS px. */
-export interface RimDraw {
-	size: [number, number];
-	density: number;
-	box: [number, number, number, number];
-	radius: number;
-	bottomOnly: boolean;
-	/** The content pane cut out of a window frame: x, y, width, height (zero when none). */
-	hole: [number, number, number, number];
-	holeRadius: number;
-	rim: [number, number, number, number];
-	softProfile: boolean;
-	dispersion: number;
-	reach: number;
-	world: [number, number];
-	wallpaperFx: [number, number, number];
-	origin: number;
-	stops: [number, number, number, number];
-	ground: number[];
-	ghosts: number[];
-	ghostRadii: number[];
-	tintDay: number[];
-	tintNight: number[];
-	faceTintDay: number[];
-	faceTintNight: number[];
-	nightRadius: number;
-	layerShapes: number[];
-	layerColors: number[];
-	faceBlur: number;
-	saturation: number;
-	texelScale: number;
-	/** Blur of the two pre-blurred wallpaper copies (0 when there are none). */
-	frostSigmas: [number, number];
-}
-
-/** Pre-blurred copies of the wallpaper for deep frost, with the blur each one holds. */
-export interface Frost {
-	a: HTMLCanvasElement;
-	b: HTMLCanvasElement;
-	sigmas: [number, number];
-}
+import type { Frost, RimDraw } from "./types";
 
 type Setter = (gl: WebGL2RenderingContext, at: WebGLUniformLocation, value: RimDraw) => void;
 type Vector = keyof {

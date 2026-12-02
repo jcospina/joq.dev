@@ -56,11 +56,23 @@
 	--scrollbar-ink: light-dark(var(--paper-day-ink), var(--paper-night-ink));
 }
 
-/* Scroll areas inherit the local ink. Glass remains visible through the native hover track. */
+/* Scroll areas inherit the local ink. Glass remains visible through the clear track. */
 @media (forced-colors: none) {
 	:root,
-	[data-lit-scheme] {
+	[data-lit-scheme],
+	[data-scrollbar-shown] {
 		scrollbar-color: color-mix(in srgb, var(--scrollbar-ink) 46%, transparent) transparent;
+	}
+
+	/*
+	 * Classic bars rest clear like overlay bars; scrollbars.ts shows a thumb while its area scrolls or
+	 * its bar is hovered. Only the colour changes, so the reserved gutter never shifts layout.
+	 */
+	html[data-scrollbars="auto"] {
+		&:not([data-scrollbar-shown]),
+		& :not([data-scrollbar-shown]) {
+			scrollbar-color: transparent transparent;
+		}
 	}
 }
 

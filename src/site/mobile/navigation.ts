@@ -46,7 +46,8 @@ export function mountMobileNavigation(
 	registry: ReadonlyMap<string, AppDefinition>,
 	updateMetadata: (app: AppDefinition) => void,
 ) {
-	const nav = query(".mobile-nav");
+	// The bar and the phone menu both list pages; each marks the current one.
+	const lists = [query(".mobile-nav"), query("#mobile-menu")];
 	const load = createHTMLLoader(document);
 	const wallpaper = document.querySelector<HTMLCanvasElement>("[data-default-wallpaper]");
 	const initial = registry.get(area.dataset.initialPath ?? "");
@@ -71,7 +72,9 @@ export function mountMobileNavigation(
 		delete area.dataset.desktopOnly;
 		area.dataset.initialPath = app.path;
 		dispose = mountApp(next, app);
-		markCurrentPage(nav, app);
+		for (const list of lists) {
+			markCurrentPage(list, app);
+		}
 		updateMetadata(app);
 		area.focus({ preventScroll: true });
 		restoreScroll(url, scrollTop);

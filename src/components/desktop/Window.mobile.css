@@ -1,0 +1,25 @@
+/* On the mobile shell a window is the page: no frame, no geometry, the pane runs edge to edge. */
+html[data-live-site] {
+	.window::before,
+	.window::after {
+		display: none;
+	}
+	#desktop .window {
+		position: relative;
+		inset: auto;
+		width: 100%;
+		height: auto;
+		min-height: 0;
+		margin: 0;
+		border: 0;
+		border-radius: 0;
+		box-shadow: none;
+	}
+	#desktop .window-content {
+		min-height: calc(100dvh - var(--mobile-bar-height));
+		margin: 0;
+		overflow: visible;
+		border-radius: 0;
+		box-shadow: none;
+	}
+}

@@ -1,4 +1,4 @@
-import { type Biome, biomes, grade, type Light } from "./climate";
+import { type Biome, biomes, grade, type TimeOfDay } from "./climate";
 import { composeShore, roadNames, roadTile, shoreLayers, shoreNames } from "./connections";
 import {
 	type Building,
@@ -22,13 +22,13 @@ export function groundShift(biome: Biome, material: "grass" | "water") {
 	return color.map((value, i) => value - (base[i] ?? 0));
 }
 
-export function grassSet(biome: Biome, light: Light) {
+export function grassSet(biome: Biome, light: TimeOfDay) {
 	return materials.grass.map((_, i) =>
 		grade(createTile("grass", i, TILE), light, groundShift(biome, "grass")),
 	);
 }
 
-export function makeKit(biome: Biome, light: Light) {
+export function makeKit(biome: Biome, light: TimeOfDay) {
 	const raw = namedSet(materials, (material: Material) =>
 		materials[material].map((_, i) => createTile(material, i, TILE)),
 	);

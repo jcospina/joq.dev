@@ -81,7 +81,7 @@ test("the labeled desktop dock uses 32px targets and the reader’s selection ri
 	const ring = await blog
 		.locator("[data-choice-face]")
 		.evaluate((el) => getComputedStyle(el).boxShadow);
-	await page.getByRole("link", { name: "Reading the Moon in shadow" }).click();
+	await page.getByRole("link", { name: "The Craft Still Lives" }).click();
 	const paper = page.getByRole("button", { name: "Paper tone" });
 	await expect(paper).toHaveCSS("height", "32px");
 	await expect(paper.locator("[data-choice-face]")).toHaveCSS("box-shadow", ring);
@@ -96,7 +96,7 @@ test("the labeled desktop dock uses 32px targets and the reader’s selection ri
 
 test("the reader ring starts at the previous option's position and width", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "no-preference" });
-	await page.goto("/blog/reading-the-moon/");
+	await page.goto("/blog/the-craft-still-lives/");
 	const group = page.getByRole("toolbar", { name: "Paper tone" });
 	await expect(group.getByRole("button", { name: "Paper tone" })).toHaveAttribute(
 		"aria-pressed",
@@ -193,7 +193,7 @@ test("Soft track keeps app labels visible while the reader’s rounded ring slid
 	page,
 }) => {
 	await page.emulateMedia({ reducedMotion: "no-preference" });
-	await page.goto("/blog/reading-the-moon/");
+	await page.goto("/blog/the-craft-still-lives/");
 	const dock = page.getByRole("navigation", { name: "Dock" });
 	const blog = dock.locator('[data-app="blog"]');
 	await expect(blog).toHaveAttribute("aria-current", "true");
@@ -239,6 +239,6 @@ test("Soft track keeps app labels visible while the reader’s rounded ring slid
 	await expect(labels).toHaveText(appNames);
 	await page.keyboard.press("F6");
 	await expect(blog).toHaveAttribute("aria-current", "true");
-	await expect(blog).toHaveAccessibleDescription(/Reading the Moon in shadow/);
+	await expect(blog).toHaveAccessibleDescription(/The Craft Still Lives/);
 	await expect(dock.locator("[data-choice-label]:visible")).toHaveCount(3);
 });

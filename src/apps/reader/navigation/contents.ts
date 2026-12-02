@@ -7,29 +7,37 @@ export interface ReadingPosition {
 	fraction: number;
 }
 
-function readingPosition(
-	scroll: HTMLElement,
-	body: HTMLElement,
-	headings: HTMLElement[],
-): ReadingPosition {
-	const page = getComputedStyle(scroll).overflowY === "visible";
-	const viewport = page ? innerHeight : scroll.clientHeight;
-	const origin = page ? 0 : scroll.getBoundingClientRect().top;
-	const bottom = page
-		? document.documentElement.scrollHeight - window.scrollY
-		: scroll.scrollHeight - scroll.scrollTop;
-	const advance = Math.max(0, viewport * 2 - bottom) / Math.max(1, viewport);
-	const scroller = page ? document.documentElement : scroll;
-	const padding = parseFloat(getComputedStyle(scroller).scrollPaddingTop) || 0;
-	const margin = headings[0] ? parseFloat(getComputedStyle(headings[0]).scrollMarginTop) : 0;
-	// Use the same reading edge as a heading link, allowing for subpixel scroll rounding.
-	const inset = padding + margin + 1;
-	const line = origin + inset + (viewport - inset) * Math.min(1, advance);
-	const index = headings.findLastIndex((heading) => heading.getBoundingClientRect().top <= line);
-	const start = (headings[index] ?? body).getBoundingClientRect().top;
-	const end =
-		headings[index + 1]?.getBoundingClientRect().top ?? body.getBoundingClientRect().bottom;
-	const fraction = Math.min(1, Math.max(0, (line - start) / Math.max(1, end - start)));
+declare global {
+	interface HTMLElementEventMap {
+		"reader-position": CustomEvent<ReadingPosition>;
+	}
+}
+
+interface Sections {
+	inset: number;
+	starts: number[];
+	end: number;
+}
+
+interface Scrolled {
+	top: number;
+	viewport: number;
+	height: number;
+}
+
+// Near the end the line slides to the viewport's bottom so the last sections can finish.
+function readingLine(inset: number, { top, viewport, height }: Scrolled) {
+	const advance = Math.max(0, viewport * 2 - (height - top)) / Math.max(1, viewport);
+	return top + inset + (viewport - inset) * Math.min(1, advance);
+}
+
+// Index -1 is the untitled opening. It fills from where the line rests at the top of the article.
+export function readingPosition({ inset, starts, end }: Sections, scrolled: Scrolled) {
+	const line = readingLine(inset, scrolled);
+	const index = starts.findLastIndex((start) => start <= line);
+	const from = starts[index] ?? readingLine(inset, { ...scrolled, top: 0 });
+	const to = starts[index + 1] ?? end;
+	const fraction = Math.min(1, Math.max(0, (line - from) / Math.max(1, to - from)));
 	return { index, fraction };
 }
 
@@ -47,36 +55,65 @@ function trackSection(
 	for (const heading of headings) {
 		heading.tabIndex = -1;
 	}
+	let page = false;
+	let sections: Sections | undefined;
+	let painted: ReadingPosition | undefined;
 	let frame = 0;
+	// Positions live in scroll space, so scrolling never measures layout. The open motion scales the
+	// pane, hence the scale.
+	function measure(): Sections {
+		page = getComputedStyle(scroll).overflowY === "visible";
+		const box = scroll.getBoundingClientRect();
+		const scale = page ? 1 : box.height / scroll.offsetHeight || 1;
+		const origin = page ? -scrollY : box.top - scroll.scrollTop * scale;
+		const y = (edge: number) => (edge - origin) / scale;
+		const scroller = page ? document.documentElement : scroll;
+		const padding = parseFloat(getComputedStyle(scroller).scrollPaddingTop) || 0;
+		const margin = headings[0] ? parseFloat(getComputedStyle(headings[0]).scrollMarginTop) : 0;
+		return {
+			// The same reading edge as a heading link, allowing for subpixel scroll rounding.
+			inset: padding + margin + 1,
+			starts: headings.map((heading) => y(heading.getBoundingClientRect().top)),
+			end: y(body.getBoundingClientRect().bottom),
+		};
+	}
+	function scrolled(): Scrolled {
+		return page
+			? { top: scrollY, viewport: innerHeight, height: document.documentElement.scrollHeight }
+			: { top: scroll.scrollTop, viewport: scroll.clientHeight, height: scroll.scrollHeight };
+	}
 	function paint() {
 		frame = 0;
-		const position = readingPosition(scroll, body, headings);
-		for (const [index, link] of links.entries()) {
-			if (index === position.index) {
-				link.setAttribute("aria-current", "location");
-			} else {
-				link.removeAttribute("aria-current");
-			}
+		sections ??= measure();
+		const position = readingPosition(sections, scrolled());
+		if (position.index === painted?.index && position.fraction === painted.fraction) {
+			return;
 		}
-		if (scroll.hasAttribute("data-measure-sections")) {
-			scroll.dispatchEvent(new CustomEvent("reader-position", { detail: position }));
+		if (position.index !== painted?.index) {
+			links[painted?.index ?? -1]?.removeAttribute("aria-current");
+			links[position.index]?.setAttribute("aria-current", "location");
 		}
+		painted = position;
+		scroll.dispatchEvent(new CustomEvent("reader-position", { detail: position }));
 	}
 	const schedule = () => {
-		if (!frame) {
-			frame = requestAnimationFrame(paint);
-		}
+		frame ||= requestAnimationFrame(paint);
+	};
+	const remeasure = () => {
+		sections = undefined;
+		schedule();
 	};
 	window.addEventListener("scroll", schedule, { passive: true, signal });
 	scroll.addEventListener("scroll", schedule, { passive: true, signal });
-	const resize = new ResizeObserver(schedule);
-	resize.observe(body);
+	const resize = new ResizeObserver(remeasure);
+	resize.observe(query(".article-document", scroll));
 	resize.observe(scroll);
 	signal.addEventListener("abort", () => {
 		resize.disconnect();
 		cancelAnimationFrame(frame);
+		links[painted?.index ?? -1]?.removeAttribute("aria-current");
 	});
-	return schedule;
+	return remeasure;
 }
 
 export function bindContents(reader: HTMLElement, signal: AbortSignal) {

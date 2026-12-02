@@ -32,6 +32,28 @@ For behavior that changes with layout, read the inherited `--app-layout` value o
 
 ---
 
+## Shell styles
+
+Every page carries both shells, and a visitor's first paint should wait only for the shell it uses. CSS that only one shell needs lives in a file named `*.desktop.css` or `*.mobile.css`, next to the component it styles, and is imported only by its shell sheet: `src/styles/shells/desktop.css` or `src/styles/shells/mobile.css`. `DesktopLayout.astro` links each sheet with its shell's media (`desktopShellMedia` and `mobileShellMedia` in `src/site/viewport.ts`) after the shared stylesheets, so the other shell's sheet downloads without blocking. The links sit at the start of `<body>`, where Gecko and WebKit would paint past them, so a classic inline script (`data-shell-gate`) follows them: it holds parsing until the visitor's own sheet loads, as Chromium does by itself. Write shell rules without the breakpoint, since the link carries it. No other stylesheet may use `@media` on the 1024px shell breakpoint. App views stay shell-agnostic and use `@container app`.
+
+Styles that only load with a feature (such as the lab panel) are imported with `?url` and linked by that feature's script, so they never reach every page. `npm run lint` enforces the shell rules with `scripts/check-shell-styles.mjs`, and `scripts/check-desktop.mjs` verifies the built pages.
+
+---
+
+## Comments
+
+Comment only what the code cannot say on its own: why it takes a non-obvious path, a browser quirk it works around, a constraint that lives in another file. Do not narrate what a line does, restate a name, or comment for the sake of it. A long comment lowers quality rather than raising it.
+
+`npm run lint` enforces a budget with `scripts/check-comment-budget.mjs`: 10 lines atop a file, 2 above a function or anything else, and 1 above each property of an interface or object type. Blank comment lines count. Bare delimiters (`/**`, `*/`) and tool pragmas (`biome-ignore`, `@ts-expect-error`) are free. The agent edit hook and the pre-commit run the same check. When a comment runs over, cut it to what a reader needs. Do not split it to get under the count. Module notes that need more room belong in the file header.
+
+---
+
+## Articles
+
+Start an article with `npm run new:article "Title"`, which creates a draft in `src/content/articles/` without a `published` date. Drafts never leave the author's machine: the pre-commit refuses any staged article that is not `draft: false`. When a commit is refused for that, unstage the article with `git restore --staged <file>` and commit the rest. Never set `draft: false` yourself, since only the author publishes. When an article is committed with `draft: false` and no date, the pre-commit stamps today's date into it. `scripts/check-articles.mjs` does both, and `npm run lint` fails if a tracked article is a draft or has no date.
+
+---
+
 ## Approach to implementation
 
 - Spawn one subagent to get context on the codebase and places where changes are required.

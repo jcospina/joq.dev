@@ -28,6 +28,17 @@
 	--inset-rest: 0.65px;
 	--inset-hover: 2.2px;
 	--inset-press: 3.75px;
+	/* A clear glass lens resting on a selection: it brightens whatever it covers. */
+	--lens-tint: color-mix(in srgb, var(--palette-white) 8%, transparent);
+	--lens-edge:
+		inset 0 0 0 1px
+		light-dark(
+			color-mix(in srgb, var(--glint-day) 70%, transparent),
+			color-mix(in srgb, var(--glint-night) 34%, transparent)
+		),
+		inset 0 -2px 3px color-mix(in srgb, var(--palette-white) 22%, transparent),
+		0 1px 3px color-mix(in srgb, var(--palette-navy-950) 28%, transparent);
+	--lens-filter: brightness(1.12) saturate(1.3);
 	--material-window-day: color-mix(
 		in srgb,
 		var(--glass-day-tint) var(--glass-day-opacity),
@@ -74,5 +85,6 @@
 		--glass-blur: 0px;
 		--field-frost: none;
 		--field-alpha: 100%;
+		--lens-filter: none;
 	}
 }

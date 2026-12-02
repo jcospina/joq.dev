@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { expect, type Page, test } from "@playwright/test";
-
 import { charts, inkChannels } from "../../src/apps/wallpaper/studio/controls";
+import { paintLight, setTheme } from "./light";
 import { selectAnotherPalette } from "./palette";
 
 const art = async (page: Page) =>
@@ -89,7 +89,7 @@ test("every chart pair and the ink table change the shared composition", async (
 	const beforePalette = await art(page);
 	await selectAnotherPalette(win);
 	await expect.poll(() => art(page)).not.toBe(beforePalette);
-	await page.locator("#daylight").fill("43");
+	await paintLight(page, 43);
 	const download = page.waitForEvent("download");
 	await win.locator("[data-save]").click();
 	const file = await download;
@@ -135,7 +135,7 @@ test("chart grounds and ink glass follow desktop lighting and the active inks", 
 	const originalWash = await wash();
 	await selectAnotherPalette(win);
 	await expect.poll(wash).not.toBe(originalWash);
-	await page.locator("#daylight").fill("100");
+	await setTheme(page, "night");
 	await expect(map).toHaveCSS("color-scheme", "dark");
 	await expect(tray).toHaveCSS("color-scheme", "dark");
 	await expect(tray).toHaveCSS("backdrop-filter", /blur\(/);
@@ -154,7 +154,8 @@ test("chart grounds and ink glass follow desktop lighting and the active inks", 
 
 test("PNG exports follow changes to each desktop twilight setting", async ({ page }) => {
 	await page.goto(studioRoute);
-	await page.locator("#daylight").fill("43");
+	await expect(page.locator(".window-wallpaper")).toHaveAttribute("data-client-state", "ready");
+	await paintLight(page, 43);
 	const world = page.locator(".world");
 	const gradient = () => world.evaluate((el) => getComputedStyle(el).backgroundImage);
 	const exportPng = async () => {
@@ -198,7 +199,7 @@ test("pouring each ink increases its displayed share and matching mixture bar", 
 test("switching from Reader to Studio and back hands commands to the active window", async ({
 	page,
 }) => {
-	await page.goto("/blog/reading-the-moon/");
+	await page.goto("/blog/the-craft-still-lives/");
 	const toolbar = page.locator("[data-app-slot]");
 	const sage = toolbar.getByRole("button", { name: "Sage tone" });
 	await sage.click();

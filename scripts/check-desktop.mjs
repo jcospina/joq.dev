@@ -34,12 +34,68 @@ for (const url of urls) {
 	);
 	javascriptBytes = Math.max(javascriptBytes, bytes);
 	if (url.pathname === "/") {
-		assert.ok(Buffer.byteLength(html) < 24576, "Home HTML exceeds 24 KiB");
+		assert.ok(Buffer.byteLength(html) < 32768, "Home HTML exceeds 32 KiB");
 	}
 }
 const notFound = new JSDOM(readFileSync("dist/404.html", "utf8")).window.document;
 assert.ok(notFound.querySelector('[data-window] [data-code="404"]'), "Missing static 404 status");
 assert.ok(notFound.querySelector("[data-window] h1")?.textContent.trim(), "Missing 404 heading");
+// Shell styles (AGENTS.md): each page links each shell's sheet once, with its media and after the
+// shared sheets, and no sheet that blocks both shells carries the shell breakpoint.
+const shellMedia = {
+	desktop: "not screen and (width <= 1024px)",
+	mobile: "screen and (width <= 1024px)",
+};
+const pages = readdirSync("dist", { recursive: true }).filter((file) => file.endsWith(".html"));
+let shellPages = 0;
+for (const page of pages) {
+	const doc = new JSDOM(readFileSync(`dist/${page}`, "utf8")).window.document;
+	const links = [...doc.querySelectorAll('link[rel="stylesheet"]')];
+	const shared = links.filter((link) => !link.media);
+	for (const link of shared) {
+		const css = readFileSync(`dist${link.getAttribute("href")}`, "utf8");
+		assert.doesNotMatch(
+			css,
+			/@media[^{]*\b102[45]px\b/,
+			`${page}: ${link.getAttribute("href")} blocks both shells but targets the shell breakpoint`,
+		);
+	}
+	if (!doc.querySelector("#experience")) {
+		continue;
+	}
+	shellPages += 1;
+	for (const [shell, media] of Object.entries(shellMedia)) {
+		const sheets = links.filter((link) => link.media === media);
+		assert.equal(sheets.length, 1, `${page}: link the ${shell} shell sheet once, with ${media}`);
+		assert.ok(
+			shared.every((link) => links.indexOf(link) < links.indexOf(sheets[0])),
+			`${page}: the ${shell} shell sheet must follow every shared stylesheet`,
+		);
+	}
+	// The gate after the shell sheets holds the page in every engine until the visitor's sheet loads.
+	const gate = doc.querySelector("script[data-shell-gate]");
+	assert.ok(
+		gate && !gate.src && gate.textContent.trim() && !gate.type,
+		`${page}: a non-empty classic inline script must follow the shell sheets`,
+	);
+	assert.ok(
+		links.every(
+			(link) =>
+				link.compareDocumentPosition(gate) & doc.defaultView.Node.DOCUMENT_POSITION_FOLLOWING,
+		),
+		`${page}: the shell gate must follow every stylesheet`,
+	);
+	assert.ok(
+		[...doc.body.querySelectorAll("main, section, [data-window]")].every(
+			(node) =>
+				gate.compareDocumentPosition(node) & doc.defaultView.Node.DOCUMENT_POSITION_FOLLOWING,
+		),
+		`${page}: the shell gate must come before the page content`,
+	);
+}
+console.log(
+	`Verified shell styles on ${shellPages} desktop pages and ${pages.length} built pages.`,
+);
 const allJavascriptBytes = readdirSync("dist/_astro")
 	.filter((file) => file.endsWith(".js"))
 	.reduce((sum, file) => sum + gzipSync(readFileSync(`dist/_astro/${file}`)).length, 0);

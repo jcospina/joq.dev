@@ -1,10 +1,7 @@
+import type { Point } from "../../../site/geometry";
 import type { Wallpaper } from "../../../site/wallpaper/live";
 import { type Chart, limits, type Pair } from "../studio/controls";
 
-export interface Point {
-	x: number;
-	y: number;
-}
 export interface ChartView extends Wallpaper {
 	chart: Chart;
 	pair: Pair;

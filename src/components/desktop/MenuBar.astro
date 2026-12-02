@@ -1,46 +1,9 @@
 ---
-import "./MenuBar.css";
+import ThemeSwitch from "../controls/ThemeSwitch.astro";
 import Typography from "../Typography.astro";
-import Icon from "./Icon.astro";
 ---
 
-<fieldset
-	class="light-console"
-	data-shell-only="desktop"
->
-	<legend class="sr-only">Appearance</legend>
-	<button
-		type="button"
-		data-light-to="0"
-		aria-label="Switch to light mode"
-		title="Light mode"
-	>
-		<Icon name="sun-fill" />
-	</button>
-	<input
-		id="daylight"
-		data-lit-scheme
-		type="range"
-		min="0"
-		max="100"
-		step="0.1"
-		value="0"
-		aria-label="Light to dark appearance"
-	>
-	<button
-		type="button"
-		data-light-to="100"
-		aria-label="Switch to dark mode"
-		title="Dark mode"
-	>
-		<Icon name="moon-fill" />
-	</button>
-	<output
-		for="daylight"
-		class="sr-only"
-		data-light-label
-	></output>
-</fieldset>
+<ThemeSwitch hideLabel />
 <Typography
 	as="time"
 	variant="xs"

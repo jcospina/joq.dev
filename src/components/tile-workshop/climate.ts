@@ -49,9 +49,9 @@ export const lights = {
 	night: "Night",
 } as const;
 export type Biome = keyof typeof biomes;
-export type Light = keyof typeof lights;
+export type TimeOfDay = keyof typeof lights;
 export const biomeKeys = Object.keys(biomes) as Biome[];
-export const lightKeys = Object.keys(lights) as Light[];
+export const lightKeys = Object.keys(lights) as TimeOfDay[];
 
 const lighting = {
 	sunrise: [
@@ -73,7 +73,7 @@ const lighting = {
 } as const;
 
 // Apply a palette change only when the kit changes. Preserve every sprite's alpha and pixel positions.
-export function grade(source: HTMLCanvasElement, light: Light, shift: readonly number[] = []) {
+export function grade(source: HTMLCanvasElement, light: TimeOfDay, shift: readonly number[] = []) {
 	const result = surface(source.width);
 	result.height = source.height;
 	const ctx = result.getContext("2d");

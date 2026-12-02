@@ -1,7 +1,7 @@
-import type { AppDefinition } from "../core/registry";
+import type { DesktopApp } from "../core/registry";
 import { query } from "./dom";
 
-export function cloneWindow(template: HTMLTemplateElement | undefined, app: AppDefinition) {
+export function cloneWindow(template: HTMLTemplateElement | undefined, app: DesktopApp) {
 	const node = template?.content.firstElementChild?.cloneNode(true);
 	if (!(node instanceof HTMLElement)) {
 		return;
@@ -27,7 +27,7 @@ export function cloneWindow(template: HTMLTemplateElement | undefined, app: AppD
 // Keep keyboard-accessible retry and ordinary document navigation available on failure.
 export function failedWindow(
 	document: Document,
-	app: AppDefinition,
+	app: DesktopApp,
 	retryLoad: () => void,
 	template?: HTMLTemplateElement,
 ) {
@@ -38,7 +38,7 @@ export function failedWindow(
 	return node;
 }
 
-function defaultFailure(document: Document, app: AppDefinition) {
+function defaultFailure(document: Document, app: DesktopApp) {
 	const node = document.createElement("section");
 	node.dataset.window = "";
 	node.className = "window";

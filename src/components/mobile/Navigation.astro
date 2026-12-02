@@ -1,10 +1,11 @@
 ---
-import "./Navigation.css";
-import { apps } from "../../apps/catalog";
 import type { AppDefinition } from "../../apps/types";
 import { currentLink } from "../../site/mobile/current-link";
+import Button from "../controls/Button.astro";
 import Icon from "../desktop/Icon.astro";
 import Typography from "../Typography.astro";
+import MenuGlyph from "./MenuGlyph.astro";
+import { inMenu, mobilePages } from "./pages";
 
 interface Props {
 	app: AppDefinition;
@@ -17,24 +18,33 @@ const { app } = Astro.props;
 	data-shell-only="mobile"
 	aria-label="Primary navigation"
 >
-	{apps
-		.filter((item) => item.launcher && !item.desktopOnly)
-		.map((item) => (
-			<Typography
-				as="a"
-				variant="md"
-				weight="semibold"
-				href={item.path}
-				aria-current={currentLink(app, item.path)}
-			>
-				{item.title}
-			</Typography>
-		))}
+	{mobilePages.map((item) => (
+		<Typography
+			as="a"
+			variant="md"
+			weight="semibold"
+			href={item.path}
+			aria-current={currentLink(app, item.path)}
+			data-menu-page={inMenu(item) || undefined}
+		>
+			{item.title}
+		</Typography>
+	))}
 </nav>
+<Button
+	intent="icon"
+	size="sm"
+	class="mobile-menu-trigger"
+	data-shell-only="mobile"
+	aria-label="Menu"
+	aria-expanded="false"
+	aria-controls="mobile-menu"
+>
+	<MenuGlyph />
+</Button>
 <button
 	type="button"
 	class="mobile-theme"
-	hidden
 	data-shell-only="mobile"
 	aria-label="Dark mode"
 	aria-pressed="false"

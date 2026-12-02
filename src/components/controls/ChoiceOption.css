@@ -34,17 +34,26 @@
 .choice-option {
 	position: relative;
 }
+/* The theme switch's lens (ThemeSwitch.css) without its specular glint, which would glare on labels. */
 [data-choice-face] {
 	position: absolute;
 	inset: 0;
 	border-radius: inherit;
 	pointer-events: none;
-	box-shadow: var(--choice-ring);
+	background: var(--lens-tint);
+	box-shadow: var(--lens-edge);
+	backdrop-filter: var(--lens-filter);
 	opacity: 0;
 }
 .choice-option:is([aria-current="true"], [aria-pressed="true"], :has(:checked))
 	> [data-choice-face] {
 	opacity: 1;
+}
+.choice-option [data-choice-icon] {
+	transition: scale 260ms cubic-bezier(0.22, 0.74, 0.22, 1);
+}
+.choice-option:is([aria-current="true"], [aria-pressed="true"], :has(:checked)) [data-choice-icon] {
+	scale: 1.15;
 }
 @container app (width <= 1024px) {
 	.choice-group[data-mobile-layout="wrap"] button.choice-option {
@@ -59,5 +68,8 @@
 	.choice-option:is([aria-pressed="true"], [aria-current="true"], :has(:checked)) {
 		outline: 1px solid Highlight;
 		outline-offset: -1px;
+	}
+	[data-choice-face] {
+		backdrop-filter: none;
 	}
 }

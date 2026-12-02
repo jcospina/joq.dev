@@ -1,5 +1,24 @@
-import { defaultPalette } from "./palettes";
+import type { Point } from "../geometry";
+import { defaultPalette, type Inks } from "./palettes";
 import { colorMix, type Settings } from "./settings";
+
+interface PrintSurface extends Inks {
+	width: number;
+	height: number;
+}
+
+interface StrandFlow {
+	phase: number;
+	tilt: number;
+	freqX: number;
+	freqY: number;
+	bendX: number;
+	bendY: number;
+	cross: number;
+	heading: number;
+	steps: number;
+	twist: number;
+}
 
 const { sin, cos, floor } = Math;
 const TAU = Math.PI * 2;
@@ -17,14 +36,6 @@ function seeded(seed: number) {
 function centered(value: number, halfSpan: number, exponent: number) {
 	const normalized = value / halfSpan;
 	return Math.sign(normalized) * Math.abs(normalized) ** exponent * halfSpan;
-}
-
-interface PrintSurface {
-	width: number;
-	height: number;
-	base: readonly string[];
-	primary: string;
-	secondary: string;
 }
 
 export function drawPrint(canvas: HTMLCanvasElement, s: Settings, surface: PrintSurface) {
@@ -82,7 +93,6 @@ export function drawPrint(canvas: HTMLCanvasElement, s: Settings, surface: Print
 	}
 }
 
-export type Inks = Pick<PrintSurface, "base" | "primary" | "secondary">;
 export function drawToFit(
 	canvas: HTMLCanvasElement,
 	settings: Settings,
@@ -110,23 +120,10 @@ function strandStart(s: Settings, random: () => number) {
 	return [x, y] as const;
 }
 
-interface StrandFlow {
-	phase: number;
-	tilt: number;
-	freqX: number;
-	freqY: number;
-	bendX: number;
-	bendY: number;
-	cross: number;
-	heading: number;
-	steps: number;
-	twist: number;
-}
-
 const radiusSquared = (width * 0.3) ** 2;
 function trace(
 	ctx: CanvasRenderingContext2D,
-	point: { x: number; y: number },
+	point: Point,
 	{ phase, tilt, freqX, freqY, bendX, bendY, cross, heading, steps, twist }: StrandFlow,
 ) {
 	let { x, y } = point;

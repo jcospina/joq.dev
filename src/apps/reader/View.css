@@ -51,16 +51,10 @@
 .article-body a,
 .article-body a [data-lit-ink] {
 	text-decoration: underline;
-	text-decoration-color: var(--ink);
 }
 
-.article-tags {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--space-2);
+.opening-kicker .article-tags {
 	margin: 0 0 var(--space-3);
-	padding: 0;
-	list-style: none;
 }
 .article-hero img {
 	display: block;
@@ -71,13 +65,10 @@
 	margin-block-start: var(--space-2);
 }
 
-@container app (width <= 1024px) {
-	.article-body .astro-code [data-lit-ink] {
-		display: inline;
-		color: light-dark(var(--day-ink), var(--night-ink));
-		background-image: none;
-		-webkit-text-fill-color: currentColor;
-	}
+/* Code tokens take the light field and never wrap, so a token's painted box must hold all of it:
+   capped at the block's width, a long string would print nothing past the cap. */
+.article-body pre span[data-lit-ink] {
+	max-width: none;
 }
 
 /* Article layout */
@@ -115,27 +106,30 @@
 	.article-document :is(h1, h2, h3) span[data-lit-ink] {
 		max-width: 100%;
 	}
-	.article-opening {
-		&:has(.article-hero) {
-			display: grid;
-			grid-template-columns: minmax(0, 1fr);
-			gap: var(--space-4);
-			align-items: center;
-		}
-	}
 	.opening-copy {
 		min-width: 0;
 	}
-	.article-tags {
-		font: 500 0.72rem / 1.45 var(--font-code);
-		letter-spacing: 0.09em;
-		text-transform: uppercase;
-		color: var(--accent);
+	/* With a photo the opening is a cover: the copy sits on a floor fade over the photo, and the
+	   caption follows below. The figure spans both rows so its photo and caption keep one figure. */
+	.article-opening:has(.article-hero) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: minmax(clamp(26rem, 70cqi, 38rem), auto) auto;
 	}
-	.article-tags li + li::before {
-		content: "/";
-		margin-right: var(--space-2);
-		opacity: 0.6;
+	.article-opening:has(.article-hero) > .opening-copy {
+		--day-ink: var(--palette-cream-50);
+		--night-ink: var(--palette-cream-50);
+		grid-area: 1 / 1;
+		align-self: end;
+		z-index: 1;
+		padding: calc(var(--space-9) * 2) clamp(var(--space-4), 4cqi, var(--space-9))
+			clamp(var(--space-4), 4cqi, var(--space-8));
+		background: linear-gradient(
+			to top,
+			color-mix(in srgb, var(--palette-navy-950) 84%, transparent) 55%,
+			transparent
+		);
+		color: var(--palette-cream-50);
 	}
 	.article-opening h1 {
 		font-size: clamp(2.25rem, 5.4cqi, var(--type-size-5xl));
@@ -149,21 +143,34 @@
 		max-width: 49ch;
 	}
 	.article-hero {
-		margin: 0;
+		grid-area: 1 / 1 / 3 / 2;
+		display: grid;
+		grid-template-rows: subgrid;
 		min-width: 0;
-		outline: 0.55rem solid light-dark(var(--mount-day), var(--mount-night));
+		margin: 0;
 	}
+	/* Containment and no ratio keep the photo out of the cover row's sizing; stretch fills the row. Safari
+	   resolves a percentage height here against the whole subgrid, which ran the photo under the caption. */
 	.article-hero img {
+		grid-area: 1 / 1;
+		align-self: stretch;
+		contain: size;
+		aspect-ratio: auto;
 		object-fit: cover;
-		height: 11.5rem;
-		outline: 1px solid var(--rim);
-		outline-offset: -1px;
+		background: var(--palette-navy-950);
 	}
 	figcaption,
 	.article-body p:has(> img:only-child) + p:has(> em:only-child) {
 		font: 400 0.76rem / 1.52 var(--font-code);
 		margin: var(--space-2) 0 0;
 		color: var(--text);
+	}
+	/* Below a cover only the credit shows, on one line; the caption sentence is for screen readers. */
+	.article-hero figcaption {
+		grid-area: 2 / 1;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
 	}
 	.reader-spread {
 		margin-top: var(--pane-inset);
@@ -184,7 +191,6 @@
 	.article-body a {
 		text-decoration: underline;
 		text-underline-offset: 0.15em;
-		text-decoration-color: currentColor;
 	}
 	.article-body pre {
 		border: 1px solid var(--hairline);
@@ -217,13 +223,6 @@
 		align-items: center;
 		flex-wrap: wrap;
 		gap: var(--space-4);
-	}
-	.window-article .article-opening:has(.article-hero) {
-		grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
-		gap: var(--space-8);
-	}
-	.window-article .article-hero img {
-		height: clamp(14rem, 29cqi, 21rem);
 	}
 }
 
@@ -324,8 +323,7 @@
 .corner-dot {
 	display: none;
 }
-.page-commands .type-choices,
-.page-commands .page-key {
+.page-commands .type-choices {
 	border-inline-start: 1px solid var(--key-line);
 	padding-inline-start: var(--space-3);
 	margin-inline-start: var(--space-1);
@@ -334,19 +332,10 @@
 .page-key .type-mark {
 	font: 500 1em var(--font-title);
 }
-
-.world .window-article .reader-pill {
+.page-key .action-label {
+	display: inline-flex;
 	align-items: center;
-	justify-content: center;
 	gap: var(--space-1);
-	padding: var(--space-1) var(--space-2);
-	min-height: 44px;
-	min-width: 44px;
-	border: 1px solid var(--hairline);
-	border-radius: 999px;
-	font: 500 1rem var(--font-title);
-	color: var(--text);
-	background: var(--sheet);
 }
 
 @container app (width <= 1024px) {
@@ -359,11 +348,19 @@
 		position: absolute;
 		inset: 0 0 auto auto;
 	}
+	/* Over a cover the corner keeps the copy's margin, so it shares a right edge with Contents. */
+	.reader-corner:has(~ .article-opening .article-hero) .page-commands {
+		inset: clamp(var(--space-4), 4cqi, var(--space-9)) clamp(var(--space-4), 4cqi, var(--space-9))
+			auto auto;
+	}
 	.reader-corner .page-key {
 		display: inline-flex;
 		margin: 0;
 	}
-	.reader-corner:not([hidden]) ~ .article-opening .opening-copy > :first-child {
+	.reader-corner:not([hidden])
+		~ .article-opening:not(:has(.article-hero))
+		.opening-copy
+		> :first-child {
 		padding-inline-end: calc(var(--space-1) * 13);
 		min-height: 1.9rem;
 	}
@@ -375,6 +372,15 @@
 		border: 1px solid var(--hairline);
 		background: var(--sample);
 	}
+	/* On a cover, Contents and Aa are one pair of icon buttons in the corner. */
+	.window-article .reader-corner:has(~ .article-opening .article-hero) {
+		.page-commands {
+			gap: var(--space-2);
+		}
+		.corner-dot {
+			display: none;
+		}
+	}
 	.page-sheet:popover-open {
 		--flyout-width: 21rem;
 	}
@@ -385,13 +391,14 @@
 
 /* Paper and ink */
 .window-article {
+	/* A deep frost, so a photo in a window behind spreads into tint instead of a shape by the copy. */
+	--window-content-blur: calc(10 * var(--glass-blur));
 	--reader-day-ink: var(--paper-day-ink);
 	--reader-night-ink: var(--paper-night-ink);
 	--reader-accent-day: var(--accent-day);
 	--reader-accent-night: var(--accent-night);
 	--text: light-dark(var(--reader-day-ink), var(--reader-night-ink));
 	--scrollbar-ink: var(--text);
-	--sheet: light-dark(var(--window-content-day), var(--window-content-night));
 	--hairline: color-mix(in srgb, var(--line) 38%, transparent);
 	--wash: color-mix(in srgb, var(--line) 9%, transparent);
 
@@ -399,10 +406,33 @@
 		--day-ink: var(--reader-day-ink);
 		--night-ink: var(--reader-night-ink);
 	}
-	.article-tags,
-	.margin-note summary {
+	.article-tags {
 		--day-ink: var(--reader-accent-day);
 		--night-ink: var(--reader-accent-night);
+	}
+	.article-opening:has(.article-hero) .article-tags {
+		--day-ink: var(--palette-cream-50);
+		--night-ink: var(--palette-cream-50);
+	}
+	/* Buttons over a cover keep the design-system Button on the cover's frost. Its face takes the
+	   frost's navy, so its cut darkens instead of washing out the cream glyph. */
+	:is(.reader-corner:has(~ .article-opening .article-hero), .article-opening:has(.article-hero))
+		.action {
+		--day-label: var(--palette-cream-50);
+		--night-label: var(--palette-cream-50);
+		--day-face: var(--palette-navy-950);
+		--night-face: var(--palette-navy-950);
+		background: color-mix(in srgb, var(--palette-navy-950) 46%, transparent);
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--palette-cream-50) 38%, transparent);
+		backdrop-filter: blur(12px) saturate(1.4);
+
+		&:focus-visible {
+			outline-color: var(--palette-cream-50);
+		}
+		@media (prefers-reduced-transparency: reduce) {
+			background: var(--palette-navy-950);
+			backdrop-filter: none;
+		}
 	}
 	&[data-tone="sepia"] {
 		--window-content-day: color-mix(in srgb, var(--glass-day-tint) 55%, var(--palette-amber-300));
@@ -428,17 +458,10 @@
 /* Illumination */
 /* Each painted face samples the same viewport origin as the glyphs above it. */
 .window-article {
-	:is(.opening-copy, .article-hero, .article-body pre[data-lit-surface]) {
+	:is(.opening-copy, .article-body pre[data-lit-surface]) {
 		--light-color-night: var(--film-night, transparent);
 		--light-color-day: var(--film-day, transparent);
 		background-image: var(--light-gradient);
-	}
-	.article-hero {
-		--mount-day: color-mix(in srgb, var(--palette-mist-50) 74.5%, transparent);
-		--mount-night: color-mix(in srgb, var(--palette-mist-300) 28.2%, transparent);
-		--film-day: var(--mount-day);
-		--film-night: var(--mount-night);
-		--rim: light-dark(var(--palette-mist-100), var(--accent-night));
 	}
 	.article-body pre {
 		--film-day: color-mix(in srgb, var(--window-content-day) 90%, var(--reader-day-ink));
@@ -459,48 +482,75 @@
 	}
 }
 
-/* Endnotes */
+/* Footnotes */
 .window-article {
-	.note-reference {
-		display: inline-block;
-		padding-inline: var(--space-1);
-		font: 600 0.72em / 1 var(--font-code);
-		vertical-align: super;
+	/* A superior figure in the body face, as in print: a thin space from its word, nothing added
+	   before the next one, and no line height to push its line apart. */
+	.article-body sup:has(> [data-footnote-ref]) {
+		font: 600 0.7em / 0 var(--font-body);
+		font-variant-numeric: proportional-nums lining-nums;
+		white-space: nowrap;
 	}
-	.collected-notes {
+	/* A thin-space glyph scales with the type, where the 4px spacing step reads as a word space.
+	   The superscript's nowrap stops a line breaking between it and the number. */
+	.article-body sup:has(> [data-footnote-ref])::before {
+		content: "\2009";
+	}
+	.article-body a[data-footnote-ref] {
+		position: relative;
+		color: light-dark(var(--reader-accent-day), var(--reader-accent-night));
+		-webkit-text-fill-color: currentcolor;
+		text-decoration: none;
+		scroll-margin-block: var(--space-4);
+	}
+	/* Out of flow, so the tap target grows without moving the next word. */
+	.article-body a[data-footnote-ref]::after {
+		content: "";
+		position: absolute;
+		inset: calc(var(--space-2) * -1) calc(var(--space-1) * -1);
+	}
+	.footnotes {
 		border-block-start: 1px solid var(--hairline);
 		padding-block: var(--space-3);
 		margin-block: var(--space-8) var(--space-4);
+		font: 0.88rem / 1.55 var(--font-body);
 	}
-	.collected-notes .endnotes-title {
+	/* GFM ships its label as .sr-only, but the contents rail links to it, so it stays in view. */
+	.footnotes > h2 {
+		position: static;
+		width: auto;
+		height: auto;
+		overflow: visible;
+		clip-path: none;
+		white-space: normal;
 		margin: 0 0 var(--space-4);
 		font: 500 0.82rem / 1.4 var(--font-code);
 	}
-	.margin-note {
-		display: grid;
-		grid-template-columns: minmax(1.4em, max-content) minmax(0, 1fr);
-		gap: var(--space-1) var(--space-3);
-		align-items: baseline;
+	.footnotes ol {
+		margin: 0;
+		padding-inline-start: calc(var(--space-1) * 7);
+	}
+	.footnotes li {
 		margin-block: calc(var(--space-1) * 5);
-		font: 0.88rem / 1.55 var(--font-body);
 		scroll-margin-block: var(--space-4);
 	}
-	.note-number {
-		--day-ink: var(--reader-accent-day);
-		--night-ink: var(--reader-accent-night);
+	.footnotes li::marker {
+		color: light-dark(var(--reader-accent-day), var(--reader-accent-night));
 		font: 500 0.8rem / 1.4 var(--font-code);
 	}
-	.note-copy > :first-child {
+	/* The desktop shell follows fragments with pushState and focus, which never sets :target. */
+	.footnotes li:is(:target, :focus) {
+		background: var(--wash);
+	}
+	.footnotes li > :first-child {
 		margin-block-start: 0;
 	}
-	.note-copy > :last-child {
+	.footnotes li > :last-child {
 		margin-block-end: 0;
 	}
-	.note-back {
-		grid-column: 2;
-		justify-self: start;
-		font: 0.75rem / 1.5 var(--font-body);
-		padding-block: var(--space-1);
+	.footnotes [data-footnote-backref] {
+		padding-inline: var(--space-1);
+		text-decoration: none;
 	}
 }
 
@@ -527,10 +577,9 @@
 	font: 0.69rem / 1.45 var(--font-code);
 	color: var(--text);
 }
-.window-article .article-outline a[data-passed]::before {
-	background: var(--station);
-}
-.window-article .article-outline a::after {
+/* Each row draws the rail from its dot to the next dot; the last ends on the clock's rule. --read stays
+   a plain inherited variable: Safari never repaints a pseudo that inherits a non-inherited @property. */
+.window-article .article-outline :is(a, .outline-lead)::after {
 	content: "";
 	position: absolute;
 	inset: var(--dot-center) auto auto 0;
@@ -543,14 +592,27 @@
 		var(--track) var(--read, 0%)
 	);
 }
+/* The opening has no heading, so it is bare rail that runs into the first dot. */
+.window-article .outline-lead {
+	position: relative;
+	flex: none;
+	height: var(--space-4);
+	margin-inline-start: var(--space-1);
+}
+.window-article .article-outline .outline-lead::after {
+	top: 0;
+	height: calc(100% + var(--dot-center));
+	border-radius: 1px 1px 0 0;
+}
 
 /* Table of contents */
-.window-article [data-contents] {
+.window-article .action[data-contents] {
 	display: none;
 	flex: none;
 	margin-inline-start: auto;
 }
 .window-article .article-outline {
+	--dot: 0.5rem;
 	--dot-center: 1.02rem;
 	--station: light-dark(var(--index-day), var(--index-night));
 	--track: color-mix(in srgb, currentColor 21%, transparent);
@@ -568,8 +630,9 @@
 	--station: var(--index-night);
 }
 @container app (width <= 1024px) {
-	.window-article:is([data-client-state="loading"], [data-client-state="ready"]) [data-contents] {
-		display: flex;
+	.window-article:is([data-client-state="loading"], [data-client-state="ready"])
+		.action[data-contents] {
+		display: inline-flex;
 	}
 	/* Reserve the layout while Back restores a cached article's scroll position. */
 	.window-article[data-client-state="loading"] .article-outline {
@@ -595,17 +658,26 @@
 .window-article .article-outline a [data-lit-ink] {
 	text-decoration: none;
 }
+/* A whole-pixel dot halves to whole pixels, so it centers on the rail without blurred sides. */
 .window-article .article-outline a::before {
 	content: "";
 	position: absolute;
 	inset: var(--dot-center) auto auto 0;
 	z-index: 1;
 	transform: translate(-50%, -50%);
-	width: 0.46rem;
-	height: 0.46rem;
+	width: var(--dot);
+	height: var(--dot);
 	background: light-dark(var(--window-content-day), var(--window-content-night));
 	border: 1px solid var(--hairline);
 	border-radius: 50%;
+	transition:
+		background-color 0.2s ease-out,
+		border-color 0.2s ease-out,
+		box-shadow 0.2s ease-out;
+}
+.window-article .article-outline a[data-passed]::before {
+	border-color: transparent;
+	background: var(--station);
 }
 .window-article .article-outline a[aria-current] {
 	--day-ink: var(--index-day);
@@ -616,38 +688,40 @@
 	--day-ink: var(--index-night);
 }
 .window-article .article-outline a[aria-current]::before {
-	background: light-dark(var(--day-ink), var(--night-ink));
+	--here: light-dark(var(--day-ink), var(--night-ink));
+	border-color: transparent;
+	background: var(--here);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--here) 22%, transparent);
 }
-.window-article[data-spread="wide"] {
-	.reader-spread {
+/* The layout follows the pane rather than the client, so a fresh load never moves the rail. */
+@container app (width > 1024px) {
+	.window-article .reader-spread {
 		display: grid;
 		grid-template-columns: minmax(8rem, 3fr) minmax(0, 14fr) minmax(8rem, 3fr);
 		column-gap: var(--space-6);
 	}
-	.reader-spread > :first-child:not(.article-body) {
-		display: flex;
+	/* Dots and focus rings sit on the column's edges, so the scroll box reaches past them. */
+	.window-article .reader-spread > .article-outline {
 		position: sticky;
 		top: var(--pane-inset);
 		align-self: start;
 		max-height: min(26rem, 54dvh);
 		overflow: auto;
+		margin-inline: calc(var(--space-2) * -1);
+		padding: 0 var(--space-2);
+		background: transparent;
 	}
-	.article-body {
+	.window-article .article-body {
 		display: grid;
 		grid-column: 2 / -1;
 		grid-template-columns: subgrid;
 		grid-auto-rows: min-content;
 		max-width: none;
 	}
-	.article-body > * {
+	.window-article .article-body > * {
 		grid-column: 1;
 		min-width: 0;
 	}
-}
-
-.window-article[data-spread="wide"] .article-outline {
-	padding: 0;
-	background: transparent;
 }
 .window-article .article-outline[popover]:not(:popover-open) {
 	display: none;

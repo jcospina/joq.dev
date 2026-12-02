@@ -15,9 +15,8 @@
 	padding: var(--pane-inset);
 	gap: var(--atlas-gap);
 }
-/* The featured chart fills every column but the last, across the first three rows, and the
-   other charts share the last column. When the grid has a single column, both placements
-   resolve to it, so the featured chart sits on top and the rest stack below it. */
+/* The featured chart spans every column but the last, across three rows; the others share the last
+   column. In a single column both placements resolve to it, so the charts stack. */
 .atlas-charts {
 	flex: 1 0 auto;
 	display: grid;
@@ -60,10 +59,8 @@
 }
 @container app (width <= 1024px) {
 	.atlas-charts {
-		/* A narrower pane trades the 1.7 : 1 split for three equal tracks, the featured chart
-		   taking two. Below --atlas-stack-below the clamp() term grows to the full width, so
-		   only one track fits and the charts stack instead of squeezing the featured chart.
-		   Each third gives up a third of a gap, so rounding never pushes three tracks past the width. */
+		/* Narrow panes use three equal tracks, the featured chart taking two, and stack below
+		   --atlas-stack-below. Each third gives up a third of a gap, so rounding never overflows. */
 		--atlas-stack-below: 26rem;
 		--atlas-third: calc((100% - 3 * var(--atlas-gap)) / 3);
 		--atlas-stacked: clamp(0px, (var(--atlas-stack-below) - 100%) * 999, 100%);

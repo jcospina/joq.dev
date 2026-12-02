@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { discoverApps } from "./discover";
+import type { Resource } from "./types";
 
 const resource = {
 	id: "weather",
@@ -44,4 +45,21 @@ test("rejects publishing a resource as both an experiment and a launcher", async
 			["./weather/View.astro"],
 		),
 	).rejects.toThrow("cannot be both an experiment and a launcher");
+});
+
+test.each([
+	{ field: { launcher: "yes" }, problem: "launcher must be a boolean" },
+	{ field: { desktopOnly: 1 }, problem: "desktopOnly must be a boolean" },
+	{ field: { occludesWallpaper: "true" }, problem: "occludesWallpaper must be a boolean" },
+	{ field: { kind: "widget" }, problem: "kind must be article or status" },
+	{ field: { published: 2026 }, problem: "published must be a string" },
+	{ field: { contentId: null }, problem: "contentId must be a string" },
+])("rejects a module resource where $problem", async ({ field, problem }) => {
+	// Modules arrive untyped from import.meta.glob, so a wrong field type is possible at build time.
+	const loose: object = { ...resource, ...field };
+	await expect(
+		discoverApps({ "./weather/app.ts": { resources: [loose as Resource] } }, [
+			"./weather/View.astro",
+		]),
+	).rejects.toThrow(`./weather/app.ts: ${problem}`);
 });

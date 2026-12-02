@@ -1,4 +1,5 @@
 import { type CDPSession, expect, test } from "@playwright/test";
+import { paletteAt } from "../../src/site/appearance/palette";
 
 const setTransparency = (session: CDPSession, value: string) =>
 	session.send("Emulation.setEmulatedMedia", {
@@ -41,9 +42,53 @@ test("the soda-lime rim draws on the GPU around desktop glass and steps aside fo
 	);
 });
 
+test("the rim follows each frame of the theme switch before it paints, without another interaction", async ({
+	page,
+}) => {
+	const media = await page.context().newCDPSession(page);
+	await setTransparency(media, "no-preference");
+	await page.goto("/");
+	for (const lens of [".window-about > .glass-lens", ".world-bar > .glass-lens"]) {
+		await expect(page.locator(lens)).toHaveAttribute("data-gpu", "");
+	}
+	const frames = [100, 50, 0].map((value) => ({
+		palette: paletteAt(value),
+		progress: value / 100,
+	}));
+	const draws = await page.evaluate(async (frames) => {
+		const proto = WebGL2RenderingContext.prototype;
+		const drawArrays = proto.drawArrays;
+		let count = 0;
+		proto.drawArrays = function (this: WebGL2RenderingContext, ...args) {
+			if (this.canvas instanceof HTMLCanvasElement && this.canvas.closest(".glass-lens")) {
+				count++;
+			}
+			return drawArrays.apply(this, args);
+		};
+		const world = document.querySelector<HTMLElement>(".world");
+		const counts: number[] = [];
+		for (const { palette, progress } of frames) {
+			const before = count;
+			// One animation frame of the light, painted as light.ts paints it.
+			for (const [key, color] of Object.entries(palette)) {
+				world?.style.setProperty(`--${key}`, color);
+			}
+			world?.style.setProperty("--light-progress", String(progress));
+			world?.dispatchEvent(new Event("illuminationchange"));
+			// The rim draws in a microtask queued while the light's event ran, so before this one.
+			await Promise.resolve();
+			counts.push(count - before);
+		}
+		proto.drawArrays = drawArrays;
+		return counts;
+	}, frames);
+	// The window frame and the header redraw for every light.
+	expect(draws).toEqual([2, 2, 2]);
+});
+
 test("phones keep the header's rim in CSS, without the GPU", async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
-	await page.goto("/blog/reading-the-moon/");
+	await page.goto("/blog/the-craft-still-lives/");
 	await expect(page.locator("html")).toHaveClass(/mobile-ready/);
 	await expect(page.locator(".glass-lens")).toHaveCount(0);
 	const bar = page.locator(".world-bar");

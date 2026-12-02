@@ -1,0 +1,66 @@
+/* The mobile shell's page: the document scrolls under a sticky bar and windows become the page. */
+html[data-live-site] {
+	scroll-padding-top: var(--mobile-bar-height);
+	--mobile-bar-height: 60px;
+	/* The same line as --pane-inset in Window.css: on the mobile shell the pane is the viewport. */
+	--mobile-gutter: clamp(
+		var(--space-4),
+		min(var(--space-2) + 5vw, var(--space-4) + 2.5vw),
+		var(--space-9)
+	);
+
+	/* The document owns the scrollbar in the mobile shell. */
+	&:has(.mobile-theme[aria-pressed="true"]) {
+		color-scheme: dark;
+	}
+	&:has(#desktop > .window-article[data-tone="night"]) {
+		--scrollbar-ink: var(--paper-night-ink);
+	}
+
+	#experience,
+	.world {
+		height: auto;
+		min-height: 100dvh;
+		overflow: visible;
+		visibility: visible;
+	}
+
+	.world {
+		display: block;
+		--topbar-height: var(--mobile-bar-height);
+	}
+
+	.world::before {
+		content: "";
+		position: fixed;
+		inset: 0;
+		background: inherit;
+	}
+
+	.desktop-wallpaper {
+		position: fixed;
+	}
+
+	[data-shell-only="desktop"] {
+		display: none !important;
+	}
+
+	#desktop {
+		position: relative;
+		inset: auto;
+		padding: 0;
+		pointer-events: auto;
+	}
+
+	#desktop[data-desktop-only] > .window {
+		display: none;
+	}
+
+	.article-scroll {
+		overflow: visible;
+	}
+
+	.mobile-page-inset {
+		padding: var(--mobile-gutter);
+	}
+}

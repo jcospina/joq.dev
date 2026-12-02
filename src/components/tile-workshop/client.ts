@@ -1,10 +1,10 @@
 import { enableFamilies, showAtlas, showLightStudy } from "./atlas";
-import { type Biome, biomes, type Light, lights } from "./climate";
+import { type Biome, biomes, lights, type TimeOfDay } from "./climate";
 import { makeKit } from "./kit";
 import { enablePan } from "./pan";
 import { drawCube } from "./scenery";
 import { type Material, TILE } from "./tiles";
-import { drawWorld, type Enabled } from "./world";
+import { drawWorld, type Enabled, type WorkshopState } from "./world";
 
 function materialSelection(buttons: HTMLButtonElement[]) {
 	const enabled: Enabled = { grass: [], water: [], wood: [], brick: [] };
@@ -31,7 +31,7 @@ function materialSelection(buttons: HTMLButtonElement[]) {
 	return enabled;
 }
 
-function enableMapControls(state: { grid: boolean; size: number }, render: () => void) {
+function enableMapControls(state: Pick<WorkshopState, "grid" | "size">, render: () => void) {
 	const overview = document.querySelector<HTMLButtonElement>("#overview");
 	overview?.addEventListener("click", () => {
 		const active = state.size === TILE;
@@ -48,14 +48,14 @@ function enableMapControls(state: { grid: boolean; size: number }, render: () =>
 }
 
 function setupPreview(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
-	const state = {
+	const state: WorkshopState = {
 		size: TILE,
 		x: 3,
 		y: 0,
 		seed: 427,
 		grid: false,
-		biome: "meadow" as Biome,
-		light: "morning" as Light,
+		biome: "meadow",
+		light: "morning",
 	};
 	const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>(".variant"));
 	let kit = makeKit(state.biome, state.light);
@@ -91,7 +91,7 @@ function setupPreview(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) 
 	});
 	for (const input of document.querySelectorAll<HTMLInputElement>('[name="light"]')) {
 		input.addEventListener("change", () => {
-			state.light = input.value as Light;
+			state.light = input.value as TimeOfDay;
 			climate();
 		});
 	}

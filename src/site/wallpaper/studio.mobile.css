@@ -1,0 +1,156 @@
+/*
+ * Wallpaper studio, full screen on the mobile shell; the desktop studio is untouched. mobile.ts adds
+ * a portrait preview and a switcher showing one control group at a time, so one draggable pad is on
+ * screen and the studio is a fixed-height column that never scrolls: the pads capture pointer
+ * gestures (charts/gestures.ts) and would swallow the scroll. It lives in the mobile shell sheet
+ * because only the viewport tells a phone from a small desktop window.
+ */
+
+/* Pinned under the mobile bar once the client has mounted, overriding the Window.css guard that
+   hides .atlas-studio on the mobile shell. */
+.window-wallpaper[data-client-state="ready"] .atlas-studio {
+	--atlas-preview-h: 58dvh;
+	display: flex;
+	flex-direction: column;
+	position: relative;
+	height: calc(100dvh - var(--mobile-bar-height));
+	min-height: 0;
+	gap: 0;
+	overflow: hidden;
+}
+
+/* The portrait preview of the live wallpaper. */
+.window-wallpaper .atlas-preview {
+	flex: 0 0 var(--atlas-preview-h);
+	position: relative;
+	min-height: 0;
+	margin: var(--pane-inset) var(--pane-inset) 0;
+	border-radius: var(--content-radius);
+	overflow: hidden;
+	box-shadow:
+		inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent),
+		var(--content-shadow);
+}
+.window-wallpaper .atlas-preview canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	--strand-night: max(
+		0,
+		(var(--light-progress, 0) - var(--sunset-progress)) /
+		(1 - var(--sunset-progress))
+	);
+	filter: sepia(var(--sun-warmth, 0)) invert(calc(0.94 * var(--strand-night)));
+	opacity: calc(1 - 0.84 * var(--light-progress, 0) + 0.84 * var(--strand-night));
+}
+
+/* Action buttons float as a glass pill over the preview so they are always reachable. */
+.window-wallpaper .atlas-actions {
+	position: absolute;
+	inset: calc(var(--pane-inset) + var(--space-1)) calc(var(--pane-inset) + var(--space-1)) auto auto;
+	z-index: 3;
+	gap: var(--space-1);
+	padding: var(--space-1);
+	border: 0;
+	border-radius: 999px;
+	/* A light well that flips with the theme, so the icons read over the moving preview. */
+	background: color-mix(in srgb, light-dark(var(--paper-day), var(--paper-night)) 86%, transparent);
+	backdrop-filter: var(--field-frost);
+	box-shadow:
+		inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent),
+		0 2px 6px color-mix(in srgb, var(--shade-day) 18%, transparent);
+}
+
+/* The segmented group switcher, directly under the preview. */
+.window-wallpaper .atlas-tabs {
+	display: flex;
+	flex: 0 0 auto;
+	gap: var(--space-1);
+	margin: var(--space-2) var(--pane-inset);
+	padding: var(--space-1);
+	border-radius: 16px;
+	background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.window-wallpaper .atlas-tab {
+	flex: 1 1 auto;
+	min-width: 0;
+	padding: var(--space-1) var(--space-2);
+	border: 0;
+	border-radius: 12px;
+	background: transparent;
+	color: var(--field-ink);
+	font: 600 12px / 1.2 var(--font-body);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.window-wallpaper .atlas-tab[aria-selected="true"] {
+	/* The house idiom (ChoiceOption): a currentColor ring, not a fill, so the label stays
+	   the readable --field-ink in both day and night. */
+	background: color-mix(in srgb, currentColor 10%, transparent);
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent);
+}
+.window-wallpaper .atlas-tab:focus-visible {
+	outline: 2px solid var(--field-ink);
+	outline-offset: -2px;
+}
+
+/* The control region holds the one visible group; the pad flexes to fill it. */
+.window-wallpaper .atlas-desk {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	padding: 0 var(--pane-inset) var(--pane-inset);
+	overflow: hidden;
+}
+.window-wallpaper .atlas-charts {
+	display: contents;
+}
+/* The one visible panel (a control group or the ink table) is a glass card filling the control
+   region; mobile.ts tags the groups data-lit-scheme so the light field resolves on each. */
+.window-wallpaper .atlas-group,
+.window-wallpaper .ink-table {
+	flex: 1;
+	min-height: 0;
+	padding: var(--space-2) var(--space-3);
+	border-radius: var(--inset-radius);
+	--light-color-day: var(--material-window-day);
+	--light-color-night: var(--material-window-night);
+	background-image: var(--light-gradient);
+	backdrop-filter: var(--field-frost);
+	box-shadow:
+		inset 0 1px 1px var(--inset-reflection),
+		inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent),
+		0 2px 5px color-mix(in srgb, var(--shade-day) 14%, transparent);
+}
+.window-wallpaper .atlas-group {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+}
+/* Title and its parameter dropdown sit opposed on one row: [ Strands        Count ⌄ ]. */
+.window-wallpaper .atlas-heading {
+	flex-direction: row;
+	flex-wrap: nowrap;
+	align-items: center;
+	gap: var(--space-2);
+	margin-bottom: 0;
+}
+.window-wallpaper .atlas-group .atlas-pad {
+	flex: 1;
+	min-height: 96px;
+}
+.window-wallpaper .atlas-group:not([data-featured]) .atlas-promote::after {
+	content: none;
+}
+/* The inks fill the panel like the rest, with its row of wells and palettes centred. */
+.window-wallpaper .ink-table {
+	justify-content: center;
+	gap: var(--space-4);
+}
+.window-wallpaper [data-hidden] {
+	display: none;
+}

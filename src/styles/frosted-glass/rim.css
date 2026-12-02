@@ -74,10 +74,8 @@
 }
 
 /*
- * The lens sits above the surface's frost and below its content. While the GPU draws it
- * ([data-gpu]) its canvas carries the bent desktop, the rim's tint and its light together.
- * Without the GPU, ::after lights the rim. Gecko repaints blurred inset shadows on every frame a
- * window moves, so they stay off the GPU path.
+ * The lens sits between frost and content. On the GPU its canvas draws the whole rim, else ::after
+ * lights it. Gecko repaints blurred inset shadows every drag frame, so they stay off the GPU path.
  */
 .frosted-glass {
 	.glass-lens {
@@ -119,15 +117,6 @@
 	}
 }
 
-/* Phones: windows lose their frame, and the header floats over the page, not the wallpaper. */
-@media screen and (width <= 1024px) {
-	.frosted-glass {
-		.window > .glass-lens,
-		.glass-lens > canvas {
-			display: none;
-		}
-	}
-}
 @media (prefers-reduced-transparency: reduce) {
 	.frosted-glass {
 		--rim-tint: 100%;

@@ -1,0 +1,11 @@
+---
+// The About photos' larger copies: one modal dialog per photo. They stay out of the letter's HTML;
+// src/apps/about/client.ts fetches this fragment once the page is idle, or when a photo is clicked
+// first. Their styles ship in src/apps/about/View.css.
+import { photos } from "../../apps/about/photos/media";
+import Viewer from "../../apps/about/photos/Viewer.astro";
+
+export const partial = true;
+---
+
+{photos.map((photo) => <Viewer photo={photo} />)}

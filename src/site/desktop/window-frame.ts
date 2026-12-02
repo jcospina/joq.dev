@@ -12,11 +12,8 @@ function placeActions(actions: HTMLElement, host: HTMLElement) {
 }
 
 /**
- * Full screen is the desktop's maximized window, and it works the same for every app. While a
- * window is maximized, its actions leave the header and float as a lit glass tab pinned below
- * the topbar; Window.css hides the header, frame and resize edges once the tab is in place.
- * Escape restores the active window unless an open popover takes the key first. The mobile
- * shell has no maximize, so the actions stay in the header there.
+ * Full screen lifts a maximized window's actions into a glass tab below the topbar (styles in
+ * Window.desktop.css). Escape restores it unless a popover takes the key; mobile never maximizes.
  */
 export function mountWindowFrame(node: HTMLElement) {
 	const mobile = matchMedia(mobileViewport);
@@ -48,7 +45,8 @@ export function mountWindowFrame(node: HTMLElement) {
 				!event.defaultPrevented &&
 				actions.parentElement === node &&
 				node.matches(".active") &&
-				!document.querySelector(":popover-open")
+				// Escape belongs to an open popover or modal dialog first.
+				!document.querySelector(":popover-open, dialog:modal")
 			) {
 				zoom.click();
 			}

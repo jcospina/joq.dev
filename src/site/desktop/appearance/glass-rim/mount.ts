@@ -2,18 +2,31 @@ import { Lenses } from "./lens";
 import { opaque, phone, surfaces } from "./surface";
 
 /**
- * Mutations that matter to the rim: not its own layers or colour probe, and not a style or class
- * rewritten to the value it already had.
+ * What the light controller writes on a moving surface. The rim lights itself from geometry, so
+ * these declarations never change what it draws.
+ */
+const relit = /(?:^|;)\s*(?:--lit-[a-z-]+|color-scheme)\s*:[^;]*/g;
+
+function unlit(style: string | null) {
+	return (style ?? "").replace(relit, "");
+}
+
+/**
+ * Mutations that matter to the rim: not its own layers or colour probe, not a style or class
+ * rewritten to the value it already had, and not a surface relit as it moves.
  */
 function matters(record: MutationRecord) {
 	const target = record.target;
 	if (!(target instanceof Element) || target.closest(".glass-lens, [data-glass-probe]")) {
 		return false;
 	}
-	return (
-		record.type === "childList" ||
-		record.oldValue !== target.getAttribute(record.attributeName ?? "")
-	);
+	if (record.type === "childList") {
+		return true;
+	}
+	const value = target.getAttribute(record.attributeName ?? "");
+	return record.attributeName === "style"
+		? unlit(record.oldValue) !== unlit(value)
+		: record.oldValue !== value;
 }
 
 /** Watches an element's own style and class, keeping old values to drop no-op rewrites. */
@@ -66,27 +79,41 @@ function mount(world: HTMLElement) {
 		lenses.moved = true;
 		lenses.draw();
 	};
-	// The light slider restyles the desktop and theme root on input, and the light controller
-	// relights every surface in the next frame. Drawing after it costs one style pass, not two.
-	const later = () => lenses.retry();
-	// Windows move, stack and resize through their own inline styles; redraw before the frame
-	// paints. Only the desktop root, its children and each window are watched: the light
-	// controller relights dozens of elements inside them on every step of the slider.
+	// illuminationchange fires on slider input and each sun/moon frame, and another listener writes
+	// --night-radius, so draw in a microtask after it: still before paint, and reading no layout.
+	let relightQueued = false;
+	const relight = () => {
+		if (relightQueued) {
+			return;
+		}
+		relightQueued = true;
+		queueMicrotask(() => {
+			relightQueued = false;
+			if (!signal.aborted) {
+				lenses.draw();
+			}
+		});
+	};
+	world.addEventListener("illuminationchange", relight, { signal });
+	// Windows move, stack and resize through inline styles. Only the desktop root, its children and
+	// each window are watched: the light controller restyles dozens of elements inside them per step.
 	const desktop = new MutationObserver((records) => {
 		const changes = records.filter(matters);
 		watchAdded(desktop, changes);
 		if (changes.length === 0) {
 			return;
 		}
-		if (changes.every((record) => record.target === world)) {
-			later();
-			return;
-		}
 		lenses.moved = true;
 		lenses.draw(changes.some((r) => r.type === "childList" || r.attributeName === "class"));
 	});
-	watch(desktop, world);
-	desktop.observe(world, { childList: true });
+	// One registration for the desktop root: observing a node again replaces its options. Its
+	// style only ever carries the light, which illuminationchange already redraws.
+	desktop.observe(world, {
+		childList: true,
+		attributes: true,
+		attributeOldValue: true,
+		attributeFilter: ["class"],
+	});
 	const area = world.querySelector("#desktop");
 	if (area) {
 		desktop.observe(area, { childList: true });
@@ -94,7 +121,8 @@ function mount(world: HTMLElement) {
 	for (const el of world.querySelectorAll(surfaces)) {
 		watch(desktop, el);
 	}
-	const root = new MutationObserver(later);
+	// The theme root holds the light tokens painted before the light controller started.
+	const root = new MutationObserver(relight);
 	root.observe(document.documentElement, { attributeFilter: ["style"] });
 	const art = new MutationObserver(() => lenses.refresh());
 	if (lenses.wallpaper) {
@@ -109,12 +137,7 @@ function mount(world: HTMLElement) {
 	phone.addEventListener("change", move, { signal });
 	opaque.addEventListener("change", move, { signal });
 	lenses.refresh();
-	const warm = "requestIdleCallback" in window ? requestIdleCallback : setTimeout;
-	warm(() => {
-		if (!signal.aborted) {
-			lenses.warm();
-		}
-	});
+	lenses.warm();
 	return () => {
 		lifetime.abort();
 		for (const observer of [desktop, root, art]) {

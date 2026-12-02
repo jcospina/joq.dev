@@ -1,0 +1,28 @@
+---
+// Printed stationery: a pale band of sender details in columns along the bottom edge of the letter.
+// Its icons are masks in View.css (letterhead/icons/), so the home page HTML carries no SVG.
+import { company, role } from "../letter/letter";
+import { destinations, target } from "./links";
+---
+
+<footer
+	class="about-letterhead"
+	data-lit-prose
+>
+	<p>Juan Camilo Ospina<br>{role}, {company}</p>
+	<ul>
+		{destinations.map((destination) => (
+			<li>
+				<span
+					class="about-letterhead-icon"
+					data-icon={destination.icon}
+					data-lit-surface
+					aria-hidden="true"
+				></span>
+				<a href={destination.href} {...target(destination)}>
+					{destination.printed}
+				</a>
+			</li>
+		))}
+	</ul>
+</footer>

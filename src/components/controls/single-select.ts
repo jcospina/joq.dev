@@ -3,7 +3,8 @@ import { query } from "../../site/dom";
 export const selectionSlide = { duration: 260, easing: "cubic-bezier(.22,.74,.22,1)" } as const;
 
 function moveFocus(options: HTMLElement[], event: KeyboardEvent) {
-	const index = options.indexOf(document.activeElement as HTMLElement);
+	const active = document.activeElement;
+	const index = active instanceof HTMLElement ? options.indexOf(active) : -1;
 	if (index < 0) {
 		return;
 	}

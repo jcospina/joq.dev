@@ -1,8 +1,9 @@
 import { day, dusk, groundStops, ink, night, nightPaperLine, sunset } from "./palette-colors";
 
-type Color = [number, number, number];
+/** sRGB channels from 0 to 255; the glass rim works in 0 to 1 (UnitRgb). */
+type Rgb255 = [number, number, number];
 
-export function parseColor(color: string): Color {
+export function parseColor(color: string): Rgb255 {
 	const hex = color.startsWith("#");
 	const channels = color.match(hex ? /[a-f\d]{2}/gi : /[\d.]+/g) ?? [];
 	const [r, g, b] = channels;
@@ -13,11 +14,11 @@ export function parseColor(color: string): Color {
 	return [value(r), value(g), value(b)];
 }
 
-export function mapColor(color: Color, map: (value: number, index: 0 | 1 | 2) => number): Color {
+export function mapColor(color: Rgb255, map: (value: number, index: 0 | 1 | 2) => number): Rgb255 {
 	return [map(color[0], 0), map(color[1], 1), map(color[2], 2)];
 }
 
-export function luminance(color: Color) {
+export function luminance(color: Rgb255) {
 	const [r, g, b] = mapColor(color, (v) => {
 		const s = v / 255;
 		return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
@@ -25,14 +26,14 @@ export function luminance(color: Color) {
 	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-export function contrast(a: Color, b: Color) {
+export function contrast(a: Rgb255, b: Rgb255) {
 	const x = luminance(a);
 	const y = luminance(b);
 	return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
-const mix = (a: Color, b: Color, t: number) => mapColor(a, (v, i) => v + (b[i] - v) * t);
-const css = (color: Color) => `rgb(${color.map((v) => v.toFixed(3)).join(" ")})`;
+const mix = (a: Rgb255, b: Rgb255, t: number) => mapColor(a, (v, i) => v + (b[i] - v) * t);
+const css = (color: Rgb255) => `rgb(${color.map((v) => v.toFixed(3)).join(" ")})`;
 function smooth(value: number) {
 	const t = Math.max(0, Math.min(1, value));
 	return t * t * (3 - 2 * t);

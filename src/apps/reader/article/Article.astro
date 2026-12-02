@@ -3,8 +3,8 @@ import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 import type { MarkdownHeading } from "astro";
 import Button from "../../../components/controls/Button.astro";
-import CommandButton from "../../../components/controls/CommandButton.astro";
 import Window from "../../../components/desktop/Window.astro";
+import TagList from "../../../components/TagList.astro";
 import Typography from "../../../components/Typography.astro";
 import { defaultReadingSize } from "../../../site/reading-sizes";
 import type { AppDefinition } from "../../types";
@@ -24,6 +24,12 @@ const html = await Astro.slots.render("default");
 const counts = wordCounts(html);
 const minutes = readingMinutes(counts.reduce((total, words) => total + words, 0));
 const outline = headings.filter(({ depth }) => depth === 2 || depth === 3);
+// The cover spans the document. A phone's cover is taller than wide, so its 3:2 photo paints wider
+// than the screen.
+const cover = {
+	widths: [480, 800, 1200, 1600, 2400],
+	sizes: "(max-width: 640px) 40rem, (max-width: 1024px) 100vw, 76rem",
+};
 ---
 
 <Window
@@ -56,13 +62,7 @@ const outline = headings.filter(({ depth }) => depth === 2 || depth === 3);
 					data-lit-scheme
 				>
 					<div class="opening-kicker">
-						{tags.length > 0 && (
-							<ul class="article-tags" aria-label="Tags">
-								{tags.map((tag) => (
-									<li>{tag}</li>
-								))}
-							</ul>
-						)}
+						{tags.length > 0 && <TagList tags={tags} class="article-tags" />}
 					</div>
 					<Typography
 						as="h1"
@@ -96,23 +96,29 @@ const outline = headings.filter(({ depth }) => depth === 2 || depth === 3);
 							· <span data-read-time>{minutes} min read</span></Typography
 						>
 						{outline.length > 0 && (
-							<CommandButton class="reader-pill" size="xs" data-contents aria-expanded="false">
-								Contents
-							</CommandButton>
+							<Button
+								intent="icon"
+								icon="list-bullets-bold"
+								data-contents
+								aria-label="Contents"
+								title="Contents"
+								aria-expanded="false"
+							/>
 						)}
 					</div>
 				</div>
 				{hero && (
-					<figure class="article-hero" data-lit-surface data-lit-scheme>
+					<figure class="article-hero" data-lit-scheme>
 						<Image
 							src={hero.src}
 							alt={hero.alt}
-							widths={[480, 800, 1200, 1600]}
-							sizes="min(100vw, 900px)"
+							widths={cover.widths}
+							sizes={cover.sizes}
 							loading="eager"
 						/>
 						<figcaption data-lit-ink>
-							{hero.caption} <a href={hero.source}>{hero.credit}</a>
+							<span class="sr-only">{hero.caption}</span>
+							<a href={hero.source}>{hero.credit}</a>
 						</figcaption>
 					</figure>
 				)}
@@ -123,6 +129,7 @@ const outline = headings.filter(({ depth }) => depth === 2 || depth === 3);
 						<Typography as="span" variant="xs">
 							IN THIS PIECE
 						</Typography>
+						{counts[0] ? <div class="outline-lead" aria-hidden="true"></div> : null}
 						{outline.map((heading) => (
 							<Typography
 								as="a"

@@ -23,6 +23,18 @@ export function bindReadingControls(reader: HTMLElement, signal: AbortSignal) {
 	const key = query(".page-key", commands);
 	const sheet = query(".page-sheet", reader);
 	const sizes = query(".type-choices", sheet);
+	const contents = reader.querySelector<HTMLElement>(
+		".article-opening:has(.article-hero) [data-contents]",
+	);
+	const byline = contents?.parentElement;
+	// On a cover the mobile corner holds Contents beside Aa, a pair of icons; desktop keeps the byline.
+	function pairContents(paired: boolean) {
+		if (contents && paired) {
+			commands.prepend(contents);
+		} else if (contents) {
+			byline?.append(contents);
+		}
+	}
 	sheet.id = `${reader.id}-page-settings`;
 	key.setAttribute("aria-controls", sheet.id);
 	bindFlyout(key, sheet, signal);
@@ -37,6 +49,7 @@ export function bindReadingControls(reader: HTMLElement, signal: AbortSignal) {
 	sizes.before(tones);
 	key.hidden = false;
 	corner.hidden = false;
+	pairContents(true);
 	const visibility = new IntersectionObserver(
 		([entry]) => {
 			if (!entry?.isIntersecting && !corner.hidden && sheet.matches(":popover-open")) {
@@ -48,6 +61,7 @@ export function bindReadingControls(reader: HTMLElement, signal: AbortSignal) {
 	visibility.observe(key);
 	signal.addEventListener("abort", () => {
 		visibility.disconnect();
+		pairContents(false);
 		corner.append(commands);
 		commands.prepend(tones);
 		sheet.append(sizes);
@@ -61,6 +75,7 @@ export function bindReadingControls(reader: HTMLElement, signal: AbortSignal) {
 			key.hidden = !inSheet;
 		}
 		corner.hidden = true;
+		pairContents(false);
 		commands.prepend(tones);
 		host.slot.append(commands);
 		placeSizes();

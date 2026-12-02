@@ -7,7 +7,7 @@ type Weight = "regular" | "medium" | "semibold" | "bold";
 type MonoWeight = Extract<Weight, "regular" | "medium">;
 
 type TextStyle =
-	| { family?: "title" | "body"; weight?: Weight }
+	| { family?: "title" | "body" | "hand"; weight?: Weight }
 	| { family: "code"; weight?: MonoWeight };
 
 type Props<Tag extends HTMLTag> = Polymorphic<{ as: Tag; variant: Variant }> & TextStyle;

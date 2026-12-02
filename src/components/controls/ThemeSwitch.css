@@ -1,0 +1,117 @@
+/*
+ * The theme switch in the desktop bar and the phone menu. A clear glass lens slides between the
+ * sun and moon and lights the one it rests over, with the light slider's motions (LightSlider.css).
+ * Everything here follows the checked state on fast-start curves, so it answers on the first frame;
+ * --light-progress eases in too slowly for that, and only the page around the switch follows it.
+ */
+.switch-track:has(> .theme-dial) {
+	border-radius: 16px;
+}
+.switch-track:has(> .theme-dial) > .switch-input {
+	width: 64px;
+	height: 32px;
+}
+.switch-track:has(> .theme-dial) > .switch-input::before {
+	display: none;
+}
+.theme-dial {
+	--on: 0;
+	--dial-ease: cubic-bezier(0.22, 0.74, 0.22, 1);
+	--engraved: color-mix(in srgb, var(--field-ink) 34%, transparent);
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	border-radius: inherit;
+	pointer-events: none;
+}
+.switch-track:has(:checked) > .theme-dial {
+	--on: 1;
+}
+.theme-sun,
+.theme-moon {
+	position: absolute;
+	top: var(--space-2);
+	width: 16px;
+	height: 16px;
+	color: color-mix(in oklab, var(--mark), var(--engraved) calc((1 - var(--lit)) * 100%));
+	scale: calc(1 + 0.25 * var(--lit));
+	transition:
+		color 280ms var(--dial-ease),
+		scale 280ms var(--dial-ease);
+}
+.frosted-glass .theme-dial .app-glyph {
+	display: block;
+	width: 16px;
+	height: 16px;
+	background: currentColor;
+}
+/* The slider's hover turn. 135° lands the rays on their resting pose, so only the motion shows. */
+.theme-sun {
+	--mark: var(--palette-ochre-600);
+	--lit: calc(1 - var(--on));
+	left: var(--space-2);
+	rotate: calc((1 - var(--on)) * 135deg);
+	transition:
+		color 280ms var(--dial-ease),
+		scale 280ms var(--dial-ease),
+		rotate 480ms ease-out;
+}
+/* Phosphor's crescent sits 0.5px up and right of its box; centre its full disc in the lens. */
+.theme-moon {
+	--mark: var(--palette-cream-50);
+	--lit: var(--on);
+	right: var(--space-2);
+	translate: -0.5px 0.5px;
+	transform-origin: calc(50% + 0.5px) calc(50% - 0.5px);
+}
+/* The slider's waxing disc, scaled from its 17px crescent to this 16px one; it starts at once. */
+.theme-wax {
+	position: absolute;
+	inset: 0;
+	width: 13px;
+	height: 13px;
+	margin: auto;
+	translate: 0.5px -0.5px;
+	border-radius: 50%;
+	background: currentColor;
+	mask-image: radial-gradient(circle, transparent 6.5px, var(--palette-black) 7px);
+	mask-size: 200% 200%;
+	mask-position: calc(50% - var(--on) * 80%) calc(50% + var(--on) * 80%);
+	transition: mask-position 420ms var(--dial-ease);
+}
+.theme-lens {
+	position: absolute;
+	inset: var(--space-1) auto auto var(--space-1);
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	background:
+		radial-gradient(
+			circle at 32% 26%,
+			color-mix(in srgb, var(--palette-white) 62%, transparent),
+			transparent 42%
+		),
+		var(--lens-tint);
+	box-shadow: var(--lens-edge);
+	backdrop-filter: var(--lens-filter);
+	translate: calc(var(--on) * 32px) 0;
+	transition: translate 280ms var(--dial-ease);
+}
+
+/* The track keeps Canvas in both states; a Highlight ring marks the lit mark instead. */
+@media (forced-colors: active) {
+	.switch-track:has(> .theme-dial) > .switch-input:checked {
+		background: Canvas;
+	}
+	.theme-wax {
+		forced-color-adjust: none;
+		background: CanvasText;
+	}
+	.theme-lens {
+		forced-color-adjust: none;
+		border: 2px solid Highlight;
+		background: none;
+		box-shadow: none;
+		backdrop-filter: none;
+	}
+}

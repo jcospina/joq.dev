@@ -1,4 +1,4 @@
-import type { Biome, Light } from "./climate";
+import type { Biome, TimeOfDay } from "./climate";
 import { grassSet, type Kit } from "./kit";
 import type { Building, Prop } from "./pieces";
 import { type Material, TILE } from "./tiles";
@@ -12,7 +12,7 @@ function paint(target: HTMLCanvasElement, art: HTMLCanvasElement) {
 
 export function showLightStudy(biome: Biome) {
 	for (const strip of document.querySelectorAll<HTMLCanvasElement>("[data-strip]")) {
-		const tiles = grassSet(biome, strip.dataset.strip as Light);
+		const tiles = grassSet(biome, strip.dataset.strip as TimeOfDay);
 		const ctx = strip.getContext("2d");
 		for (let x = 0; x < strip.width; x += tiles.length * TILE) {
 			tiles.forEach((tile, i) => {

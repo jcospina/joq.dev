@@ -1,0 +1,66 @@
+---
+import type { AppDefinition } from "../../apps/types";
+import { currentLink } from "../../site/mobile/current-link";
+import Button from "../controls/Button.astro";
+import ThemeSwitch from "../controls/ThemeSwitch.astro";
+import Icon from "../desktop/Icon.astro";
+import Typography from "../Typography.astro";
+import { inMenu, mobilePages } from "./pages";
+
+interface Props {
+	app: AppDefinition;
+}
+const { app } = Astro.props;
+---
+
+<!--
+	The phone menu drops from the bar as one sheet. It sits beside the bar, not inside it, so its
+	glass samples the page rather than the bar. The trigger lives in Navigation.astro.
+-->
+<div
+	id="mobile-menu"
+	class="mobile-menu"
+	data-shell-only="mobile"
+>
+	<div
+		class="mobile-menu-depth"
+		aria-hidden="true"
+	></div>
+	<div
+		class="mobile-menu-sheet"
+		data-lit-surface
+		data-lit-scheme
+	>
+		<nav aria-label="More pages">
+			<ul class="mobile-menu-list">
+				{mobilePages.filter(inMenu).map((item) => (
+					<li>
+						<Button
+							href={item.path}
+							intent="quiet"
+							class="mobile-menu-link"
+							aria-current={currentLink(app, item.path)}
+						>
+							<Icon name={item.icon} />
+							<Typography variant="md" weight="semibold" class="mobile-menu-label">
+								{item.title}
+							</Typography>
+							<Typography variant="xs" class="mobile-menu-note">
+								{item.description}
+							</Typography>
+						</Button>
+					</li>
+				))}
+			</ul>
+		</nav>
+		<section
+			class="mobile-menu-settings"
+			aria-label="Appearance"
+		>
+			<div class="mobile-menu-setting">
+				<Icon name="moon-fill" />
+				<ThemeSwitch />
+			</div>
+		</section>
+	</div>
+</div>

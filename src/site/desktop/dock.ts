@@ -1,9 +1,9 @@
 import { bindSingleSelect } from "../../components/controls/single-select";
-import type { createDesktop } from "../../lib/desktop/browser";
+import type { DesktopHandle } from "../../lib/desktop/browser";
 import { query } from "../dom";
 import { registry } from "../page";
 
-export function mountDock(world: HTMLElement, desktop: ReturnType<typeof createDesktop>) {
+export function mountDock(world: HTMLElement, desktop: DesktopHandle) {
 	const abort = new AbortController();
 	const { signal } = abort;
 	const group = query(".dock-destinations", world);

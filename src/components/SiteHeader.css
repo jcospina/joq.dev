@@ -20,10 +20,8 @@
 	--face-saturation: var(--glass-saturation);
 }
 /*
- * The bar's only free edge is its bottom, so its glass rim runs along it. Where the GPU draws
- * the rim (glass-rim/lens.ts) it eases the rim's clearer tint into the face's. Elsewhere (phones,
- * where the bar floats over the page, and browsers without WebGL2) the face keeps one tint and
- * only the rim's soft light marks the edge: a separate tint band would end in a hard line.
+ * The bar's only free edge is its bottom, so its rim runs there. Without the GPU rim the face keeps
+ * one tint and only the rim's light marks the edge: a separate tint band would end in a hard line.
  */
 .frosted-glass .world-bar:not(:has(> .glass-lens[data-gpu])) {
 	box-shadow: var(--rim-bar-light);
@@ -31,76 +29,19 @@
 .frosted-glass .wordmark {
 	text-decoration: none;
 	display: flex;
-	align-items: center;
+	align-items: baseline;
 	margin-right: var(--space-1);
+}
+/* An inferior at 60%: its baseline sits on the j and q descender line, 0.2em under the name's. */
+.frosted-glass .wordmark-suffix {
+	font-size: 0.6em;
+	font-weight: var(--font-weight-medium);
+	letter-spacing: 0;
+	translate: calc(0.03em / 0.6) calc(0.2em / 0.6);
+	--day-ink: color-mix(in srgb, var(--paper-day-muted) 72%, transparent);
+	--night-ink: color-mix(in srgb, var(--paper-night-muted) 72%, transparent);
+	color: var(--day-ink);
 }
 .header-navigation {
 	display: contents;
-}
-@media screen and (width > 1024px) {
-	.frosted-glass .world-bar {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) max-content minmax(max-content, 1fr);
-		column-gap: var(--space-2);
-	}
-	.header-navigation,
-	.header-status {
-		grid-row: 1;
-		display: flex;
-		align-items: center;
-		gap: clamp(var(--space-3), 1vw, var(--space-4));
-	}
-	.header-navigation {
-		grid-column: 1;
-		justify-self: start;
-		max-width: 100%;
-	}
-	.header-status {
-		grid-column: 3;
-		justify-self: end;
-	}
-	.frosted-glass .wordmark {
-		margin: 0;
-		/* Optically center the lowercase lettering against the app track. */
-		padding-block-end: var(--space-1);
-		line-height: 1;
-		font-size: 1.45rem;
-	}
-}
-@media screen and (1024px < width <= 1200px) {
-	.frosted-glass .world-bar:has(.desk-page-slot:not(:empty)) {
-		--slider-width: clamp(44px, calc(35vw - 320px), 100px);
-		column-gap: var(--space-1);
-		.dock-app {
-			padding-inline: var(--space-2);
-		}
-	}
-}
-
-/* The desktop-only fallback navigation follows the document when scripts are unavailable. */
-@media not screen and (width <= 1024px) {
-	html:not(.desktop-ready, [data-desktop-start]) .world-bar {
-		display: none;
-	}
-}
-
-@media screen and (width <= 1024px) {
-	html[data-live-site] {
-		.world-bar {
-			position: sticky;
-			top: 0;
-			display: flex;
-			visibility: visible;
-			padding-inline: var(--mobile-gutter);
-			gap: clamp(var(--space-3), 4vw, var(--space-6));
-		}
-	}
-}
-
-/* The bar meets the pane inset above 400px. Narrower phones need its last 16px to fit the nav. */
-@media screen and (width <= 400px) {
-	html[data-live-site] .world-bar {
-		padding-inline: var(--space-2);
-		gap: var(--space-1);
-	}
 }

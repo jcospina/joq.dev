@@ -1,15 +1,21 @@
-import { type Biome, biomes } from "./climate";
+import { type Biome, biomes, type TimeOfDay } from "./climate";
 import type { Kit } from "./kit";
 import { type Bridge, layout } from "./layout";
+import type { Camera } from "./pan";
 import type { Building } from "./pieces";
 import { type Material, noise, TILE } from "./tiles";
 
-type State = { x: number; y: number; size: number; seed: number; grid: boolean; biome: Biome };
+export interface WorkshopState extends Camera {
+	seed: number;
+	grid: boolean;
+	biome: Biome;
+	light: TimeOfDay;
+}
 export type Enabled = Record<Material, number[]>;
 type Layout = ReturnType<typeof layout>;
-type Scene = {
+type Frame = {
 	ctx: CanvasRenderingContext2D;
-	state: State;
+	state: WorkshopState;
 	kit: Kit;
 	enabled: Enabled;
 	map: Layout;
@@ -32,7 +38,7 @@ function roadMask(map: Layout, x: number, y: number) {
 		8 * Number(map.road(x - 1, y))
 	);
 }
-function variant(s: Scene, material: Material, x: number, y: number) {
+function variant(s: Frame, material: Material, x: number, y: number) {
 	const list = s.enabled[material];
 	return list[Math.floor(noise(x, y, s.state.seed) * list.length)] ?? 0;
 }
@@ -46,7 +52,7 @@ function draw(
 		ctx.drawImage(art, Math.round(x * TILE), Math.round(y * TILE));
 	}
 }
-function ground(s: Scene, x: number, y: number) {
+function ground(s: Frame, x: number, y: number) {
 	const grass = variant(s, "grass", x, y);
 	const water = variant(s, "water", x, y);
 	const mask = shoreMask(s.map, x, y);
@@ -55,11 +61,11 @@ function ground(s: Scene, x: number, y: number) {
 		draw(s.ctx, s.kit.roads[roadMask(s.map, x, y)], x, y);
 	}
 }
-function structure(s: Scene, key: Building, x: number, y: number) {
+function structure(s: Frame, key: Building, x: number, y: number) {
 	const material = key === "roof" || key === "ridge" || key === "eave" ? "brick" : "wood";
 	draw(s.ctx, s.kit.buildings[key][variant(s, material, x, y)], x, y);
 }
-function crossing(s: Scene, bridge: Bridge) {
+function crossing(s: Frame, bridge: Bridge) {
 	const { row, left, right } = bridge;
 	for (let x = left; x <= right; x++) {
 		structure(s, "deck", x, row);
@@ -69,7 +75,7 @@ function crossing(s: Scene, bridge: Bridge) {
 	}
 }
 
-function cottage(s: Scene) {
+function cottage(s: Frame) {
 	const left = s.map.houseX;
 	for (let x = left; x < left + 5; x++) {
 		structure(s, "wall", x, -1);
@@ -82,7 +88,7 @@ function cottage(s: Scene) {
 	structure(s, "window", left + 4, -1);
 	structure(s, "closed", left + 2, -1);
 }
-function occupied(s: Scene, x: number, y: number) {
+function occupied(s: Frame, x: number, y: number) {
 	const left = s.map.houseX;
 	if (x >= left - 1 && x <= left + 5 && y >= -5 && y <= 1) {
 		return true;
@@ -96,7 +102,7 @@ function occupied(s: Scene, x: number, y: number) {
 	}
 	return shoreMask(s.map, x, y) !== 0 || s.map.road(x, y) || s.map.road(x, y + 1);
 }
-function vegetation(s: Scene, bounds: Bounds) {
+function vegetation(s: Frame, bounds: Bounds) {
 	const { flora, density } = biomes[s.state.biome];
 	for (let y = bounds.top; y < bounds.bottom + 3; y++) {
 		for (let x = bounds.left - 2; x < bounds.right + 2; x++) {
@@ -124,7 +130,12 @@ function grid(ctx: CanvasRenderingContext2D, b: Bounds, line: number) {
 	}
 }
 
-export function drawWorld(ctx: CanvasRenderingContext2D, state: State, kit: Kit, enabled: Enabled) {
+export function drawWorld(
+	ctx: CanvasRenderingContext2D,
+	state: WorkshopState,
+	kit: Kit,
+	enabled: Enabled,
+) {
 	const { width, height } = ctx.canvas;
 	const cell = state.size;
 	const ox = Math.round(width / 2 + state.x * cell),
@@ -135,22 +146,22 @@ export function drawWorld(ctx: CanvasRenderingContext2D, state: State, kit: Kit,
 		top: Math.floor(-oy / cell),
 		bottom: Math.ceil((height - oy) / cell),
 	};
-	const scene = { ctx, state, kit, enabled, map: layout(state.seed, state.biome) };
+	const frame = { ctx, state, kit, enabled, map: layout(state.seed, state.biome) };
 	ctx.save();
 	ctx.translate(ox, oy);
 	ctx.scale(cell / TILE, cell / TILE);
 	ctx.imageSmoothingEnabled = false;
 	for (let y = bounds.top; y < bounds.bottom; y++) {
 		for (let x = bounds.left; x < bounds.right; x++) {
-			ground(scene, x, y);
+			ground(frame, x, y);
 		}
 	}
-	for (const bridge of scene.map.bridges) {
-		crossing(scene, bridge);
+	for (const bridge of frame.map.bridges) {
+		crossing(frame, bridge);
 	}
-	cottage(scene);
-	vegetation(scene, bounds);
-	draw(ctx, kit.props.player, scene.map.houseX + 2, 0.25);
+	cottage(frame);
+	vegetation(frame, bounds);
+	draw(ctx, kit.props.player, frame.map.houseX + 2, 0.25);
 	if (state.grid) {
 		grid(ctx, bounds, TILE / cell);
 	}

@@ -1,21 +1,25 @@
-import type { AppDefinition as DesktopApp } from "../lib/desktop";
+import type { DesktopApp } from "../lib/desktop";
 
 /** Serializable resource metadata; never contains a view, controller or article body. */
-export interface AppDefinition extends DesktopApp {
-	view: string;
+export interface Resource extends DesktopApp {
 	description: string;
 	icon: string;
 	launcher?: boolean;
 	experiment?: boolean;
 	desktopOnly?: boolean;
-	/** A full-screen mobile app whose window hides the desktop background; the mobile shell
-	    pauses the background render while it is open. */
+	/** Full screen on mobile: the shell pauses the wallpaper render while it is open. */
 	occludesWallpaper?: boolean;
 	kind?: "article" | "status";
 	published?: string;
 	contentId?: string;
 }
-export type Resource = Omit<AppDefinition, "view">;
+export interface AppDefinition extends Resource {
+	/** The app folder whose View.astro renders this resource. */
+	view: string;
+}
+export interface AppViewProps {
+	app: AppDefinition;
+}
 export interface AppModule {
 	order?: number;
 	resources: Resource[] | (() => Promise<Resource[]>);

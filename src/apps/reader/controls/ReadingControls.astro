@@ -1,8 +1,10 @@
 ---
+import Button from "../../../components/controls/Button.astro";
 import ChoiceOption from "../../../components/controls/ChoiceOption.astro";
-import CommandButton from "../../../components/controls/CommandButton.astro";
 import SingleSelect from "../../../components/controls/SingleSelect.astro";
-import SizeLadder from "./SizeLadder.astro";
+import SizeLadder, { type Props as SizeLadderProps } from "./SizeLadder.astro";
+
+type Props = SizeLadderProps;
 
 const { group } = Astro.props;
 const tones = ["Paper", "Sepia", "Sage", "Night"];
@@ -33,9 +35,9 @@ const tones = ["Paper", "Sepia", "Sage", "Night"];
 				</ChoiceOption>
 			))}
 		</SingleSelect>
-		<CommandButton
-			class="page-key reader-pill"
-			size="xs"
+		<Button
+			intent="icon"
+			class="page-key"
 			aria-label="Reading settings"
 			title="Reading settings"
 			aria-expanded="false"
@@ -48,7 +50,7 @@ const tones = ["Paper", "Sepia", "Sage", "Night"];
 				class="corner-dot"
 				aria-hidden="true"
 			></i>
-		</CommandButton>
+		</Button>
 	</div>
 </div>
 <section

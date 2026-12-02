@@ -1,0 +1,7 @@
+/* Phones: windows lose their frame, and the header floats over the page, not the wallpaper. */
+.frosted-glass {
+	.window > .glass-lens,
+	.glass-lens > canvas {
+		display: none;
+	}
+}

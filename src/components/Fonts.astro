@@ -1,0 +1,24 @@
+---
+import { Font } from "astro:assets";
+
+// Preload only the Latin faces the first screen sets: body copy, titles, the letter's kicker and the
+// handwritten signature. Other subsets, italics and DM Mono 500 load when text needs them.
+const latin = { subset: "latin", style: "normal" } as const;
+---
+
+<Font
+	cssVariable="--font-open-sans"
+	preload={[latin]}
+/>
+<Font
+	cssVariable="--font-sora"
+	preload={[latin]}
+/>
+<Font
+	cssVariable="--font-caveat"
+	preload={[latin]}
+/>
+<Font
+	cssVariable="--font-dm-mono"
+	preload={[{ ...latin, weight: 400 }]}
+/>

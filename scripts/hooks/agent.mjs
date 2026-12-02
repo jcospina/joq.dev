@@ -83,6 +83,7 @@ function pre(payload) {
 	}
 }
 const biome = resolve(root, "node_modules/.bin/biome");
+const commentBudget = resolve(root, "scripts/check-comment-budget.mjs");
 
 function check(files, format = false) {
 	const paths = files.map((file) => `./${relative(realpathSync(root), file)}`);
@@ -93,6 +94,7 @@ function check(files, format = false) {
 		run(biome, ["format", "--write", "--no-errors-on-unmatched", ...paths]);
 	}
 	run(biome, ["check", "--no-errors-on-unmatched", ...paths]);
+	run(process.execPath, [commentBudget, ...paths]);
 }
 
 function stop(payload) {

@@ -1,10 +1,16 @@
 import { z } from "astro/zod";
 
+const today = () => {
+	const now = new Date();
+	return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+};
+
 export const articleSchema = z
 	.object({
 		title: z.string().trim().min(1),
 		description: z.string().trim().min(1),
-		published: z.union([z.iso.date(), z.date()]).pipe(z.coerce.date()),
+		// Only uncommitted articles lack a date: scripts/check-articles.mjs stamps it at commit.
+		published: z.union([z.iso.date(), z.date()]).pipe(z.coerce.date()).default(today),
 		draft: z.boolean().default(true),
 		tags: z.array(z.string().trim().min(1)).default([]),
 	})

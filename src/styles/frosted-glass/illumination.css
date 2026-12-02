@@ -26,22 +26,59 @@
 	display: inline-block;
 	max-width: 100%;
 }
+/* Prose takes its ink once the light controller mounts and prints the same day ink until then, so
+   nothing shifts. The page only shows before then at the default light: a saved light hides it. */
+.frosted-glass [data-lit-prose] p:not([data-lit-ink]) {
+	color: var(--day-ink);
+}
 .frosted-glass [data-lit-ink] {
-	background-image: var(--light-gradient);
+	--lit-paint: var(--light-gradient);
+	--lit-fill: transparent;
+	background-image: var(--lit-paint);
 	background-attachment: scroll;
 	background-size: 100% 100%;
 	background-repeat: no-repeat;
 	background-clip: text;
 	-webkit-background-clip: text;
 	color: transparent;
-	-webkit-text-fill-color: transparent;
+	-webkit-text-fill-color: var(--lit-fill);
 }
-/* Native glyphs (especially italic endings) can overhang their advance box.
-   Extend the gradient's paint bounds, not the text's layout width. The light
-   controller samples the padded element, preserving the shared light field. */
+/* Gecko rasterizes text-clipped gradients on the CPU, so only text the boundary crosses takes one.
+   A settled light comes last: it outranks a side left from before it settled. */
+.frosted-glass [data-lit-ink][data-lit-side="day"] {
+	--lit-paint: none;
+	--lit-fill: var(--light-color-day);
+}
+.frosted-glass [data-lit-ink][data-lit-side="night"] {
+	--lit-paint: none;
+	--lit-fill: var(--light-color-night);
+}
+.frosted-glass[data-light-end="day"] [data-lit-ink] {
+	--lit-paint: none;
+	--lit-fill: var(--light-color-day);
+}
+.frosted-glass[data-light-end="night"] [data-lit-ink] {
+	--lit-paint: none;
+	--lit-fill: var(--light-color-night);
+}
+/* Emoji keep their own colours instead of the ink gradient (see src/site/appearance/emoji.ts).
+   The colour only reaches a font's single-colour fallback glyph. */
+.frosted-glass [data-lit-emoji] {
+	background: none;
+	color: light-dark(var(--paper-day-ink), var(--paper-night-ink));
+	-webkit-text-fill-color: currentcolor;
+}
+/* Glyphs (italic endings especially) overhang their advance box, so extend the gradient's paint
+   bounds without widening layout; the light controller samples the padded element. */
 .frosted-glass :is(.dock-label, h1, h2, h3) [data-lit-ink] {
 	padding: var(--space-2);
 	margin: calc(var(--space-2) * -1);
 	max-width: none;
 	overflow: visible;
+}
+/* Lit text leaves a link's underline transparent, and Gecko keeps decorations out of the clipped
+   glyphs. Each link samples its own scheme (data-lit-scheme in illumination.ts) for this ink. */
+.frosted-glass :is([data-lit-prose], [data-lit-ink]) a,
+.frosted-glass [data-lit-prose] a [data-lit-ink] {
+	text-decoration-color: light-dark(var(--day-ink), var(--night-ink));
 }

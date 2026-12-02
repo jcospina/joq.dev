@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { expect, test } from "@playwright/test";
+import { lightNow } from "./light";
 
 for (const width of [320, 390, 768, 1024]) {
 	test(`mobile pages use native navigation and edge-to-edge glass at ${width}px`, async ({
@@ -8,7 +9,12 @@ for (const width of [320, 390, 768, 1024]) {
 		await page.setViewportSize({ width, height: 844 });
 		await page.goto("/");
 		const nav = page.getByRole("navigation", { name: "Primary navigation" });
-		await expect(nav.getByRole("link")).toHaveText(["About me", "Blog", "Experiments"]);
+		// Phones keep About me and Blog in the bar; the menu holds the rest.
+		const phone = width <= 480;
+		await expect(page.getByRole("button", { name: "Menu" })).toBeVisible({ visible: phone });
+		await expect(nav.getByRole("link")).toHaveText(
+			phone ? ["About me", "Blog"] : ["About me", "Blog", "Experiments"],
+		);
 		await expect(nav.getByRole("link", { name: "About me" })).toHaveAttribute(
 			"aria-current",
 			"page",
@@ -16,18 +22,17 @@ for (const width of [320, 390, 768, 1024]) {
 		await expect.poll(() => nav.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
 		await expect(page.locator(".desktop-dock")).toBeHidden();
 		await expect(page.locator("#clock")).toBeHidden();
-		await expect(page.locator("#daylight")).toBeHidden();
+		await expect(page.locator(".header-status [data-theme-switch]")).toBeHidden();
 		await expect(page.locator(".window [data-drag]")).toBeHidden();
 		await expect(page.locator(".window [data-resize]:visible")).toHaveCount(0);
 		const bar = await nav.locator("..").boundingBox();
 		const content = page.locator(".window-content");
 		assert.ok(bar);
-		expect(await content.boundingBox()).toEqual({
-			x: 0,
-			y: bar.height,
-			width,
-			height: 844 - bar.height,
-		});
+		const pane = await content.boundingBox();
+		assert.ok(pane);
+		expect({ x: pane.x, y: pane.y, width: pane.width }).toEqual({ x: 0, y: bar.height, width });
+		// The pane fills the viewport under the bar; a longer page runs past it and the page scrolls.
+		expect(pane.height).toBeGreaterThanOrEqual(844 - bar.height);
 		await expect(content).toHaveCSS("backdrop-filter", /blur/);
 		await page.screenshot({ path: `test-results/site-mobile-${width}.png` });
 		await nav.getByRole("link", { name: "Blog" }).click();
@@ -89,23 +94,85 @@ test("crossing to mobile preserves desktop windows and follows their history as 
 	expect(await snapshot()).toBe(desktop);
 });
 
-test("the mobile theme toggle animates and persists across pages", async ({ page }) => {
+test("the phone menu's Theme switch animates and persists across pages", async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.goto("/");
-	const toggle = page.getByRole("button", { name: "Dark mode" });
+	const menu = page.getByRole("button", { name: "Menu" });
+	const toggle = page.getByRole("switch", { name: "Dark theme" });
 	const world = page.locator(".world");
-	await toggle.click();
-	await expect(toggle).toHaveAttribute("aria-pressed", "true");
+	await menu.click();
+	await toggle.check();
 	await expect(world).not.toHaveCSS("--light-progress", "0");
 	await expect(world).toHaveCSS("--light-progress", "1");
-	await page.getByRole("link", { name: "Explore my writing" }).click();
-	await expect(toggle).toHaveAttribute("aria-pressed", "true");
+	await page.keyboard.press("Escape");
+	await page.getByRole("link", { name: "joq.dev/blog" }).click();
+	await menu.click();
+	await expect(toggle).toBeChecked();
+	// The page change's fade began with motion allowed and outlives the switch to reduced motion.
+	await page.waitForFunction(() =>
+		document.getAnimations().every((a) => a.playState !== "running"),
+	);
 	await page.emulateMedia({ reducedMotion: "reduce" });
-	await toggle.click();
-	await expect(world).toHaveCSS("--light-progress", "0");
+	await toggle.uncheck();
+	expect(await lightNow(page)).toEqual({ end: "day", progress: "0", running: 0 });
 	await page.reload();
-	await expect(toggle).toHaveAttribute("aria-pressed", "false");
+	await menu.click();
+	await expect(toggle).not.toBeChecked();
+});
+
+test("the bar's Dark mode button and the phone menu's switch share one state", async ({ page }) => {
+	await page.setViewportSize({ width: 768, height: 844 });
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto("/");
+	const button = page.getByRole("button", { name: "Dark mode" });
+	await button.click();
+	expect(await lightNow(page)).toEqual({ end: "night", progress: "1", running: 0 });
+	await expect(button).toHaveAttribute("aria-pressed", "true");
+	await page.setViewportSize({ width: 390, height: 844 });
+	await expect(button).toBeHidden();
+	await page.getByRole("button", { name: "Menu" }).click();
+	await expect(page.getByRole("switch", { name: "Dark theme" })).toBeChecked();
+	await page.getByRole("switch", { name: "Dark theme" }).uncheck();
+	await page.setViewportSize({ width: 768, height: 844 });
+	await expect(button).toHaveAttribute("aria-pressed", "false");
+});
+
+test("the phone menu drops a sheet from the bar without changing the bar's glass", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 375, height: 812 });
+	await page.goto("/");
+	const bar = page.locator(".world-bar");
+	const menu = page.getByRole("button", { name: "Menu" });
+	const sheet = page.locator(".mobile-menu-sheet");
+	const more = page.getByRole("navigation", { name: "More pages" });
+	await expect(menu).toHaveAttribute("aria-expanded", "false");
+	await expect(more).toBeHidden();
+	const glass = await bar.evaluate((el) => getComputedStyle(el).backdropFilter);
+	await menu.click();
+	await expect(menu).toHaveAttribute("aria-expanded", "true");
+	await expect(more.getByRole("link", { name: /Experiments/ })).toBeVisible();
+	await expect(page.getByRole("switch", { name: "Dark theme" })).toBeVisible();
+	// The sheet's top band is the bar's own glass, so the bar hands it over unchanged.
+	await expect(sheet).toHaveCSS("backdrop-filter", glass);
+	await expect(bar).toHaveCSS("backdrop-filter", "none");
+	await page.keyboard.press("Escape");
+	await expect(menu).toBeFocused();
+	await expect(menu).toHaveAttribute("aria-expanded", "false");
+	await expect(more).toBeHidden();
+	await expect(bar).toHaveCSS("backdrop-filter", glass);
+	await menu.click();
+	await page.mouse.click(40, 700);
+	await expect(menu).toHaveAttribute("aria-expanded", "false");
+	await menu.click();
+	await more.getByRole("link", { name: /Experiments/ }).click();
+	await expect(page).toHaveURL("/experiments/");
+	await expect(menu).toHaveAttribute("aria-expanded", "false");
+	await expect(page.locator('#mobile-menu a[href="/experiments/"]')).toHaveAttribute(
+		"aria-current",
+		"page",
+	);
 });
 
 test("Paper previews follow the site theme in reading settings and on the Aa button", async ({
@@ -113,15 +180,16 @@ test("Paper previews follow the site theme in reading settings and on the Aa but
 }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.emulateMedia({ reducedMotion: "reduce" });
-	await page.goto("/blog/reading-the-moon/");
+	await page.goto("/blog/the-craft-still-lives/");
 	const sample = page.locator(".window-article");
 	const settings = sample.getByRole("button", { name: "Reading settings" });
 	const sheet = sample.locator(".page-sheet");
 	const dot = settings.locator(".corner-dot");
-	const toggle = page.getByRole("button", { name: "Dark mode" });
 	for (const scheme of ["light", "dark"]) {
 		if (scheme === "dark") {
-			await toggle.click();
+			await page.getByRole("button", { name: "Menu" }).click();
+			await page.getByRole("switch", { name: "Dark theme" }).check();
+			await page.keyboard.press("Escape");
 		}
 		await settings.click();
 		await expect(sheet).toHaveCSS("color-scheme", scheme);

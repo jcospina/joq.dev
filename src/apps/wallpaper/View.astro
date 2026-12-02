@@ -1,13 +1,15 @@
 ---
 import Button from "../../components/controls/Button.astro";
 import Window from "../../components/desktop/Window.astro";
-import type { AppDefinition } from "../types";
+import type { AppViewProps } from "../types";
 import AtlasChart from "./charts/AtlasChart.astro";
 import { charts } from "./studio/controls";
 import InkTable from "./studio/InkTable.astro";
 import "./View.css";
 
-const { app } = Astro.props as { app: AppDefinition };
+type Props = AppViewProps;
+
+const { app } = Astro.props;
 ---
 
 <Window

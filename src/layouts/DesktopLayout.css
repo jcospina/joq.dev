@@ -64,10 +64,24 @@ html[data-desktop-start="restore"],
 	filter: sepia(var(--sun-warmth, 0)) invert(calc(0.94 * var(--strand-night)));
 	opacity: calc(1 - 0.84 * var(--light-progress, 0) + 0.84 * var(--strand-night));
 }
-/* Reveal the header once the app controls and lighting are ready. */
-html[data-desktop-start]:not(.desktop-ready) .world-bar,
-html[data-desktop-start="restore"]:not(.desktop-ready) .world {
+/* A returning visitor's saved light, windows and wallpaper apply once the shell mounts, so their page
+   waits for it rather than flash the default day desktop first. */
+html[data-desktop-start="restore"]:not(.desktop-ready, .mobile-ready) .world {
 	visibility: hidden;
+}
+/* Script draws the wallpaper, so the canvas fades in over the plain ground once the shell is live. */
+html:not(.desktop-ready, .mobile-ready) .desktop-wallpaper {
+	opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+	html:is(.desktop-ready, .mobile-ready) .desktop-wallpaper {
+		animation: world-reveal 320ms ease-out;
+	}
+}
+@keyframes world-reveal {
+	from {
+		opacity: 0;
+	}
 }
 /* Keep the document readable when scripting is disabled or enhancement fails. */
 html:not(.desktop-ready, [data-desktop-start]) {
@@ -144,4 +158,9 @@ html:not(.desktop-ready, [data-desktop-start]) {
 	.desktop-wallpaper {
 		display: none;
 	}
+}
+
+/* Before a shell is live (static HTML), only the desktop's controls show, at every width. */
+html:not([data-live-site]) [data-shell-only="mobile"] {
+	display: none !important;
 }

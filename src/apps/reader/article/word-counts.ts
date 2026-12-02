@@ -11,7 +11,9 @@ function isText(node: Node): node is Text {
 // Split the rendered prose at the same headings as the contents rail.
 export function wordCounts(html: string): number[] {
 	const content = JSDOM.fragment(html);
-	for (const label of content.querySelectorAll(".note-reference,.note-back,[aria-hidden=true]")) {
+	for (const label of content.querySelectorAll(
+		"[data-footnote-ref],[data-footnote-backref],[aria-hidden=true]",
+	)) {
 		label.remove();
 	}
 	const sections: string[] = [];

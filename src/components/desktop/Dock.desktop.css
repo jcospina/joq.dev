@@ -1,0 +1,51 @@
+.frosted-glass {
+	--dock-app-height: 2rem;
+}
+.desktop-dock {
+	min-width: 0;
+}
+.dock-destinations {
+	--choice-height: var(--dock-app-height);
+	--choice-label-display: inline;
+	--day-ink: var(--field-ink-day);
+	--night-ink: var(--field-ink-night);
+	/* The theme switch's track (Switch.css): a frosted well cut into the bar. */
+	--depth: var(--inset-rest);
+	--settle: var(--inset-settle);
+	--light-color-day: color-mix(in srgb, var(--control-well-day) var(--field-alpha), transparent);
+	--light-color-night: color-mix(
+		in srgb,
+		var(--control-well-night) var(--field-alpha),
+		transparent
+	);
+	padding: var(--space-1);
+	border-radius: 999px;
+	background-image: var(--light-gradient);
+	backdrop-filter: var(--field-frost);
+	box-shadow: var(--inset-shadow);
+	transition: box-shadow var(--settle);
+	overflow-x: auto;
+}
+.dock-destinations:is(:hover, :has(:focus-visible)) {
+	--depth: var(--inset-hover);
+}
+.dock-destinations:has(.dock-app:active) {
+	--depth: var(--inset-press);
+	--settle: var(--inset-engage);
+}
+.dock-app:focus-visible {
+	outline: var(--focus-outline);
+	outline-color: var(--field-ink);
+	outline-offset: -3px;
+}
+.dock-app[data-running]:not([aria-current="true"])::after {
+	content: "";
+	position: absolute;
+	left: 50%;
+	bottom: var(--space-1);
+	transform: translateX(-50%);
+	width: 3px;
+	height: 3px;
+	background: var(--field-ink);
+	border-radius: 8px;
+}

@@ -12,13 +12,11 @@ The caption reads **late** _light_.
 
 ## A repeated heading
 
-A paragraph with **strong emphasis**, a [local link](/about/) and `inline code`.
+A paragraph with **strong emphasis**, a [local link](/about/) and `inline code`.[^rich]
 
-> [!MARGIN]
->
-> A **rich margin note** with a [link](https://example.com).
->
-> A second paragraph in the same note.
+[^rich]: A **rich footnote** with a [link](https://example.com).
+
+    A second paragraph in the same note.
 
 ### A subsection
 
@@ -29,8 +27,7 @@ A paragraph with **strong emphasis**, a [local link](/about/) and `inline code`.
 
 ## A repeated heading
 
-> [!MARGIN]
-> Another note in a different section.
+A second section with an inline note.^[Another note with _emphasis_ in a [different](https://example.com) section.]
 
 ```ts
 const answer = 42;

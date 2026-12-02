@@ -2,13 +2,23 @@
 import "./View.css";
 import { Image } from "astro:assets";
 import Window from "../../components/desktop/Window.astro";
+import TagList from "../../components/TagList.astro";
 import Typography from "../../components/Typography.astro";
 import { getPublishedArticles } from "../../site/publishing/articles";
-import type { AppDefinition } from "../types";
+import type { AppViewProps } from "../types";
 
-const { app } = Astro.props as { app: AppDefinition };
+type Props = AppViewProps;
+
+const { app } = Astro.props;
 const articles = await getPublishedArticles();
 const dates = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
+// Covers the window shows on open load eagerly; the rest wait until they scroll near.
+const firstScreen = 2;
+// A card is at least 320px tall, so its 3:2 cover paints at least 480px wide.
+const cover = {
+	widths: [480, 800, 1200, 1600],
+	sizes: "(max-width: 480px) 30rem, (max-width: 1024px) 100vw, 50rem",
+};
 ---
 
 <Window
@@ -26,32 +36,31 @@ const dates = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UT
 			>{app.title}</Typography
 		>
 		{articles.length ? (
-			<nav aria-label="Published writing">
-				{articles.map(({ id, data }) => (
+			<nav class="writing-list" aria-label="Published writing">
+				{articles.map(({ id, data }, index) => (
 					<a class="writing-index" href={`/blog/${id}/`} aria-label={data.title}>
 						{data.hero && (
 							<Image
-								class="writing-thumbnail"
+								class="writing-cover"
 								src={data.hero.src}
 								alt=""
-								widths={[144, 288]}
-								sizes="120px"
+								widths={cover.widths}
+								sizes={cover.sizes}
+								loading={index < firstScreen ? "eager" : "lazy"}
 							/>
 						)}
 						<div class="writing-entry">
-							<Typography as="small" variant="xs" family="code" class="writing-meta">
+							<Typography as="h2" variant="3xl" family="title" weight="semibold">
+								{data.title}
+							</Typography>
+							<Typography as="p" variant="md">
+								{data.description}
+							</Typography>
+							{data.tags.length > 0 && <TagList tags={data.tags} />}
+							<Typography as="small" variant="xs" family="code" class="writing-date">
 								<time datetime={data.published.toISOString().slice(0, 10)}>
 									{dates.format(data.published)}
 								</time>
-								{data.tags?.map((tag) => (
-									<span>{tag}</span>
-								))}
-							</Typography>
-							<Typography as="h2" variant="xl" family="title" weight="semibold">
-								{data.title}
-							</Typography>
-							<Typography as="p" variant="sm">
-								{data.description}
 							</Typography>
 						</div>
 					</a>

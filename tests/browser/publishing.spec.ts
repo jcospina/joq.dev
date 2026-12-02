@@ -5,11 +5,12 @@ import { expect, type Locator, test } from "@playwright/test";
 import { lightKey } from "../../src/site/preferences";
 import { readingSizes } from "../../src/site/reading-sizes";
 
-async function expectEndnoteNavigation(article: Locator) {
-	const ref = article.locator(".note-reference").first();
+async function expectFootnoteNavigation(article: Locator) {
+	const ref = article.locator("[data-footnote-ref]").first();
 	await ref.click();
-	await expect(article.locator(".collected-notes .margin-note").first()).toBeFocused();
-	await article.locator(".note-back").first().click();
+	const note = article.locator(".footnotes li").first();
+	await expect(note).toBeFocused();
+	await note.locator("[data-footnote-backref]").click();
 	await expect(ref).toBeFocused();
 	expect(await ref.evaluate((el: HTMLElement) => el.tabIndex)).toBe(0);
 }
@@ -52,7 +53,7 @@ test.describe("publishing integration", () => {
 		const article = page.locator(".window-article");
 		await expect(article).toBeVisible();
 		await expect(article).toHaveAttribute("data-client-state", "ready");
-		await expect(article.locator(".margin-note")).toHaveCount(2);
+		await expect(article.locator(".footnotes li")).toHaveCount(2);
 		await expect(article.locator(".article-body blockquote")).toHaveCount(1);
 		// Override the theme to verify each part of the article follows its own font token.
 		await article.evaluate((el: HTMLElement) => {
@@ -64,7 +65,7 @@ test.describe("publishing integration", () => {
 		await expect(article.locator(".article-body h2").first()).toHaveCSS("font-family", "serif");
 		await expect(article.locator(".article-body pre code")).toHaveCSS("font-family", "monospace");
 		await expect(article.locator(".article-document")).toHaveCSS("font-family", "sans-serif");
-		await expectEndnoteNavigation(article);
+		await expectFootnoteNavigation(article);
 		await expectReaderScale(article);
 		const outline = article.locator('.article-outline a[href$="#a-repeated-heading-1"]');
 		await outline.last().click();
@@ -95,11 +96,11 @@ test.describe("publishing integration", () => {
 		const page = await context.newPage();
 		await page.goto("http://127.0.0.1:14323/blog/publishing-test-article/");
 		await expect(page.locator("h1")).toHaveText("Publishing integration fixture");
-		await expect(page.locator(".margin-note strong")).toHaveText("rich margin note");
-		await page.locator(".note-reference").first().click();
-		await expect(page.locator(".collected-notes > aside").first()).toBeInViewport();
-		await page.locator(".note-back").first().click();
-		await expect(page.locator(".note-reference").first()).toBeFocused();
+		await expect(page.locator(".footnotes li strong")).toHaveText("rich footnote");
+		await page.locator("[data-footnote-ref]").first().click();
+		await expect(page.locator(".footnotes li:target")).toBeInViewport();
+		await page.locator(".footnotes li:target [data-footnote-backref]").click();
+		await expect(page.locator("[data-footnote-ref]").first()).toBeFocused();
 		await page.locator(".article-outline a").last().click();
 		await expect(page.locator(".article-body h2").last()).toBeInViewport();
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
@@ -110,15 +111,20 @@ test.describe("publishing integration", () => {
 	});
 });
 
-test("a folder-discovered app opens from the mobile navbar and mounts its controller", async ({
+test("a folder-discovered app opens from the phone menu and mounts its controller", async ({
 	page,
 }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto("/");
 	const nav = page.getByRole("navigation", { name: "Primary navigation" });
-	const link = nav.getByRole("link", { name: "Discovered app" });
-	await link.click();
-	await expect(link).toHaveAttribute("aria-current", "page");
+	// Phones keep About me and Blog in the bar; other launchers join the menu.
+	await page.getByRole("button", { name: "Menu" }).click();
+	const more = page.getByRole("navigation", { name: "More pages" });
+	await more.getByRole("link", { name: /Discovered app/ }).click();
+	await expect(page.locator('#mobile-menu a[href="/publishing-test-app/"]')).toHaveAttribute(
+		"aria-current",
+		"page",
+	);
 	const app = page.locator("[data-window]");
 	await expect(app).toHaveCount(1);
 	await app.getByRole("button", { name: "Increment" }).click();

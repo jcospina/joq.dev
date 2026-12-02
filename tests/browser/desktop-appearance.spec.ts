@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { paintLight, setTheme } from "./light";
 
-test("the desktop slider lights overlapping apps and restores its value on reload", async ({
+test("each frame of the theme switch lights overlapping apps, and the theme survives a reload", async ({
 	page,
 }) => {
 	const errors: string[] = [];
@@ -11,12 +12,7 @@ test("the desktop slider lights overlapping apps and restores its value on reloa
 	await page.locator('[data-app="blog"]').click();
 	await expect(page.locator("[data-window]")).toHaveCount(2);
 	for (const v of [0, 10, 25, 40, 50, 60, 75, 90, 100]) {
-		await page.locator("#daylight").fill(String(v));
-		await expect(page.locator("#daylight")).toHaveValue(String(v));
-		await expect(page.locator("#daylight")).toHaveAttribute(
-			"aria-valuetext",
-			new RegExp(`\\b${v}%`),
-		);
+		await paintLight(page, v);
 		await expect
 			.poll(() =>
 				page.locator(".window-about").evaluate((el) => {
@@ -35,8 +31,9 @@ test("the desktop slider lights overlapping apps and restores its value on reloa
 			)
 			.toBeLessThan(1);
 	}
+	await setTheme(page, "night");
 	await page.reload();
-	await expect(page.locator("#daylight")).toHaveValue("100");
+	await expect(page.locator(".world")).toHaveAttribute("data-light-end", "night");
 	expect(errors).toEqual([]);
 });
 
@@ -44,14 +41,24 @@ test("pointer sheen follows the system motion preference", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto("/");
 	await expect(page.locator("html")).toHaveClass("desktop-ready");
-	const world = page.locator(".world");
-	const sheen = () => world.evaluate((el: HTMLElement) => el.style.getPropertyValue("--sheen-x"));
+	const desktop = page.locator("#desktop");
+	const sheen = () => desktop.evaluate((el: HTMLElement) => el.style.getPropertyValue("--sheen-x"));
 	await page.mouse.move(830, 190);
 	await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
 	expect(await sheen()).toBe("");
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.mouse.move(920, 250);
 	await expect.poll(sheen).not.toBe("");
+	// The sheen reaches the frame's own layer, and nothing inside the window inherits it.
+	const x = await sheen();
+	const frame = page.locator(".window").first();
+	await expect
+		.poll(() => frame.evaluate((el) => getComputedStyle(el, "::after").backgroundImage))
+		.toContain(`at ${x}`);
+	const pane = frame.locator(".window-content");
+	expect(await pane.evaluate((el) => getComputedStyle(el).getPropertyValue("--sheen-x"))).toBe(
+		"50%",
+	);
 });
 
 test("opening a window shows its glass from the first frame", async ({ page }) => {
@@ -112,6 +119,8 @@ test("the light field follows a control for its full CSS transition", async ({ p
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.goto("/");
 	await expect(page.locator("html")).toHaveClass("desktop-ready");
+	// Only a light between the ends has a boundary that moving faces must follow.
+	await paintLight(page, 50);
 	const control = page.locator('[data-app="blog"]');
 	await control.evaluate((el: HTMLElement) => {
 		el.style.transition = "translate 350ms linear";

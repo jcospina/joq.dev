@@ -69,8 +69,29 @@ html[data-lab] .lab-body {
 	padding: var(--space-1) var(--space-2) var(--space-2);
 }
 html[data-lab] .lab-question {
+	display: grid;
+	gap: var(--space-2);
+}
+html[data-lab] .lab-question + .lab-question {
+	padding-top: var(--space-3);
+	border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+html[data-lab] .lab-question-toggle {
+	justify-content: flex-start;
+	width: 100%;
+	border-radius: 999px;
+}
+html[data-lab] .lab-question-toggle .action-label {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+}
+html[data-lab] .lab-ask {
 	margin: var(--space-2) var(--space-2) 0;
 	font-weight: 600;
+}
+html[data-lab] .lab-question .switch-row {
+	padding-inline: var(--space-2);
 }
 html[data-lab] .lab-studies.choice-group {
 	--choice-height: 2rem;

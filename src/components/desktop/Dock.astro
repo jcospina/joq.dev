@@ -1,5 +1,4 @@
 ---
-import "./Dock.css";
 import { apps } from "../../apps/catalog";
 import ChoiceOption from "../controls/ChoiceOption.astro";
 import SingleSelect from "../controls/SingleSelect.astro";
@@ -15,7 +14,7 @@ const destinations = apps.filter((app) => app.launcher);
 	aria-label="Dock"
 >
 	<SingleSelect
-		class="dock-destinations"
+		class="dock-destinations inset-surface"
 		data-lit-scheme
 		state="aria-current"
 	>

@@ -1,55 +1,17 @@
 import { lightConfig } from "../../../appearance/light-config";
+import { cssNumber } from "./css-number";
+import type { Glass, Layer, Light, UnitRgb, UnitRgba } from "./types";
 
 /**
- * The desktop and the rim's own light, read from the same tokens the CSS uses: the sky
- * gradient behind the wallpaper (.world in DesktopLayout.css), the wallpaper's day/night
- * treatment (.desktop-wallpaper) and the --rim-* tint and light layers.
- *
- * Reading is split by how often it changes. The light (sky, wallpaper treatment, tint) changes
- * with the daylight slider; the glass (light layers) is fixed by the rim's tokens.
+ * The desktop and the rim's light, read from the CSS tokens. The light (sky, wallpaper, tint) changes
+ * with the theme switch; the glass (light layers) is fixed by the --rim-* tokens.
  */
-export type Rgb = [number, number, number];
-export type Rgba = [number, number, number, number];
-
-/** One inset-shadow-like layer of the rim's light. Lengths are CSS px. */
-export interface Layer {
-	/** Offset toward the light (multiplied by the light direction), or fixed. */
-	offset: number;
-	blur: number;
-	spread: number;
-	color: { day: Rgba; night: Rgba };
-}
-
-export interface Light {
-	origin: number;
-	nightRadius: number;
-	stops: [number, number, number, number];
-	ground: Rgb[];
-	wallpaperFx: [number, number, number];
-	/** The paper glass is tinted with, by day and by night. */
-	paper: { day: Rgb; night: Rgb };
-	tint: { day: Rgba; night: Rgba };
-}
-
-export interface Glass {
-	/** How much paper the clear rim mixes in. */
-	rimTint: number;
-	sliver: Layer;
-	glint: Layer;
-	far: Layer;
-	cast: Layer;
-}
-
-export type Scene = Light & Glass;
 
 const groundTokens = ["--ground-night", "--wallpaper-sunset", "--wallpaper-gold", "--ground-day"];
 /** Matches --twilight-span-fraction and --twilight-gold-stop in DesktopLayout.css. */
 const twilight = { span: 0.65, gold: 0.45 };
 
-function number(style: CSSStyleDeclaration, name: string) {
-	const value = Number.parseFloat(style.getPropertyValue(name));
-	return Number.isFinite(value) ? value : 0;
-}
+const withoutAlpha = ([r, g, b]: UnitRgba): UnitRgb => [r, g, b];
 
 /**
  * Resolves CSS colours (any syntax, tokens included) through one hidden element inside the
@@ -64,7 +26,7 @@ export class Probe {
 		world.append(this.el);
 	}
 
-	resolve(color: string, scheme = "light"): Rgba {
+	resolve(color: string, scheme = "light"): UnitRgba {
 		this.el.style.colorScheme = scheme;
 		this.el.style.color = color;
 		const value = getComputedStyle(this.el).color;
@@ -83,12 +45,13 @@ export class Probe {
  * Parses the plain colour forms the palette writes (#rgb, #rrggbb, rgb(), color(srgb ...))
  * straight from a computed token, so following the light needs no style recalculation.
  */
-export function parseColor(text: string): Rgb | null {
+export function parseUnitRgb(text: string): UnitRgb | null {
 	const value = text.trim();
 	const hex = /^#([\da-f]{3}|[\da-f]{6})$/i.exec(value)?.[1];
 	if (hex) {
 		const full = hex.length === 3 ? [...hex].map((c) => c + c).join("") : hex;
-		return [0, 2, 4].map((i) => Number.parseInt(full.slice(i, i + 2), 16) / 255) as Rgb;
+		const channel = (i: number) => Number.parseInt(full.slice(i, i + 2), 16) / 255;
+		return [channel(0), channel(2), channel(4)];
 	}
 	const channels = /^(rgba?|color)\(\s*(srgb\s+)?([^)]*)\)$/i.exec(value);
 	const numbers = channels?.[3]?.match(/[\d.]+/g)?.map(Number);
@@ -96,16 +59,17 @@ export function parseColor(text: string): Rgb | null {
 		return null;
 	}
 	const scale = channels[1]?.toLowerCase() === "color" ? 1 : 255;
-	return numbers.slice(0, 3).map((n) => n / scale) as Rgb;
+	const [r = 0, g = 0, b = 0] = numbers;
+	return [r / scale, g / scale, b / scale];
 }
 
 /** Parses `color-mix(in srgb, <colour> N%, transparent)`, the form glass tints take. */
-export function parseMix(text: string): Rgba | null {
+export function parseMix(text: string): UnitRgba | null {
 	// Computed tokens keep the source's line breaks; collapse them first.
 	const mix = /^color-mix\(\s*in srgb\s*,\s*(.+?)\s+([\d.]+)%\s*,\s*transparent\s*\)$/i.exec(
 		text.replace(/\s+/g, " ").trim(),
 	);
-	const color = mix?.[1] && parseColor(mix[1]);
+	const color = mix?.[1] && parseUnitRgb(mix[1]);
 	return color && mix?.[2] ? [...color, Number(mix[2]) / 100] : null;
 }
 
@@ -128,10 +92,7 @@ function tokens(world: HTMLElement) {
 
 export function readLight(world: HTMLElement, probe: Probe, rimTint: number): Light {
 	const token = tokens(world);
-	const read = (name: string) => {
-		const value = Number.parseFloat(token(name));
-		return Number.isFinite(value) ? value : 0;
-	};
+	const read = (name: string) => cssNumber(token(name));
 	const light = read("--light-progress");
 	const sunset = read("--sunset-progress");
 	const warmth = read("--sun-warmth");
@@ -140,7 +101,7 @@ export function readLight(world: HTMLElement, probe: Probe, rimTint: number): Li
 	const strandNight = Math.max(0, (light - sunset) / (1 - sunset || 1));
 	// Tokens are plain colours; the probe is only a fallback for other syntaxes.
 	const rgb = (name: string) =>
-		parseColor(token(name)) ?? (probe.resolve(`var(${name})`).slice(0, 3) as Rgb);
+		parseUnitRgb(token(name)) ?? withoutAlpha(probe.resolve(`var(${name})`));
 	const paper = { day: rgb("--paper-day"), night: rgb("--paper-night") };
 	return {
 		origin: -lightConfig.originOffset,
@@ -155,17 +116,18 @@ export function readLight(world: HTMLElement, probe: Probe, rimTint: number): Li
 
 export function readGlass(world: HTMLElement, probe: Probe): Glass {
 	const style = getComputedStyle(world);
+	const read = (name: string) => cssNumber(style.getPropertyValue(name));
 	const layer = (name: string): Layer => {
 		const token = `var(--rim-${name})`;
 		return {
-			offset: number(style, `--rim-${name}-offset`),
-			blur: number(style, `--rim-${name}-blur`),
-			spread: number(style, `--rim-${name}-spread`) || number(style, `--rim-${name}-width`),
+			offset: read(`--rim-${name}-offset`),
+			blur: read(`--rim-${name}-blur`),
+			spread: read(`--rim-${name}-spread`) || read(`--rim-${name}-width`),
 			color: { day: probe.resolve(token, "light"), night: probe.resolve(token, "dark") },
 		};
 	};
 	return {
-		rimTint: number(style, "--rim-tint") / 100,
+		rimTint: read("--rim-tint") / 100,
 		sliver: layer("sliver"),
 		glint: layer("glint"),
 		far: layer("far"),

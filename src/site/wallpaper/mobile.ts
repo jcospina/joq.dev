@@ -1,26 +1,16 @@
+/**
+ * The wallpaper studio's full-screen mobile layout: a portrait preview of the live wallpaper on top
+ * and a switcher showing one control group (Strands, Flow, Waves, Origins, Inks) at a time.
+ *
+ * One group means one draggable pad, so the studio splits into fixed rows that never scroll: the
+ * pads capture pointer gestures, and a scrolling layout would fight them for the drag. This is shell
+ * code because only the viewport tells a phone from a small desktop window: app code is
+ * pane-responsive, and the studio window is below the pane breakpoint.
+ */
 import { query } from "../dom";
 import { mobileViewport } from "../viewport";
 import { drawToFit } from "./draw";
 import { readWallpaper } from "./live";
-import "./mobile.css";
-
-/**
- * The wallpaper studio's full-screen layout for the mobile shell. On a phone the window
- * fills the whole screen, so the live wallpaper is never visible behind it: a portrait
- * preview of it sits on top and a segmented switcher below shows one control group
- * (Strands, Flow, Waves, Origins, Inks) at a time.
- *
- * Showing one group means one draggable pad on screen, which lets the studio be split into
- * fixed rows that always fit the viewport — nothing scrolls. That matters because the pads
- * capture pointer gestures (touch-action: none + setPointerCapture), so a layout that needed
- * scrolling would fight the pad for the drag. The presentation details (how the fixed height
- * is split, where the switcher sits) are the open lab question — html[data-wallpaper-mobile] —
- * and are pure CSS, so this behaviour is the same for every candidate.
- *
- * This is shell code on purpose: app stylesheets and scripts are pane-responsive only, and the
- * studio window is narrower than the 1024px pane breakpoint, so the shell (viewport) is the one
- * place that can tell a phone from the small desktop window. The desktop studio is left untouched.
- */
 
 function panelsOf(desk: HTMLElement): HTMLElement[] {
 	const groups = [...desk.querySelectorAll<HTMLElement>(".atlas-group")];

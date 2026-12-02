@@ -1,43 +1,36 @@
+/**
+ * The soda-lime glass rim, drawn on the GPU in every engine (styles in frosted-glass/rim.css). Each
+ * surface's .glass-lens canvas draws only the rim and fades into the browser's frost on the face.
+ *
+ * Cost rules:
+ * - A redraw is a few uniforms, in the same frame as the change that caused it.
+ * - Layout and faces are measured only when something may have moved; light reads inline tokens.
+ * - Surfaces whose inputs did not change skip all GPU work.
+ * - Contexts start one per frame and are pooled with a warm spare: opening a window sets uniforms.
+ * - One frame chain follows the animations that move a surface; draws in between never fork it.
+ */
 import { lightConfig } from "../../../appearance/light-config";
+import { cssNumber } from "./css-number";
 import { faceOf } from "./face";
 import { blursCanvases, frostFor } from "./frost";
-import { type RimDraw, RimRenderer } from "./rim-gl";
+import { RimRenderer } from "./rim-gl";
 import { rimLighting } from "./rim-light";
-import { type Glass, type Light, Probe, readGlass, readLight, type Scene } from "./scene";
+import { Probe, readGlass, readLight } from "./scene";
 import {
 	beneath,
 	ghosts,
 	kinds,
 	makeLens,
 	mark,
-	type Optics,
 	opaque,
-	type Pane,
 	phone,
 	readOptics,
 	rect,
-	type Spare,
-	type Surface,
 	set,
 	surfaces,
 } from "./surface";
+import type { Frost, Glass, Light, Optics, Pane, RimDraw, Scene, Spare, Surface } from "./types";
 
-/**
- * The soda-lime glass rim, drawn on the GPU in every engine (styles in
- * src/styles/frosted-glass/rim.css).
- *
- * Each glass surface carries a .glass-lens: a WebGL canvas that shows the desktop through its
- * rounded rim, plus CSS fallback layers for the rim's tint and light. The browser keeps
- * blurring the real backdrop on the face, so whatever lies behind still shows through; the lens
- * draws only the rim and fades into that frost without a seam.
- *
- * Cost control:
- * - A redraw is a few uniforms, in the same frame as the change that caused it.
- * - Layout and each surface's face are measured only when something may have moved; following
- *   the light reads inline tokens and never forces a style or layout pass.
- * - Surfaces whose inputs did not change skip all GPU work.
- * - Contexts start one per frame, compile in parallel, and are pooled, never torn down.
- */
 export class Lenses {
 	readonly surfaces = new Map<HTMLElement, Surface>();
 	readonly pool: Spare[] = [];
@@ -58,6 +51,10 @@ export class Lenses {
 	pending = 0;
 	/** At most one new context per pass, so starting the rim never stalls a frame. */
 	created = false;
+	/** The wallpaper textures the surfaces last drew with, for the spare to upload ahead. */
+	uploaded: { frost: Frost | null; key: string } | null = null;
+	/** Idle work preparing the spare context; cancels itself on destroy. */
+	warming: (() => void) | null = null;
 
 	constructor(readonly world: HTMLElement) {
 		this.wallpaper = world.querySelector<HTMLCanvasElement>(".desktop-wallpaper");
@@ -110,14 +107,20 @@ export class Lenses {
 				this.update(el, surface);
 			}
 		}
-		if (follow || this.frame) {
+		if (follow) {
 			this.follow();
 		}
 	}
 
 	surface(el: HTMLElement) {
-		const surface = this.surfaces.get(el) ?? makeLens(el, this.pool);
+		const known = this.surfaces.get(el);
+		if (known) {
+			return known;
+		}
+		const surface = makeLens(el, this.pool);
 		this.surfaces.set(el, surface);
+		// The spare went to this surface: prepare the next window's while the page idles.
+		this.warm();
 		return surface;
 	}
 
@@ -146,7 +149,7 @@ export class Lenses {
 			el,
 			box: el.getBoundingClientRect(),
 			z: Number(el.style.zIndex) || 0,
-			radius: Number.parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0,
+			radius: cssNumber(getComputedStyle(el).borderTopLeftRadius),
 		}));
 	}
 
@@ -162,8 +165,7 @@ export class Lenses {
 		}
 	}
 
-	/** Draws in the next frame: for surfaces still waiting on a context or a shader, and for
-	 * changes best drawn after that frame's other writes. */
+	/** Draws in the next frame, for surfaces still waiting on a context or a shader. */
 	retry() {
 		this.pending ||= requestAnimationFrame(() => {
 			this.pending = 0;
@@ -196,14 +198,20 @@ export class Lenses {
 		surface.inputs = drawn ? inputs : "";
 	}
 
-	/** Windows open and close with WAAPI animations, which no observer sees; follow them. */
+	/**
+	 * Follows WAAPI window animations, which no observer sees, one pass per frame. Only animations on
+	 * or around a surface can move it; motion inside one leaves the rim alone.
+	 */
 	follow() {
-		this.frame = 0;
+		if (this.frame) {
+			return;
+		}
 		const moving = this.world
 			.getAnimations({ subtree: true })
-			.some((animation) => animation.playState === "running");
+			.some((animation) => animation.playState === "running" && movesSurface(animation));
 		if (moving) {
 			this.frame = requestAnimationFrame(() => {
+				this.frame = 0;
 				this.moved = true;
 				this.draw(true);
 			});
@@ -252,7 +260,13 @@ export class Lenses {
 			const [, blur] = values.frostSigmas;
 			const frost =
 				blur > 0 ? frostFor(this.wallpaper, this.version, blur, values.texelScale) : null;
-			renderer.upload(this.wallpaper, frost, `${this.version}|${blur}`);
+			const key = `${this.version}|${blur}`;
+			renderer.upload(this.wallpaper, frost, key);
+			if (this.uploaded?.key !== key) {
+				// New wallpaper textures: bring the spare up to date too.
+				this.uploaded = { frost, key };
+				this.warm();
+			}
 		}
 		renderer.draw(values);
 		surface.key = key;
@@ -309,21 +323,50 @@ export class Lenses {
 	}
 
 	/**
-	 * Keeps one compiled context in the pool, made while the page is idle, so the next window
-	 * to open draws its rim without compiling a shader during its opening animation.
+	 * Keeps a compiled spare context with the wallpaper uploaded, so the next window draws its rim
+	 * without creating a context, linking a shader or uploading textures while it opens.
 	 */
 	warm() {
-		if (this.pool.length > 0 || !this.optics) {
+		if (this.warming || !this.optics || phone.matches || opaque.matches) {
 			return;
 		}
-		const canvas = document.createElement("canvas");
-		const renderer = RimRenderer.create(canvas);
-		renderer?.ready();
-		this.pool.push({ canvas, renderer });
+		this.warming = whenQuiet(() => {
+			this.warming = null;
+			this.prepare();
+		});
+	}
+
+	/**
+	 * One blocking step per quiet period, since each can take several milliseconds where shaders
+	 * do not compile in parallel (Gecko): create the context, finish its link, upload the wallpaper.
+	 */
+	prepare() {
+		if (!this.optics) {
+			return;
+		}
+		const spare = this.pool.at(-1);
+		if (!spare) {
+			const canvas = document.createElement("canvas");
+			this.pool.push({ canvas, renderer: RimRenderer.create(canvas) });
+			this.warm();
+			return;
+		}
+		const { renderer } = spare;
+		const linked = renderer?.linked;
+		const ready = renderer?.ready();
+		if (ready === false || (ready && !linked)) {
+			this.warm();
+			return;
+		}
+		if (ready && this.wallpaper && this.uploaded) {
+			renderer?.upload(this.wallpaper, this.uploaded.frost, this.uploaded.key);
+		}
 	}
 
 	/** Contexts are left for the page to release: tearing one down stalls some engines. */
 	destroy() {
+		this.warming?.();
+		this.optics = null;
 		cancelAnimationFrame(this.frame);
 		cancelAnimationFrame(this.pending);
 		for (const { lens } of this.surfaces.values()) {
@@ -333,4 +376,37 @@ export class Lenses {
 		this.pool.length = 0;
 		this.probe.remove();
 	}
+}
+
+/** Whether an animation runs on a glass surface or on an element holding one. */
+function movesSurface(animation: Animation) {
+	const target = animation.effect instanceof KeyframeEffect ? animation.effect.target : null;
+	return target !== null && (target.matches(surfaces) || target.querySelector(surfaces) !== null);
+}
+
+/**
+ * The idle time a step of GPU set-up needs. Browsers grant up to 50ms once nothing is drawing, but
+ * only what is left of a frame while something is, so a drag or a window opening never gets one.
+ */
+const quietMs = 20;
+
+/**
+ * Runs `run` once the page is quiet: in an idle period long enough to absorb a blocking GPU call.
+ * Where there is no idle callback, it waits a moment instead. Returns a cancel.
+ */
+function whenQuiet(run: () => void) {
+	if (!("requestIdleCallback" in window)) {
+		const id = setTimeout(run, 200);
+		return () => clearTimeout(id);
+	}
+	let id = 0;
+	const wait = (deadline: IdleDeadline) => {
+		if (deadline.timeRemaining() < quietMs) {
+			id = requestIdleCallback(wait);
+			return;
+		}
+		run();
+	};
+	id = requestIdleCallback(wait);
+	return () => cancelIdleCallback(id);
 }

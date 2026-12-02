@@ -1,0 +1,168 @@
+.mobile-nav {
+	display: flex;
+	align-items: center;
+	gap: clamp(var(--space-3), 4vw, var(--space-6));
+	margin-left: auto;
+	min-width: 0;
+	overflow-x: auto;
+}
+
+.mobile-nav a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	white-space: nowrap;
+	text-decoration: none;
+}
+
+.mobile-nav a[aria-current] {
+	box-shadow: inset 0 -2px var(--accent);
+}
+
+/* Just the glyph: this must outrank `.world button` (base.css), which frames every button. */
+.frosted-glass .mobile-theme {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	flex-shrink: 0;
+	border: 0;
+	border-radius: 50%;
+	padding: var(--space-2);
+	background: transparent;
+}
+
+.mobile-theme .app-glyph {
+	grid-area: 1 / 1;
+	background: currentColor;
+	width: 21px;
+	height: 21px;
+	color: var(--palette-ochre-700);
+	transition:
+		opacity 280ms ease,
+		transform 420ms ease;
+}
+
+.mobile-theme .app-glyph:last-child {
+	color: var(--palette-sky-200);
+}
+
+.mobile-theme[aria-pressed="false"] .app-glyph:last-child,
+.mobile-theme[aria-pressed="true"] .app-glyph:first-child {
+	opacity: 0;
+	transform: rotate(-75deg) scale(0.6);
+}
+
+@media screen and (width <= 400px) {
+	.mobile-nav {
+		gap: var(--space-2);
+	}
+}
+
+/*
+ * The bar's controls need the shell script, so they show only once <html> carries
+ * data-desktop-start or .mobile-ready; without either, every page stays in the bar.
+ */
+html:not([data-desktop-start], .mobile-ready) .mobile-theme {
+	display: none;
+}
+
+/*
+ * Phones keep About me and Blog in the bar; the other pages and Dark mode move into the menu
+ * (MobileMenu.astro).
+ */
+.frosted-glass .action.mobile-menu-trigger {
+	display: none;
+}
+@media screen and (width <= 480px) {
+	html[data-live-site]:is([data-desktop-start], .mobile-ready) .world-bar {
+		.mobile-nav {
+			gap: var(--space-4);
+		}
+		.mobile-nav a[data-menu-page],
+		.mobile-theme {
+			display: none;
+		}
+		.action.mobile-menu-trigger {
+			display: inline-flex;
+		}
+	}
+}
+
+/*
+ * The menu button is a 36px well cut into the bar in the dock's material (Dock.css). It deepens
+ * when pressed and stays pressed while the menu is open. Its tap area reaches 44px.
+ */
+.frosted-glass .world-bar .action.mobile-menu-trigger {
+	--menu-glyph-width: 16px;
+	--menu-glyph-line: 1.75px;
+	--menu-glyph-pitch: 4.5px;
+	flex: none;
+	margin-inline-start: var(--space-2);
+	&::after {
+		content: "";
+		position: absolute;
+		inset: calc(var(--space-1) * -1);
+		border-radius: inherit;
+	}
+	.action-label {
+		display: inline-flex;
+	}
+	> .action-surface {
+		opacity: 1;
+		backdrop-filter: none;
+		background: color-mix(in srgb, currentColor 7%, transparent);
+		box-shadow: inset 0 1px 2px color-mix(in srgb, var(--shade-day) 9%, transparent);
+		transition:
+			background-color 140ms ease-out,
+			box-shadow 140ms ease-out;
+	}
+	&:is(:active, [aria-expanded="true"]) > .action-surface {
+		background: color-mix(in srgb, currentColor 12%, transparent);
+		box-shadow: inset 0 2px 4px color-mix(in srgb, var(--shade-day) 18%, transparent);
+	}
+}
+
+/* Three equal lines, as tall as the links' capitals and as heavy as their stems, cross into an X. */
+.menu-glyph {
+	position: relative;
+	display: block;
+	flex: none;
+	width: var(--menu-glyph-width);
+	height: calc(2 * var(--menu-glyph-pitch) + var(--menu-glyph-line));
+}
+.menu-glyph i {
+	position: absolute;
+	inset: 50% 0 auto;
+	height: var(--menu-glyph-line);
+	border-radius: var(--menu-glyph-line);
+	--light-color-day: var(--day-label);
+	--light-color-night: var(--night-label);
+	background-image: var(--light-gradient);
+	translate: 0 calc(var(--menu-glyph-line) / -2);
+	transition:
+		translate 220ms var(--menu-ease),
+		rotate 220ms var(--menu-ease),
+		opacity 140ms ease;
+}
+.menu-glyph i:nth-child(1) {
+	translate: 0 calc(-1 * var(--menu-glyph-pitch) - var(--menu-glyph-line) / 2);
+}
+.menu-glyph i:nth-child(3) {
+	translate: 0 calc(var(--menu-glyph-pitch) - var(--menu-glyph-line) / 2);
+}
+[aria-expanded="true"] > .action-label > .menu-glyph i {
+	translate: 0 calc(var(--menu-glyph-line) / -2);
+	rotate: 45deg;
+}
+[aria-expanded="true"] > .action-label > .menu-glyph i:nth-child(2) {
+	opacity: 0;
+}
+[aria-expanded="true"] > .action-label > .menu-glyph i:nth-child(3) {
+	rotate: -45deg;
+}
+@media (forced-colors: active) {
+	.menu-glyph i {
+		background: CanvasText;
+	}
+}

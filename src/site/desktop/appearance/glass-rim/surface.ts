@@ -1,5 +1,5 @@
-import type { Face } from "./face";
-import type { RimRenderer } from "./rim-gl";
+import { cssNumber } from "./css-number";
+import type { Optics, Pane, Spare, Surface } from "./types";
 
 /** The glass surfaces that carry a rim, and which of their edges it runs along. */
 export const kinds = [
@@ -14,50 +14,9 @@ export const ghostLimit = 8;
 export const phone = matchMedia("screen and (width <= 1024px)");
 export const opaque = matchMedia("(prefers-reduced-transparency: reduce)");
 
-export interface Optics {
-	width: number;
-	depth: number;
-	gap: number;
-	softness: number;
-	soft: boolean;
-	dispersion: number;
-}
-
-/** A surface's layout and face, measured only when geometry may have changed. */
-export interface Shape {
-	box: DOMRect;
-	width: number;
-	height: number;
-	className: string;
-	face: Face;
-}
-
-export interface Surface {
-	lens: HTMLElement;
-	canvas: HTMLCanvasElement;
-	renderer: RimRenderer | null;
-	shape: Shape | null;
-	/** Cheap summary of what the last draw depended on. */
-	inputs: string;
-	key: string;
-}
-
-/** A closed window's canvas and context, kept for the next window. */
-export interface Spare {
-	canvas: HTMLCanvasElement;
-	renderer: RimRenderer | null;
-}
-
-export interface Pane {
-	el: HTMLElement;
-	box: DOMRect;
-	z: number;
-	radius: number;
-}
-
 export function readOptics(world: HTMLElement): Optics | null {
 	const style = getComputedStyle(world);
-	const read = (name: string) => Number.parseFloat(style.getPropertyValue(name)) || 0;
+	const read = (name: string) => cssNumber(style.getPropertyValue(name));
 	const optics = {
 		width: read("--rim-width"),
 		depth: read("--rim-depth"),

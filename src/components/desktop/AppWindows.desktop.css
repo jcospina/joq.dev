@@ -1,0 +1,90 @@
+/* Desktop frame geometry: where each app's window opens and how large. Inner app content lives in its View.css. */
+.frosted-glass :is(.window-about, .window-writing) {
+	--page-width: 53%;
+	width: var(--page-width);
+}
+@media (max-width: 1100px) {
+	.frosted-glass :is(.window-about, .window-writing) {
+		--page-width: 470px;
+	}
+}
+.frosted-glass .window-about {
+	left: 0;
+	top: 0;
+	height: 100%;
+}
+/* About keeps a letter's measure on wide desks; the Blog grid uses the room. */
+@media (min-width: 1600px) {
+	.frosted-glass .window-about {
+		--page-width: 620px;
+	}
+}
+.frosted-glass .window-writing {
+	--writing-inset: var(--space-8);
+	left: calc(100% - var(--page-width) - var(--writing-inset));
+	top: var(--writing-inset);
+	height: calc(100% - var(--writing-inset) * 2);
+}
+.frosted-glass .window-experiments {
+	left: 5%;
+	top: 8%;
+	width: min(480px, 90%);
+	height: min(400px, 80%);
+}
+
+.frosted-glass .window-wallpaper {
+	--wallpaper-frame-width: 556px;
+	top: 4%;
+	left: max(2%, calc(100% - var(--wallpaper-frame-width) - var(--space-1) * 7));
+	width: min(var(--wallpaper-frame-width), 96%);
+	height: min(550px, 82%);
+}
+
+.frosted-glass .window-status {
+	--status-width: min(var(--status-max-width, 480px), calc(100% - var(--space-6)));
+	top: min(10%, calc(var(--space-6) * 3));
+	left: calc((100% - var(--status-width)) / 2);
+	width: var(--status-width);
+	height: min(var(--status-max-height, 390px), 84%);
+}
+.window-not-found {
+	--status-max-width: 560px;
+	--status-max-height: 460px;
+}
+
+.frosted-glass .window-article {
+	--reader-frame-width: calc(1030px + 2 * var(--content-gutter));
+	width: min(var(--reader-frame-width), 94%);
+	height: 81%;
+	left: max(3%, calc((100% - var(--reader-frame-width)) / 2));
+	top: 3.5%;
+}
+
+/* The reader scrolls its article, not the pane, so in full screen the article clears the topbar
+   itself and its kicker and contents rail make room for the frame tab. */
+.window-article.maximized:has(> .window-actions) {
+	--pane-clearance: 0px;
+
+	.article-document {
+		padding-block-start: calc(var(--topbar-height) + var(--pane-inset));
+	}
+	.article-scroll {
+		scroll-padding-top: var(--topbar-height);
+	}
+	.opening-kicker {
+		/* Reserve the tab's row at the top of the cover. */
+		padding-block-start: calc(var(--button-height-xs) + var(--space-2));
+	}
+	.opening-kicker .article-tags {
+		margin: 0;
+	}
+	@container app (width > 1024px) {
+		.reader-spread > .article-outline {
+			top: calc(var(--topbar-height) + var(--reader-outline-inset, var(--pane-inset)));
+		}
+	}
+	/* At these widths the sticky contents rail shares the tab's horizontal space. */
+	@media (max-width: 89rem) {
+		--reader-outline-inset: calc(var(--frame-tab-row) + var(--space-2));
+	}
+}

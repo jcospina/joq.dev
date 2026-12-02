@@ -3,6 +3,11 @@ import ChoiceOption from "../../../components/controls/ChoiceOption.astro";
 import SingleSelect from "../../../components/controls/SingleSelect.astro";
 import { defaultReadingSize, readingSizes } from "../../../site/reading-sizes";
 
+export interface Props {
+	/** The radio group name, unique per article so each window keeps its own choice. */
+	group: string;
+}
+
 const { group } = Astro.props;
 ---
 

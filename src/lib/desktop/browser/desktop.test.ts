@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { query } from "./dom";
-import { createDesktop, createHTMLLoader } from "./index";
+import { createDesktop, createHTMLLoader, type DesktopHandle, type DesktopOptions } from "./index";
 
 const frame = () => {
 	const node = document.createElement("section");
@@ -11,7 +11,7 @@ const frame = () => {
 	return node;
 };
 const disposals: (() => void)[] = [];
-function fixture(overrides: Partial<Parameters<typeof createDesktop>[0]> = {}) {
+function fixture(overrides: Partial<DesktopOptions> = {}) {
 	const root = document.createElement("div");
 	root.innerHTML =
 		'<main></main><nav></nav><aside hidden><a href="/a/">A</a></aside><button></button><output></output>';
@@ -39,7 +39,7 @@ function fixture(overrides: Partial<Parameters<typeof createDesktop>[0]> = {}) {
 	});
 	return { root, desktop, load, api };
 }
-function activeId(api: ReturnType<typeof createDesktop>) {
+function activeId(api: DesktopHandle) {
 	const { active } = api.getState();
 	if (active === null) {
 		throw new Error("Expected an active desktop window");
@@ -203,7 +203,7 @@ it("restores pending windows silently while a user-opened window still animates"
 	};
 	history.replaceState({ desktop: snapshot }, "", "/a/");
 	const restoredContent = Promise.withResolvers<HTMLElement>();
-	const animateWindow = vi.fn<NonNullable<Parameters<typeof createDesktop>[0]["animateWindow"]>>();
+	const animateWindow = vi.fn<NonNullable<DesktopOptions["animateWindow"]>>();
 	const template = document.createElement("template");
 	template.content.append(frame());
 	const { api } = fixture({
@@ -242,6 +242,42 @@ it("supports keyboard geometry, maximizing and focus fallback", async () => {
 	await settle();
 	api.dispatch({ type: "close", id: activeId(api) });
 	expect(api.getState().windows.find((w) => w.id === api.getState().active)?.path).toBe("/a/");
+});
+describe("maximized address parameter", () => {
+	const full = { history: true, maximizedParam: "full", historySearch: "?lab=true" } as const;
+	const address = () => `${location.pathname}${location.search}`;
+	afterEach(() => history.replaceState(null, "", "/"));
+
+	it("opens a shared link full screen and follows the active window", async () => {
+		history.replaceState(null, "", "/a/?lab=true&full=true");
+		const { api, desktop } = fixture({ ...full, initialPath: "/a/" });
+		await settle();
+		const [a] = api.getState().windows;
+		expect(a?.maximized).toBe(true);
+		expect(address()).toBe("/a/?lab=true&full=true");
+		query<HTMLButtonElement>("[data-maximize]", desktop).click();
+		expect(address()).toBe("/a/?lab=true");
+		query<HTMLButtonElement>("[data-maximize]", desktop).click();
+		api.open("/b/");
+		await settle();
+		expect(address()).toBe("/b/?lab=true");
+		api.dispatch({ type: "focus", id: a?.id ?? "" });
+		expect(address()).toBe("/a/?lab=true&full=true");
+	});
+	it("writes a saved full-screen window into a plain address", () => {
+		history.replaceState(null, "", "/a/");
+		const saved = { id: "window-1", path: "/a/", maximized: true };
+		fixture({ ...full, initialState: { windows: [saved], active: saved.id, sequence: 1 } });
+		expect(address()).toBe("/a/?full=true");
+	});
+	it("maximizes on browser navigation to a full-screen entry without desktop state", async () => {
+		history.replaceState(null, "", "/a/");
+		const { api } = fixture({ ...full, initialPath: "/a/" });
+		history.replaceState(null, "", "/b/?full=true");
+		window.dispatchEvent(new PopStateEvent("popstate", { state: null }));
+		await settle();
+		expect(api.getState().windows).toMatchObject([{ path: "/b/", maximized: true }]);
+	});
 });
 
 describe("optional HTML loader", () => {

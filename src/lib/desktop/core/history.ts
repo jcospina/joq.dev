@@ -1,11 +1,8 @@
 import type { DesktopState, DesktopWindow, Rect } from "./model";
-
-function record(value: unknown): value is Record<string, unknown> {
-	return typeof value === "object" && value !== null;
-}
+import { isRecord } from "./objects";
 
 export function readRect(value: unknown): Rect | undefined {
-	if (!record(value)) {
+	if (!isRecord(value)) {
 		return;
 	}
 	const { x, y, width, height } = value;
@@ -28,7 +25,7 @@ function readWindow(
 	sequence: number,
 	hasPath: (path: string) => boolean,
 ): DesktopWindow | undefined {
-	if (!record(value)) {
+	if (!isRecord(value)) {
 		return;
 	}
 	const { id, path, maximized } = value;
@@ -66,7 +63,7 @@ export function readSnapshot(
 	value: unknown,
 	hasPath: (path: string) => boolean,
 ): DesktopState | undefined {
-	if (!record(value)) {
+	if (!isRecord(value)) {
 		return;
 	}
 	const { active, sequence, windows: entries } = value;

@@ -1,13 +1,23 @@
 import { amber300, day, ink } from "../appearance/palette-colors";
 
-export const defaultPalette = {
+/** Base inks colour most strands; the two accents take the shares set by the colour mix. */
+export interface Inks {
+	base: readonly string[];
+	primary: string;
+	secondary: string;
+}
+export interface Palette extends Inks {
+	name: string;
+}
+
+export const defaultPalette: Palette = {
 	name: "Desktop",
 	base: [day.sky, day.paper, ink.dayMuted],
 	primary: day.accent,
 	secondary: amber300,
 };
 
-export const palettes = [
+export const palettes: readonly Palette[] = [
 	defaultPalette,
 	{
 		name: "Summer Fun",

@@ -9,41 +9,68 @@
 	margin: var(--space-4) 0;
 }
 .writing-content > h1 {
-	margin: 0 0 var(--space-4);
+	margin: 0 0 clamp(var(--space-6), 4cqi, var(--space-9));
+	padding-bottom: var(--space-4);
+	border-bottom: 1px solid var(--line);
 }
+.writing-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
+	gap: clamp(var(--space-4), 3cqi, var(--space-8));
+}
+/* The photo is the card: its copy sits on a scrim at the foot, and the card grows to fit it. */
 .writing-index {
-	display: flex;
-	align-items: start;
-	gap: var(--space-4);
+	display: grid;
+	grid-template-areas: "cover";
+	min-height: clamp(20rem, 64cqi, 30rem);
+	overflow: hidden;
+	isolation: isolate;
+	border-radius: var(--space-4);
+	/* Holds the copy's contrast until the photo arrives, and for a post without one. */
+	background: var(--palette-navy-950);
 	text-decoration: none;
-	padding: var(--space-4) 0;
-	border-top: 1px solid var(--line);
 }
-.writing-thumbnail {
-	width: clamp(4.5rem, 22cqi, 8rem);
-	aspect-ratio: 1;
-	height: auto;
+.writing-cover,
+.writing-entry {
+	grid-area: cover;
+}
+/* Sized by the card, never by the photo, so the copy alone sets how tall a card grows. */
+.writing-cover {
+	width: 100%;
+	height: 0;
+	min-height: 100%;
 	object-fit: cover;
 }
 .writing-entry {
-	min-width: 0;
-}
-.writing-meta {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--space-1) var(--space-2);
-}
-.writing-meta > span {
-	border-inline-start: 1px solid var(--line);
-	padding-inline-start: var(--space-2);
+	--day-ink: var(--palette-cream-50);
+	--night-ink: var(--palette-cream-50);
+	position: relative;
+	align-self: end;
+	display: grid;
+	gap: var(--space-2);
+	padding: calc(var(--space-9) * 2) clamp(var(--space-4), 4cqi, var(--space-8))
+		clamp(var(--space-4), 4cqi, var(--space-8));
+	background: linear-gradient(
+		to top,
+		color-mix(in srgb, var(--palette-navy-950) 84%, transparent) 45%,
+		transparent
+	);
+	color: var(--palette-cream-50);
 }
 .writing-entry h2 {
-	margin: var(--space-1) 0;
+	margin: 0;
 	line-height: 1.2;
 }
 .writing-entry p {
+	max-width: 60ch;
 	margin: 0;
 	line-height: 1.5;
+}
+.writing-entry .tag-list {
+	margin-top: var(--space-1);
+}
+.writing-date {
+	opacity: 0.72;
 }
 .writing-index:is(:hover, :focus-visible) h2 {
 	text-decoration: underline;

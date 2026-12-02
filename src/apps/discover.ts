@@ -1,5 +1,6 @@
 import { createRegistry } from "../lib/desktop";
-import type { AppDefinition, AppModule, Resource } from "./types";
+import { resourceProblem } from "./resource";
+import type { AppDefinition, AppModule } from "./types";
 
 /** Build-side discovery. Modules own resources; folder names select views/controllers. */
 export async function discoverApps(modules: Record<string, AppModule>, views: string[]) {
@@ -15,29 +16,15 @@ export async function discoverApps(modules: Record<string, AppModule>, views: st
 			throw new Error(`${file}: resources must be an array`);
 		}
 		for (const resource of resources) {
-			validateResource(resource, file);
+			const problem = resourceProblem(resource);
+			if (problem) {
+				throw new Error(`${file}: ${problem}`);
+			}
 			apps.push({ ...resource, view });
 		}
 	}
 	createRegistry(apps);
 	return apps;
-}
-
-function validateResource(resource: Resource, file: string) {
-	for (const field of ["id", "path", "title", "description", "icon"] as const) {
-		if (typeof resource[field] !== "string" || !resource[field].trim()) {
-			throw new Error(`${file}: resource requires ${field}`);
-		}
-	}
-	if (resource.showWindowTitle !== undefined && typeof resource.showWindowTitle !== "boolean") {
-		throw new Error(`${file}: showWindowTitle must be a boolean`);
-	}
-	if (resource.experiment !== undefined && typeof resource.experiment !== "boolean") {
-		throw new Error(`${file}: experiment must be a boolean`);
-	}
-	if (resource.experiment && resource.launcher) {
-		throw new Error(`${file}: ${resource.id} cannot be both an experiment and a launcher`);
-	}
 }
 
 function viewFor(file: string, views: string[]) {

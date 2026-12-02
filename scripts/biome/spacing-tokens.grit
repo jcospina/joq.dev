@@ -1,11 +1,7 @@
 language css
 
-// Every padding, margin, gap, scroll offset and inset comes from the spacing scale in
-// src/styles/frosted-glass/spacing.css (exempt in biome.json). A value is a token, a whole-number
-// multiple of one such as calc(var(--space-1) * 7), or a fluid clamp() between two tokens. A value
-// no token can make rounds to the nearest 4px step (29px becomes 28px), not to the nearest token.
-// Custom properties whose name ends in a spacing word (--header-padding, --pane-inset,
-// --frame-tab-padding-y) follow the same rule. Zero, auto, percentages and var() stay valid.
+// Spacing (and custom properties named for it) uses a --space-* token, a whole multiple of one or a
+// clamp() between two. Values no token makes round to the nearest 4px step, not the nearest token.
 pattern spacing_declaration() {
 	CssGenericProperty(name=r"(?i)(?:(?:margin|padding|scroll-margin|scroll-padding|inset)(?:-[a-z-]+)?|(?:row-|column-)?gap|top|right|bottom|left|--[a-z0-9-]*(?:padding|margin|gap|gutter|inset|spacing|clearance)(?:-(?:x|y|block|inline|top|right|bottom|left|start|end))?)")
 }

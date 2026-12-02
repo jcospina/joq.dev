@@ -1,3 +1,4 @@
+import type { Inks } from "../../../site/wallpaper/palettes";
 import { type Key, knobs } from "../../../site/wallpaper/settings";
 
 function pair(name: string, x: Key, y: Key) {
@@ -42,7 +43,7 @@ export const inkChannels = [
 	{ key: "primary", label: "primary" },
 	{ key: "secondary", label: "accent" },
 	{ key: "base", label: "base" },
-] as const;
+] as const satisfies readonly { key: keyof Inks; label: string }[];
 export type InkChannel = (typeof inkChannels)[number]["key"];
 
 export type Pair = ReturnType<typeof pair>;

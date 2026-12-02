@@ -1,0 +1,9 @@
+---
+// The lab review panel's template. Pages never carry it: src/components/lab/lab-panel.ts fetches
+// this fragment only with ?lab=true, so open rounds add nothing to production HTML.
+import LabPanel from "../../components/lab/LabPanel.astro";
+
+export const partial = true;
+---
+
+<LabPanel />

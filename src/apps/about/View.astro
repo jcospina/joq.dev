@@ -1,8 +1,11 @@
 ---
 import "./View.css";
-import Button from "../../components/controls/Button.astro";
 import Window from "../../components/desktop/Window.astro";
 import Typography from "../../components/Typography.astro";
+import { Body, greeting, signature, signoff } from "./letter/letter";
+import Letterhead from "./letterhead/Letterhead.astro";
+import { portrait, stories, tarta } from "./photos/media";
+import Snap from "./photos/Snap.astro";
 ---
 
 <Window
@@ -11,28 +14,78 @@ import Typography from "../../components/Typography.astro";
 	icon="about"
 	classes="window-about"
 >
-	<div class="about-copy">
-		<Typography
-			as="small"
-			variant="xs"
-			>A little corner of the internet</Typography
+	<article class="about-copy">
+		<div
+			class="about-letter"
+			data-lit-prose
 		>
-		<Typography
-			as="h1"
-			variant="5xl"
-			family="title"
-			weight="semibold"
-			>Juan Camilo<br>Ospina<span>.</span></Typography
-		>
-		<Typography
-			as="p"
-			variant="xl"
-			>I build software.<br>I write to think.</Typography
-		>
-		<Button
-			href="/blog/"
-			trailingIcon="arrow-up-right-bold"
-			>Explore my writing</Button
-		>
-	</div>
+			<Snap
+				photo={portrait}
+				square={208}
+				opens
+				loading="eager"
+				fetchpriority="high"
+				class="about-portrait"
+			/>
+			<header class="about-head">
+				<Typography
+					as="small"
+					data-lit-ink
+					variant="xs"
+					family="code"
+					class="about-kicker"
+					>From the desk of</Typography
+				>
+				<Typography
+					as="h1"
+					data-lit-ink
+					variant="3xl"
+					family="title"
+					weight="semibold"
+					>Juan Ospina</Typography
+				>
+			</header>
+			<Typography
+				as="p"
+				variant="xl"
+				family="title"
+				weight="semibold"
+				>{greeting}</Typography
+			>
+			<Typography
+				as="div"
+				variant="lg"
+				class="about-body"
+				><Body /></Typography
+			>
+			<div class="about-signature">
+				<Typography
+					as="p"
+					variant="lg"
+					>{signoff}</Typography
+				>
+				<Typography
+					as="p"
+					variant="4xl"
+					family="hand"
+					weight="semibold"
+					class="about-signature-name"
+					>{signature}</Typography
+				>
+			</div>
+			<div class="about-enclosed">
+				<Snap
+					photo={tarta}
+					opens
+					loading="eager"
+				/>
+				<Snap
+					photo={stories}
+					opens
+					loading="eager"
+				/>
+			</div>
+			<Letterhead />
+		</div>
+	</article>
 </Window>

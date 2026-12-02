@@ -1,7 +1,11 @@
-type Camera = { x: number; y: number; size: number };
+import type { Point } from "../../site/geometry";
+
+export interface Camera extends Point {
+	size: number;
+}
 
 export function enablePan(canvas: HTMLCanvasElement, camera: Camera, render: () => void) {
-	let drag: { id: number; x: number; y: number } | undefined;
+	let drag: (Point & { id: number }) | undefined;
 	let frame = 0;
 	const move = (dx: number, dy: number) => {
 		camera.x += dx;

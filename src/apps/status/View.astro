@@ -3,9 +3,11 @@ import "./View.css";
 import Button from "../../components/controls/Button.astro";
 import StatusContent from "../../components/desktop/StatusContent.astro";
 import Window from "../../components/desktop/Window.astro";
-import type { AppDefinition } from "../types";
+import type { AppViewProps } from "../types";
 
-const { app } = Astro.props as { app: AppDefinition };
+type Props = AppViewProps;
+
+const { app } = Astro.props;
 ---
 
 <Window

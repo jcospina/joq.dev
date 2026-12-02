@@ -1,12 +1,11 @@
-import type { Layer, Scene } from "./scene";
+import type { Point } from "../../../geometry";
+import type { Layer, Scene } from "./types";
 
 /**
- * The rim's light as four inset-shadow layers, top to bottom: the mirror sliver at the edge,
- * the glint on the side facing the light, the far lip, and the sea-green cast. These mirror
- * the CSS fallback in rim.css (.glass-lens::after) so the GPU and CSS rims match.
- * Each layer packs [offset x, offset y, blur, spread] and an RGBA colour.
+ * The rim's four inset-shadow light layers, mirroring .glass-lens::after in rim.css so the GPU and
+ * CSS rims match. Each packs [offset x, offset y, blur, spread] and an RGBA colour.
  */
-export interface Lighting {
+interface Lighting {
 	shapes: number[];
 	colors: number[];
 }
@@ -47,7 +46,7 @@ function bottom(scene: Scene): Placed[] {
 
 export function rimLighting(
 	scene: Scene,
-	light: { x: number; y: number; night: boolean },
+	light: Point & { night: boolean },
 	bottomOnly: boolean,
 ): Lighting {
 	const placed = bottomOnly ? bottom(scene) : around(scene, light.x, light.y);

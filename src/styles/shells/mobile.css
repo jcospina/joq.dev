@@ -1,0 +1,13 @@
+/*
+ * Mobile shell styles. DesktopLayout links this sheet with `mobileShellMedia`, so it blocks the first
+ * paint only on the mobile shell and downloads quietly on the desktop one. Import every *.mobile.css
+ * here and nowhere else; scripts/check-shell-styles.mjs enforces it.
+ */
+
+@import "../../layouts/MobileLayout.mobile.css";
+@import "../frosted-glass/rim.mobile.css";
+@import "../../components/desktop/Window.mobile.css";
+@import "../../components/SiteHeader.mobile.css";
+@import "../../components/mobile/Navigation.mobile.css";
+@import "../../components/mobile/MobileMenu.mobile.css";
+@import "../../site/wallpaper/studio.mobile.css";

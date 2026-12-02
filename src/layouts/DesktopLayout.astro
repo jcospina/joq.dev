@@ -2,9 +2,8 @@
 import AppView from "../apps/AppView.astro";
 import { apps, registry } from "../apps/catalog";
 import Button from "../components/controls/Button.astro";
-import StatusContent from "../components/desktop/StatusContent.astro";
-import Window from "../components/desktop/Window.astro";
-import LabPanel from "../components/lab/LabPanel.astro";
+import Fonts from "../components/Fonts.astro";
+import MobileMenu from "../components/mobile/MobileMenu.astro";
 import MobileNavigation from "../components/mobile/Navigation.astro";
 import Unavailable from "../components/mobile/Unavailable.astro";
 import SiteHeader from "../components/SiteHeader.astro";
@@ -12,12 +11,14 @@ import { minimumWindowSize } from "../lib/desktop";
 import { lightConfig } from "../site/appearance/light-config";
 import { paletteAt, parseColor } from "../site/appearance/palette";
 import { amber300, carbon950, day, dusk, night, sunset } from "../site/appearance/palette-colors";
-import { loadErrorIcon, windowIconMasks } from "../site/desktop/appearance/icons";
-import { layoutKey } from "../site/desktop/preferences";
+import { windowIconMasks } from "../site/desktop/appearance/icons";
+import { fullScreenParam, layoutKey } from "../site/desktop/preferences";
+import { desktopShellChunks } from "../site/desktop/shell-preload";
 import { legacyLightKey, lightKey, wallpaperKey } from "../site/preferences";
-import { mobileViewport } from "../site/viewport";
+import { desktopShellMedia, mobileShellMedia, mobileViewport } from "../site/viewport";
+import desktopStyles from "../styles/shells/desktop.css?url";
+import mobileStyles from "../styles/shells/mobile.css?url";
 import "./DesktopLayout.css";
-import "./MobileLayout.css";
 
 interface Props {
 	path?: string;
@@ -61,6 +62,21 @@ const canonical = new URL(path, "https://joq.dev");
 			content={day.ground}
 		>
 		<title>{title}</title>
+		<link
+			rel="icon"
+			href="/favicon.ico"
+			sizes="32x32"
+		>
+		<link
+			rel="icon"
+			href="/icon.svg"
+			type="image/svg+xml"
+		>
+		<link
+			rel="apple-touch-icon"
+			href="/apple-touch-icon.png"
+		>
+		<Fonts />
 		<meta
 			name="description"
 			content={app.description}
@@ -101,21 +117,27 @@ const canonical = new URL(path, "https://joq.dev");
 				lightKey,
 				wallpaperKey,
 				windowKey: layoutKey,
-				origin: lightConfig.originOffset,
-				overscan: lightConfig.boundaryOverscan,
+				fullScreenParam,
 				duskGround: parseColor(dusk.ground),
 				nightGround: parseColor(night.ground),
+				desktopShell: desktopShellChunks(),
+				mobileViewport,
 			}}
 		>
 		// Paint the saved light field behind the desktop while its canvas and windows are prepared.
 		const html = document.documentElement;
-		html.toggleAttribute("data-lab", new URLSearchParams(location.search).get("lab") === "true");
-		html.dataset.desktopStart = history.state?.desktop ? "restore" : "fresh";
+		const search = new URLSearchParams(location.search);
+		html.toggleAttribute("data-lab", search.get("lab") === "true");
+		// A full-screen link waits for the shell too, rather than flash the window at its usual size.
+		const maximizedLink =
+			search.get(fullScreenParam) === "true" && !matchMedia(mobileViewport).matches;
+		html.dataset.desktopStart = history.state?.desktop || maximizedLink ? "restore" : "fresh";
 		try {
 			const current = localStorage.getItem(lightKey);
 			const legacy = current === null ? localStorage.getItem(legacyLightKey) : null;
 			const saved = Number(current ?? legacy);
-			const light = Number.isFinite(saved) ? Math.min(100, Math.max(0, saved)) : 0;
+			// The theme switch rests at full day or full night; a light saved mid-dusk takes the nearer end.
+			const light = saved >= 50 ? 100 : 0;
 			html.dataset.initialLight = String(light);
 			if (light || localStorage.getItem(windowKey) || localStorage.getItem(wallpaperKey)) {
 				html.dataset.desktopStart = "restore";
@@ -128,15 +150,28 @@ const canonical = new URL(path, "https://joq.dev");
 				`rgb(${duskGround.map((v, i) => (v + (nightGround[i] - v) * mix).toFixed(3)).join(" ")})`,
 			);
 			html.style.setProperty("--sun-warmth", String(Math.sin(Math.PI * t)));
-			html.style.setProperty(
-				"--night-radius",
-				`${t * (Math.hypot(innerWidth + origin, innerHeight + origin) + overscan)}px`,
-			);
+			// The settled radius illumination.ts writes: no night at full day, past every corner at full night.
+			html.style.setProperty("--night-radius", light ? "1000000px" : "-2px");
+			if (current !== null && current !== String(light)) {
+				localStorage.setItem(lightKey, String(light));
+			}
 			if (legacy !== null) {
 				localStorage.setItem(lightKey, String(light));
 				localStorage.removeItem(legacyLightKey);
 			}
 		} catch {}
+		// Wide viewports fetch the desktop shell with the styles (shell-preload.ts). A returning desktop
+		// stays hidden until the shell runs, so it fetches first; a fresh one waits for the styles.
+		if (!matchMedia(mobileViewport).matches) {
+			for (const href of desktopShell) {
+				const link = document.createElement("link");
+				link.rel = "modulepreload";
+				link.dataset.desktopShell = "";
+				link.fetchPriority = html.dataset.desktopStart === "restore" ? "high" : "low";
+				link.href = href;
+				document.head.append(link);
+			}
+		}
 		document.addEventListener("DOMContentLoaded", () => {
 			if (!html.hasAttribute("data-desktop-mounting")) {
 				delete html.dataset.desktopStart;
@@ -145,6 +180,29 @@ const canonical = new URL(path, "https://joq.dev");
 		</script>
 	</head>
 	<body>
+		<!-- Shell styles come after every shared stylesheet so they win equal-specificity ties. -->
+		<link
+			rel="stylesheet"
+			href={desktopStyles}
+			media={desktopShellMedia}
+			data-shell-sheet
+		>
+		<link
+			rel="stylesheet"
+			href={mobileStyles}
+			media={mobileShellMedia}
+			data-shell-sheet
+		>
+		{/*
+			Gecko and WebKit paint past a sheet in <body>, so this classic script holds the parser until the
+			visitor's matching shell sheet loads, as Chromium does. check-desktop.mjs keeps it in place.
+		*/}
+		<script
+			is:inline
+			data-shell-gate
+		>
+		/* Waits for the matching shell sheet. */
+		</script>
 		<a
 			class="skip"
 			href="#desktop"
@@ -177,6 +235,7 @@ const canonical = new URL(path, "https://joq.dev");
 				<SiteHeader>
 					<MobileNavigation app={app} />
 				</SiteHeader>
+				<MobileMenu app={app} />
 				<div
 					id="desktop"
 					class="desktop"
@@ -199,7 +258,6 @@ const canonical = new URL(path, "https://joq.dev");
 					class="sr-only"
 					id="desktop-status"
 				></div>
-				<LabPanel />
 			</section>
 		</main>
 		<noscript
@@ -218,43 +276,6 @@ const canonical = new URL(path, "https://joq.dev");
 			</p></noscript
 		>
 		<template id="client-retry-template"><Button size="sm">Retry controls</Button></template>
-		<template id="window-template"
-			><Window
-				content={false}
-				id="pending"
-				title="Loading"
-				classes="window-writing"
-				><p role="status">Loading…</p></Window
-			></template
-		>
-		<template id="window-error-template">
-			<Window
-				content={false}
-				id="load-error"
-				title="Loading error"
-				icon={loadErrorIcon}
-				classes="window-status"
-			>
-				<StatusContent
-					code="Oops!"
-					title="Couldn’t load this page"
-					message="Try again or open the page directly."
-				>
-					<Button
-						size="sm"
-						data-retry
-						>Retry</Button
-					>
-					<Button
-						size="sm"
-						intent="secondary"
-						href="/"
-						data-native
-						>Open as a page</Button
-					>
-				</StatusContent>
-			</Window>
-		</template>
 
 		<script
 			id="app-registry"

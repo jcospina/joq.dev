@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { expect, type Page, test } from "@playwright/test";
+import { lightNow, setTheme } from "./light";
 
 for (const [width, height] of [
 	[1440, 900],
@@ -118,7 +119,7 @@ test("About and the header paint the correct state on first visit and reload", a
 	await expect(aboutTask).toHaveAccessibleName(`Open ${await aboutTask.getAttribute("data-name")}`);
 	await expect(aboutTask).toHaveAttribute("aria-current", "false");
 	await expect(aboutTask).toBeFocused();
-	await page.locator("#daylight").focus();
+	await page.locator(".header-status [data-theme-switch]").focus();
 	await page.keyboard.press("F6");
 	await expect(aboutTask).toBeFocused();
 	const resume = await pauseClient(page);
@@ -155,17 +156,24 @@ test("production apps retain routes and dock actions", async ({ page }) => {
 	expect(errors).toEqual([]);
 });
 
-test("reduced-motion light controls", async ({ page }) => {
+test("the theme switch turns the light at once under reduced motion and keeps it on reload", async ({
+	page,
+}) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto("/");
 	await expect(page.locator(".view-menu")).toHaveCount(0);
-	await page.locator('[data-light-to="100"]').click();
-	await expect(page.locator("#daylight")).toHaveValue("100");
+	const toggle = page.locator(".header-status").getByRole("switch", { name: "Dark theme" });
+	await toggle.click();
+	expect(await lightNow(page)).toEqual({ end: "night", progress: "1", running: 0 });
+	await toggle.press("Space");
+	expect(await lightNow(page)).toEqual({ end: "day", progress: "0", running: 0 });
+	await toggle.press("Space");
+	expect(await lightNow(page)).toEqual({ end: "night", progress: "1", running: 0 });
 	await page.screenshot({ path: "test-results/site-night.png" });
 	await page.reload();
-	await expect(page.locator("#daylight")).toHaveValue("100");
-	await page.locator('[data-light-to="0"]').click();
-	await expect(page.locator("#daylight")).toHaveValue("0");
+	await expect(toggle).toBeChecked();
+	await setTheme(page, "day");
+	await expect(toggle).not.toBeChecked();
 });
 
 test("static routes are readable without JavaScript", async ({ browser }) => {
@@ -197,17 +205,15 @@ test("desktop scene renders with no missing local assets", async ({ page }) => {
 			.flatMap((el) => el.getAnimations())
 			.every((animation) => animation.playState === "finished"),
 	);
-	for (const endpoint of ["0", "100"]) {
-		await expect(page.locator(`[data-light-to="${endpoint}"] .app-glyph`)).toHaveCSS(
-			"mask-image",
-			/url\(/,
-		);
+	for (const glyph of await page.locator(".header-status .theme-dial .app-glyph").all()) {
+		await expect(glyph).toHaveCSS("mask-image", /url\(/);
 	}
 	await page.screenshot({ path: "test-results/site-desktop.png" });
 	expect(failures).toEqual([]);
 });
 
-test("hovering the theme buttons rotates the sun and fills the moon", async ({ page }) => {
+// The light slider is unmounted until it moves to an experiment (LightSlider.astro).
+test.skip("hovering the theme buttons rotates the sun and fills the moon", async ({ page }) => {
 	await page.goto("/");
 	const sun = page.locator('[data-light-to="0"]');
 	const rays = sun.locator(".app-glyph");
@@ -228,22 +234,21 @@ test("hovering the theme buttons rotates the sun and fills the moon", async ({ p
 	await expect(moon).toHaveCSS("transition-duration", "0s", { pseudo: "after" });
 });
 
-test("the theme slider and Bogotá clock fit at every header breakpoint", async ({ page }) => {
+test("the theme switch and Bogotá clock fit at every header breakpoint", async ({ page }) => {
 	await page.goto("/");
 	const bar = page.locator(".world-bar");
-	const slider = bar.getByRole("slider");
+	const toggle = bar.getByRole("switch", { name: "Dark theme" });
 	const clock = bar.locator("time");
 	await expect(page.locator("#launcher-toggle, #launcher")).toHaveCount(0);
+	await expect(page.locator("#daylight")).toHaveCount(0);
 	await expect(clock).toHaveText(/^BOG \d\d:\d\d$/);
-	const controls = [bar.getByRole("link"), ...(await bar.getByRole("button").all()), slider, clock];
+	const controls = [bar.getByRole("link"), ...(await bar.getByRole("button").all()), toggle, clock];
 	for (const width of [1025, 1100, 1101, 1440]) {
 		await page.setViewportSize({ width, height: 800 });
 		for (const control of controls) {
 			await expect(control).toBeInViewport({ ratio: 1 });
 		}
-		await expect(slider).toBeEnabled();
-		const track = await slider.boundingBox();
-		assert.ok(track && track.width > track.height, `Usable horizontal slider at ${width}px`);
+		await expect(toggle).toBeEnabled();
 	}
 });
 

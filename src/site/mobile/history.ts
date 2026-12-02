@@ -1,5 +1,10 @@
 import type { AppDefinition } from "../../apps/types";
 
+export interface PageVisit {
+	cached: HTMLElement | undefined;
+	commit: (leaving: HTMLElement) => number | undefined;
+}
+
 function samePage(a: URL, b: URL | Location) {
 	return a.pathname === b.pathname && a.search === b.search;
 }
@@ -50,11 +55,6 @@ function rememberPage(pages: Map<string, HTMLElement>, key: string, node: HTMLEl
 
 function historyKey(url: URL) {
 	return JSON.stringify([history.state?.mobileEntry, url.href]);
-}
-
-export interface PageVisit {
-	cached: HTMLElement | undefined;
-	commit: (leaving: HTMLElement) => number | undefined;
 }
 
 // Fragment links keep their native behavior. Separate visits to the same page retain their own scroll position.

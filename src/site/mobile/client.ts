@@ -1,9 +1,10 @@
 import { mountIllumination } from "../appearance/illumination";
+import { mountThemeToggle } from "../appearance/theme-toggle";
 import { query } from "../dom";
 import { registry, updateMetadata } from "../page";
 import { mountWallpaper, setWallpaperOccluded } from "../wallpaper/live";
+import { mountMobileMenu } from "./menu";
 import { mountMobileNavigation } from "./navigation";
-import { mountThemeToggle } from "./theme-toggle";
 
 export function mount(world: HTMLElement, area: HTMLElement) {
 	const html = document.documentElement;
@@ -16,6 +17,7 @@ export function mount(world: HTMLElement, area: HTMLElement) {
 	const cleanups = [
 		mountWallpaper(wallpaper),
 		mountThemeToggle(world),
+		mountMobileMenu(world),
 		mountMobileNavigation(area, registry, updateMetadata),
 	];
 	world.setAttribute("aria-label", "Personal site");

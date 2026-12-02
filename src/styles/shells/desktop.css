@@ -1,0 +1,13 @@
+/*
+ * Desktop shell styles. DesktopLayout links this sheet with `desktopShellMedia`, so it blocks the first
+ * paint only on the desktop shell and downloads quietly on the mobile one. Import every *.desktop.css
+ * here and nowhere else; scripts/check-shell-styles.mjs enforces it.
+ */
+
+@import "../../layouts/DesktopLayout.desktop.css";
+@import "../../components/desktop/AppWindows.desktop.css";
+@import "../../components/desktop/Window.desktop.css";
+@import "../../components/SiteHeader.desktop.css";
+@import "../../components/desktop/MenuBar.desktop.css";
+@import "../../components/desktop/Dock.desktop.css";
+@import "../../components/desktop/AppContext.desktop.css";

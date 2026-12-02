@@ -1,0 +1,41 @@
+---
+// The larger copy of a photo: the same instant frame in a modal dialog, served from
+// /fragments/about-photos/ rather than the letter's HTML. client.ts opens it from the
+// photo's button; Escape, the × in the frame's corner or a click outside the frame closes it. Photos and dialogs
+// pair through data attributes because the desktop renames ids inside windows.
+import type { Photo } from "./media";
+import Snap from "./Snap.astro";
+
+interface Props {
+	photo: Photo;
+}
+const { photo } = Astro.props;
+---
+
+<dialog
+	class="about-viewer"
+	data-photo={photo.id}
+	aria-label={photo.caption}
+>
+	<div class="about-viewer-frame">
+		<form
+			method="dialog"
+			class="about-viewer-close"
+		>
+			<button
+				type="submit"
+				aria-label="Close photo"
+			>
+				<span
+					class="about-viewer-cross"
+					aria-hidden="true"
+				></span>
+			</button>
+		</form>
+		<Snap
+			photo={photo}
+			square={528}
+			densities={[1, 2]}
+		/>
+	</div>
+</dialog>

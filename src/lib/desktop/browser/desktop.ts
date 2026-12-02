@@ -1,18 +1,14 @@
-import { readSnapshot } from "../core/history";
 import { type Action, clampRect, type DesktopWindow, emptyState, reduce } from "../core/model";
 import { createRegistry } from "../core/registry";
 import { bindInputs } from "./desktop-input";
 import { DesktopView } from "./desktop-view";
 import { query } from "./dom";
 import { rect } from "./geometry";
-import type { DesktopOptions } from "./types";
+import { historyData, historyUrl, stateFromHistory } from "./page-history";
+import type { DesktopHandle, DesktopOptions } from "./types";
 import { cloneWindow, failedWindow } from "./window-content";
 
 let instanceSequence = 0;
-
-function historyRecord(value: unknown): { desktop?: unknown } {
-	return typeof value === "object" && value !== null ? value : {};
-}
 
 export class Desktop {
 	readonly window;
@@ -39,8 +35,10 @@ export class Desktop {
 		this.registry = createRegistry(options.apps);
 		this.view = new DesktopView(options, this.registry, this.#prefix);
 		this.useHistory = options.history === true;
-		const restored = this.useHistory ? this.#snapshot(window.history.state) : undefined;
-		this.state = restored ?? options.initialState ?? this.#stateForPath(options.initialPath);
+		const fallback = () => options.initialState ?? this.#stateForPath(options.initialPath);
+		this.state = this.useHistory
+			? stateFromHistory(this, window.history.state, fallback)
+			: fallback();
 	}
 
 	start(initial: HTMLElement | null | undefined) {
@@ -66,10 +64,6 @@ export class Desktop {
 			throw new Error(`Missing application: ${win.path}`);
 		}
 		return app;
-	}
-
-	#snapshot(value: unknown) {
-		return readSnapshot(historyRecord(value).desktop, (path) => this.registry.has(path));
 	}
 
 	#stateForPath(path: string | undefined) {
@@ -107,18 +101,13 @@ export class Desktop {
 		}
 	}
 
-	historyData() {
-		return { ...historyRecord(this.window.history.state), desktop: this.state };
-	}
-
 	#save(push = false, preserveUrl = false) {
-		const { history, location } = this.window;
+		const { history } = this.window;
 		if (this.useHistory && push) {
-			const path = this.active()?.path ?? "/";
-			const url = preserveUrl ? location.href : path + (this.options.historySearch ?? "");
-			history.pushState(this.historyData(), "", url);
+			const path = preserveUrl ? undefined : (this.active()?.path ?? "/");
+			history.pushState(historyData(this), "", historyUrl(this, path));
 		} else if (this.useHistory) {
-			history.replaceState(this.historyData(), "", location.href);
+			history.replaceState(historyData(this), "", historyUrl(this));
 		}
 		this.#metadata();
 	}
@@ -314,7 +303,8 @@ export class Desktop {
 			this.view.nodes.delete(id);
 		}
 		this.#pending.clear();
-		this.state = this.#snapshot(value) ?? this.#stateForPath(this.window.location.pathname);
+		const fallback = () => this.#stateForPath(this.window.location.pathname);
+		this.state = stateFromHistory(this, value, fallback);
 		this.#render();
 		await this.#loadWindows();
 		if (!this.#destroyed && ticket === this.#navigation) {
@@ -363,7 +353,7 @@ export class Desktop {
 	}
 }
 
-export function createDesktop({ initialWindow, ...options }: DesktopOptions) {
+export function createDesktop({ initialWindow, ...options }: DesktopOptions): DesktopHandle {
 	const desktop = new Desktop(options);
 	desktop.start(initialWindow);
 	return {

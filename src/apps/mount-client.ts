@@ -1,5 +1,7 @@
 import type { AppClient, AppDefinition, MountedApp, MountToolbar } from "./types";
 
+type RegisterAppContext = (mountToolbar?: MountToolbar) => () => void;
+
 function showError(node: HTMLElement, retry: () => void) {
 	node.dataset.clientState = "error";
 	const doc = node.ownerDocument;
@@ -23,8 +25,6 @@ function showError(node: HTMLElement, retry: () => void) {
 		error.remove();
 	};
 }
-
-type RegisterAppContext = (mountToolbar?: MountToolbar) => () => void;
 
 function mountClient(
 	node: HTMLElement,

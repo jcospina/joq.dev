@@ -1,6 +1,7 @@
 import { mountApp } from "../../apps/mount-app";
-import { createDesktop, createHTMLLoader } from "../../lib/desktop/browser";
+import { createDesktop, createHTMLLoader, type DesktopHandle } from "../../lib/desktop/browser";
 import { mountIllumination } from "../appearance/illumination";
+import { mountThemeToggle } from "../appearance/theme-toggle";
 import { query } from "../dom";
 import { keepLabLinks } from "../lab";
 import { registry, updateMetadata } from "../page";
@@ -8,12 +9,12 @@ import { mountWallpaper } from "../wallpaper/live";
 import { mountAppContext } from "./app-context";
 import { mountFrameSheen } from "./appearance/frame-sheen";
 import { mountGlassRim } from "./appearance/glass-rim/mount";
-import { mountLightSlider } from "./appearance/light-slider";
 import { mountWindowMotion } from "./appearance/window-motion";
 import { mountClock } from "./clock";
 import { mountDock } from "./dock";
-import { layoutKey, windowPreferences } from "./preferences";
+import { fullScreenParam, layoutKey, windowPreferences } from "./preferences";
 import { mountWindowFrame } from "./window-frame";
+import { lazyWindowTemplates } from "./window-templates";
 
 export function mount(world: HTMLElement, area: HTMLElement) {
 	const motion = mountWindowMotion(world);
@@ -22,6 +23,7 @@ export function mount(world: HTMLElement, area: HTMLElement) {
 	const wallpaper = world.querySelector<HTMLCanvasElement>("[data-default-wallpaper]");
 	const stopWallpaper = wallpaper && mountWallpaper(wallpaper);
 	const context = mountAppContext(world);
+	const templates = lazyWindowTemplates(document);
 	const preferences = windowPreferences(layoutKey, (path) => registry.has(path), requestedPath);
 	const lab = document.documentElement.hasAttribute("data-lab");
 	const desktop = createDesktop({
@@ -39,11 +41,12 @@ export function mount(world: HTMLElement, area: HTMLElement) {
 		apps: [...registry.values()],
 		...(initialPath === undefined ? {} : { initialPath }),
 		initialWindow: query("[data-window]", area),
-		windowTemplate: query<HTMLTemplateElement>("#window-template"),
-		errorTemplate: query<HTMLTemplateElement>("#window-error-template"),
+		windowTemplate: templates.windowTemplate,
+		errorTemplate: templates.errorTemplate,
 		history: true,
 		historySearch: lab ? "?lab=true" : "",
-		load: createHTMLLoader(document),
+		maximizedParam: fullScreenParam,
+		load: templates.loading(createHTMLLoader(document)),
 		onActiveChange: (app) => updateMetadata(app && registry.get(app.path)),
 		mount: (node, app) => {
 			for (const edge of ["n", "ne", "e", "s", "sw", "w", "nw"]) {
@@ -66,18 +69,22 @@ export function mount(world: HTMLElement, area: HTMLElement) {
 			};
 		},
 	});
-	return mountEffects(world, motion, desktop, stopWallpaper);
+	const stopEffects = mountEffects(world, motion, desktop, stopWallpaper);
+	return () => {
+		templates.stop();
+		stopEffects();
+	};
 }
 
 function mountEffects(
 	world: HTMLElement,
 	motion: ReturnType<typeof mountWindowMotion>,
-	desktop: ReturnType<typeof createDesktop>,
+	desktop: DesktopHandle,
 	stopWallpaper: (() => void) | null,
 ) {
 	const cleanups: Array<() => void> = [
 		motion.destroy,
-		mountLightSlider(world),
+		mountThemeToggle(world),
 		mountFrameSheen(world),
 		mountDock(world, desktop),
 		mountClock(query<HTMLTimeElement>("#clock", world)),
@@ -94,14 +101,6 @@ function mountEffects(
 		cleanups.push(mountIllumination(world));
 		// The glass rim is decoration: it starts once the desktop is usable and the page idles.
 		cleanups.push(mountGlassRim(world));
-		if (import.meta.env.DEV) {
-			// Development aid: measures the active window while it is resized. Dropped from builds.
-			void import("./size-readout").then(({ mountSizeReadout }) => {
-				if (!disposed) {
-					cleanups.push(mountSizeReadout(world));
-				}
-			});
-		}
 		html.classList.add("desktop-ready");
 		delete html.dataset.desktopStart;
 		delete html.dataset.desktopMounting;

@@ -1,0 +1,29 @@
+---
+// The theme switch in the desktop bar and the phone menu: on is the dark theme.
+import Icon from "../desktop/Icon.astro";
+import Switch from "./Switch.astro";
+
+import "./ThemeSwitch.css";
+
+type Props = { hideLabel?: boolean };
+const { hideLabel = false } = Astro.props;
+---
+
+<Switch
+	label="Theme"
+	hideLabel={hideLabel}
+	aria-label="Dark theme"
+	data-theme-switch
+>
+	<span
+		class="theme-dial"
+		aria-hidden="true"
+	>
+		<span class="theme-sun"><Icon name="sun-fill" /></span>
+		<span class="theme-moon">
+			<Icon name="moon-fill" />
+			<span class="theme-wax"></span>
+		</span>
+		<span class="theme-lens"></span>
+	</span>
+</Switch>

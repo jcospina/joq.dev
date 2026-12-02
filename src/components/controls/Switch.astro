@@ -4,8 +4,11 @@ import Typography from "../Typography.astro";
 
 import "./Switch.css";
 
-type Props = Omit<HTMLAttributes<"input">, "type" | "role" | "class"> & { label: string };
-const { label, ...attrs } = Astro.props;
+type Props = Omit<HTMLAttributes<"input">, "type" | "role" | "class"> & {
+	label: string;
+	hideLabel?: boolean;
+};
+const { label, hideLabel = false, ...attrs } = Astro.props;
 const switchRole = "switch";
 ---
 
@@ -15,7 +18,7 @@ const switchRole = "switch";
 	weight="semibold"
 	class="switch-row"
 >
-	<span>{label}</span>
+	<span class:list={{ "sr-only": hideLabel }}>{label}</span>
 	<span
 		class="switch-track"
 		data-lit-scheme
@@ -33,5 +36,6 @@ const switchRole = "switch";
 			class="switch-input"
 			{...attrs}
 		>
+		<slot />
 	</span>
 </Typography>

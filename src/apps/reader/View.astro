@@ -1,10 +1,12 @@
 ---
 import "./View.css";
 import { getEntry, render } from "astro:content";
-import type { AppDefinition } from "../types";
+import type { AppViewProps } from "../types";
 import Article from "./article/Article.astro";
 
-const { app } = Astro.props as { app: AppDefinition };
+type Props = AppViewProps;
+
+const { app } = Astro.props;
 const entry = app.contentId && (await getEntry("articles", app.contentId));
 if (!entry || entry.data.draft) {
 	throw new Error(`Missing published article: ${app.path}`);

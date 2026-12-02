@@ -1,13 +1,344 @@
+/* About: a letter written straight on the window pane. The taped portrait sits in the top corner
+   and the text wraps around it; two photos are enclosed after the signature and a pale letterhead
+   closes the letter.
+   An instant frame is 88 × 107 mm around a 79 mm square image, so its bottom margin holds a caption. */
 .frosted-glass .about-copy {
 	padding: var(--pane-inset);
+	--about-rule: light-dark(
+		color-mix(in srgb, var(--paper-day-ink) 16%, transparent),
+		color-mix(in srgb, var(--paper-night-ink) 20%, transparent)
+	);
+	--about-link: light-dark(var(--accent-day), var(--accent-night));
+	--keepsake-paper-day: var(--palette-white);
+	--keepsake-paper-night: color-mix(in srgb, var(--palette-cream-100) 86%, var(--palette-black));
+	--keepsake-shadow:
+		0 1px 2px color-mix(in srgb, var(--shade-day) 22%, transparent),
+		0 10px 22px color-mix(in srgb, var(--shade-day) 18%, transparent);
+	--tape: color-mix(in srgb, var(--palette-sand-200) 72%, transparent);
+
+	& :is(h1, p, figure, ul) {
+		margin: 0;
+	}
+	& img {
+		display: block;
+		max-width: 100%;
+		height: auto;
+	}
+
+	/* The letter keeps the reader's measure: 78 characters of its default reading size. */
+	& .about-letter {
+		display: flow-root;
+		max-width: 78ch;
+		margin-inline: auto;
+		font-size: var(--type-size-lg);
+	}
+	& .about-letter > * + * {
+		margin-top: var(--space-4);
+	}
+	& .about-portrait {
+		float: right;
+		margin: 0 0 var(--space-4) var(--space-4);
+		--snap-width: clamp(6.5rem, 44cqi - 2.5rem, 14rem);
+		--tilt: 4deg;
+	}
+	& .about-head {
+		padding-bottom: var(--space-4);
+		border-bottom: 1px solid var(--about-rule);
+	}
+	& .about-kicker {
+		display: block;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		--day-ink: var(--accent-day);
+		--night-ink: var(--accent-night);
+	}
+	& .about-body > * + * {
+		margin-top: var(--space-4);
+	}
+	& .about-body :is(ul, ol) {
+		padding-inline-start: var(--space-6);
+	}
+	& .about-signature {
+		padding-top: var(--space-2);
+	}
+	& .about-signature-name {
+		line-height: 1;
+		--day-ink: var(--accent-day);
+		--night-ink: var(--accent-night);
+	}
+
+	/* Links print like addresses: the text keeps its paper's ink and an accent rule marks it. */
+	& a {
+		color: inherit;
+		text-decoration: none;
+		overflow-wrap: anywhere;
+		background: linear-gradient(var(--about-link), var(--about-link)) 0 100% / 100% 1px no-repeat;
+	}
+	& a:hover {
+		background-size: 100% 2px;
+	}
+	& a:focus-visible {
+		border-radius: 2px;
+		outline: 2px solid var(--about-link);
+		outline-offset: 2px;
+	}
 }
-.frosted-glass .about-copy h1 {
-	margin: var(--space-4) 0;
+
+/* Instant photos keep dark ink day and night. Their paper dims under the night boundary like the
+   pane, with the field turned into the photo's tilted box (data-lit-tilt in illumination.ts). */
+.frosted-glass .about-snap {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: var(--snap-width, 12rem);
+	aspect-ratio: 88 / 107;
+	padding: var(--snap-margin, var(--space-2)) var(--snap-margin, var(--space-2)) 0;
+	background-image: var(--light-gradient);
+	box-shadow: var(--keepsake-shadow);
+	rotate: var(--tilt, 0deg);
+	--light-color-day: var(--keepsake-paper-day);
+	--light-color-night: var(--keepsake-paper-night);
+	--day-ink: var(--paper-day-ink);
+	--night-ink: var(--paper-day-ink);
+
+	/* Until a photo arrives its square shows a print tone that dims with the paper. Transparent text
+	   hides the alt Gecko and WebKit would paint; assistive technology still reads it. */
+	& img {
+		width: 100%;
+		aspect-ratio: 1;
+		object-fit: cover;
+		color: transparent;
+		background: color-mix(in srgb, var(--palette-black) 12%, transparent);
+	}
+	/* The photo itself is the button that opens its larger copy, with no chrome of its own. */
+	& .about-snap-open {
+		display: block;
+		width: 100%;
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: zoom-in;
+	}
+	& .about-snap-open:focus-visible {
+		outline: 2px solid var(--about-link);
+		outline-offset: 2px;
+	}
+	& figcaption {
+		flex: 1;
+		display: grid;
+		place-items: center;
+		padding: var(--space-1) 0;
+		font-family: var(--font-hand);
+		font-size: var(--snap-caption, clamp(1rem, 0.7rem + 1.2cqi, 1.25rem));
+		font-weight: var(--font-weight-semibold);
+		line-height: 1.1;
+		text-align: center;
+	}
+	/* A strip of tape holds every photo along its top edge. */
+	&::before {
+		content: "";
+		position: absolute;
+		z-index: 1;
+		top: calc(var(--space-2) * -1);
+		left: 50%;
+		width: 40%;
+		height: 1.25rem;
+		translate: -50% 0;
+		rotate: -4deg;
+		background: var(--tape);
+		box-shadow: 0 1px 1px color-mix(in srgb, var(--shade-day) 10%, transparent);
+	}
 }
-.frosted-glass .about-copy p {
-	max-width: 38ch;
-	margin-bottom: var(--space-4);
+.frosted-glass .about-enclosed {
+	clear: both;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: var(--space-6);
+	padding: var(--space-6) 0 var(--space-2);
+
+	& .about-snap {
+		--snap-width: clamp(8.5rem, 26cqi, 10.5rem);
+		--tilt: -3deg;
+	}
+	& .about-snap + .about-snap {
+		--tilt: 2.5deg;
+	}
 }
-.frosted-glass .about-copy .action {
-	margin-top: var(--space-2);
+
+/* The larger copy fills the open dialog, a viewport-sized container. Only the open state has a
+   transition: closing is instant, since a fading photo reads as one coming back. */
+.frosted-glass .about-viewer {
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	place-items: center;
+	container-type: size;
+
+	&[open] {
+		display: grid;
+		transition:
+			opacity 180ms ease-out,
+			scale 180ms ease-out;
+	}
+	@starting-style {
+		&[open] {
+			opacity: 0;
+			scale: 0.96;
+		}
+	}
+	&::backdrop {
+		background: color-mix(in srgb, var(--palette-black) 56%, transparent);
+		backdrop-filter: blur(calc(2 * var(--glass-blur)));
+	}
+	&[open]::backdrop {
+		transition: background-color 180ms ease-out;
+	}
+	@starting-style {
+		&[open]::backdrop {
+			background: color-mix(in srgb, var(--palette-black) 0%, transparent);
+		}
+	}
+}
+.frosted-glass .about-viewer-frame {
+	position: relative;
+	--snap-width: min(34rem, 100cqi - var(--space-6) * 2, (100cqb - var(--space-9) * 2) * 88 / 107);
+	--tilt: 0deg;
+
+	--snap-margin: clamp(var(--space-6), calc(var(--snap-width) / 14), var(--space-9));
+	--snap-caption: calc(var(--snap-width) / 18);
+}
+/* The × fills the large frame's top-right corner of the paper border, in the frame's ink. */
+.frosted-glass .about-viewer-close {
+	position: absolute;
+	z-index: 2;
+	top: 0;
+	right: 0;
+	width: var(--snap-margin);
+	aspect-ratio: 1;
+
+	& button {
+		display: grid;
+		place-items: center;
+		width: 100%;
+		height: 100%;
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: pointer;
+		font-size: calc(var(--snap-margin) * 0.45);
+		opacity: 0.55;
+		transition: opacity 120ms ease-out;
+	}
+	& button:is(:hover, :focus-visible) {
+		opacity: 1;
+	}
+	/* Two rounded strokes drawn in CSS, so three dialogs carry no icon markup. */
+	& .about-viewer-cross {
+		position: relative;
+		width: 1em;
+		height: 1em;
+	}
+	& .about-viewer-cross::before,
+	& .about-viewer-cross::after {
+		content: "";
+		position: absolute;
+		top: 50%;
+		left: 0;
+		width: 100%;
+		height: 0.16em;
+		border-radius: 999px;
+		background: var(--paper-day-ink);
+		translate: 0 -50%;
+		rotate: 45deg;
+	}
+	& .about-viewer-cross::after {
+		rotate: -45deg;
+	}
+	& button:focus-visible {
+		border-radius: 2px;
+		outline: 2px solid var(--accent-day);
+		outline-offset: calc(var(--space-1) * -1);
+	}
+}
+/* The page behind a phone's open photo stays put. */
+html:has(.about-viewer:modal) {
+	overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+	.frosted-glass .about-viewer[open],
+	.frosted-glass .about-viewer[open]::backdrop {
+		transition: none;
+	}
+}
+
+/* Letterhead: pale, left-aligned columns of sender details at the foot of the letter, where they
+   stay in the background. */
+.frosted-glass .about-letterhead {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+	gap: var(--space-3) var(--space-6);
+	margin-top: var(--space-9);
+	padding-top: var(--space-4);
+	border-top: 1px solid var(--about-rule);
+	font-family: var(--font-code);
+	font-size: var(--type-size-xs);
+	line-height: 1.6;
+	--day-ink: color-mix(in srgb, var(--paper-day-muted) 72%, transparent);
+	--night-ink: color-mix(in srgb, var(--paper-night-muted) 72%, transparent);
+
+	& ul {
+		display: grid;
+		gap: var(--space-1);
+		padding: 0;
+		list-style: none;
+	}
+	& li {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+	}
+	/* Icons are masks from letterhead/icons/, painted by the light field like a production mark. */
+	& .about-letterhead-icon {
+		flex: none;
+		inline-size: 1em;
+		block-size: 1em;
+		background-image: var(--light-gradient);
+		mask: var(--icon) center / contain no-repeat;
+		--day-ink: color-mix(in srgb, var(--accent-day) 72%, transparent);
+		--night-ink: color-mix(in srgb, var(--accent-night) 72%, transparent);
+	}
+	& [data-icon="pen-nib"] {
+		--icon: url("./letterhead/icons/pen-nib.svg");
+	}
+	& [data-icon="github-mark"] {
+		--icon: url("./letterhead/icons/github-mark.svg");
+	}
+	& [data-icon="linkedin-logo"] {
+		--icon: url("./letterhead/icons/linkedin-logo.svg");
+	}
+}
+
+@media (forced-colors: active) {
+	.frosted-glass .about-snap {
+		border: 1px solid CanvasText;
+		background: Canvas;
+		box-shadow: none;
+	}
+	/* Link text sits in painted inline blocks that text-decoration cannot reach, so a border marks it. */
+	.frosted-glass .about-copy a {
+		border-bottom: 1px solid LinkText;
+	}
+	.frosted-glass .about-viewer-cross::before,
+	.frosted-glass .about-viewer-cross::after,
+	.frosted-glass .about-letterhead-icon {
+		forced-color-adjust: none;
+		background: CanvasText;
+	}
 }

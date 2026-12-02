@@ -1,11 +1,12 @@
+import { isRecord } from "../objects";
 import { readPreference, wallpaperKey, writePreference } from "../preferences";
 import { drawToFit } from "./draw";
-import { defaultPalette, palettes } from "./palettes";
+import { defaultPalette, type Palette, palettes } from "./palettes";
 import { defaults, knobs, type Settings } from "./settings";
 
 export interface Wallpaper {
 	settings: Settings;
-	inks: typeof defaultPalette;
+	inks: Palette;
 }
 export const originalWallpaper: Wallpaper = { settings: defaults, inks: defaultPalette };
 const compositions = new WeakMap<HTMLCanvasElement, Wallpaper>();
@@ -19,28 +20,24 @@ export function setWallpaper(canvas: HTMLCanvasElement, art: Wallpaper) {
 }
 function savedWallpaper(): Wallpaper {
 	const saved = readPreference(wallpaperKey);
-	if (!saved || typeof saved !== "object" || !("settings" in saved) || !("palette" in saved)) {
-		return originalWallpaper;
-	}
-	const values = saved.settings;
-	if (!values || typeof values !== "object") {
+	if (!(isRecord(saved) && "palette" in saved && isRecord(saved.settings))) {
 		return originalWallpaper;
 	}
 	return {
-		settings: readSettings(values),
+		settings: readSettings(saved.settings),
 		inks: palettes.find((inks) => inks.name === saved.palette) ?? defaultPalette,
 	};
 }
 
-function readSettings(values: object): Settings {
+function readSettings(values: Record<string, unknown>): Settings {
 	const settings = { ...defaults };
 	for (const { key, min, max } of knobs) {
-		const value: unknown = Reflect.get(values, key);
+		const value = values[key];
 		if (typeof value === "number" && Number.isFinite(value)) {
 			settings[key] = Math.max(min, Math.min(max, Math.round(value)));
 		}
 	}
-	if ("seed" in values && typeof values.seed === "number" && Number.isInteger(values.seed)) {
+	if (typeof values.seed === "number" && Number.isInteger(values.seed)) {
 		settings.seed = values.seed >>> 0;
 	}
 	return settings;
@@ -49,10 +46,8 @@ function readSettings(values: object): Settings {
 const occludedAttribute = "data-wallpaper-occluded";
 
 /**
- * Pause or resume the shared background's rendering. The mobile shell occludes it whenever a
- * full-screen app (the wallpaper studio) covers it, so the heavy drawToFit never runs unseen —
- * on that page the studio's own preview is the only render. The composition is always kept
- * current (see setWallpaper), so resuming repaints the latest state once.
+ * Pauses the shared background while a full-screen mobile app covers it, so drawToFit never runs
+ * unseen. The composition stays current (setWallpaper), so resuming repaints the latest state once.
  */
 export function setWallpaperOccluded(canvas: HTMLCanvasElement, occluded: boolean) {
 	if (occluded) {

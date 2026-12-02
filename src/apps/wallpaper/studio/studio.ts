@@ -1,8 +1,9 @@
 import { query } from "../../../site/dom";
+import type { Point } from "../../../site/geometry";
 import { readWallpaper, setWallpaper, type Wallpaper } from "../../../site/wallpaper/live";
 import { palettes } from "../../../site/wallpaper/palettes";
 import { colorMix, type Settings } from "../../../site/wallpaper/settings";
-import { type ChartView, type Point, paintChart } from "../charts/chart";
+import { type ChartView, paintChart } from "../charts/chart";
 import { bindChart } from "../charts/gestures";
 import { saveWallpaper } from "../export/export";
 import { type Chart, charts, type InkChannel, inkChannels, limits, type Pair } from "./controls";

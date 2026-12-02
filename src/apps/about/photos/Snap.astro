@@ -1,0 +1,59 @@
+---
+import { Image } from "astro:assets";
+import type { Photo } from "./media";
+
+interface Props {
+	photo: Photo;
+	/** The widest square the frame shows, in CSS pixels. */
+	square?: number;
+	/** Pixel densities to build. The large copy stops at 2x to keep the page light. */
+	densities?: number[];
+	/** Makes the photo a button that opens its larger copy (see Viewer.astro). */
+	opens?: boolean;
+	/** First-screen photos load eagerly so the preload scanner fetches them with the styles. */
+	loading?: "eager" | "lazy";
+	fetchpriority?: "high" | "auto";
+	class?: string;
+}
+// The build crops and resizes each density with sharp at the frame's widest size,
+// so the browser never shrinks a full-size photo inside a tilted frame.
+const {
+	photo,
+	square = 160,
+	densities = [1, 2, 3],
+	opens = false,
+	loading = "lazy",
+	fetchpriority = "auto",
+	class: className,
+} = Astro.props;
+const image = {
+	src: photo.src,
+	alt: photo.alt,
+	width: square,
+	height: square,
+	densities,
+	loading,
+	fetchpriority,
+};
+---
+
+<figure
+	class:list={["about-snap", className]}
+	data-lit-surface
+	data-lit-tilt
+>
+	{opens ? (
+		<button
+			type="button"
+			class="about-snap-open"
+			data-opens={photo.id}
+			aria-haspopup="dialog"
+			aria-label={`Enlarge photo: ${photo.caption}`}
+		>
+			<Image {...image} />
+		</button>
+	) : (
+		<Image {...image} />
+	)}
+	<figcaption>{photo.caption}</figcaption>
+</figure>

@@ -1,8 +1,7 @@
 language css
 
-// Every color comes from the frosted-glass palette (src/styles/frosted-glass/palette.css,
-// exempt in biome.json). Other stylesheets reference its tokens, so a component cannot
-// drift from the theme with a one-off hex, rgb()/hsl()-style or named color.
+// Every color comes from the frosted-glass palette (palette.css, exempt in biome.json), so no
+// component drifts from the theme with a one-off hex, rgb()/hsl()-style or named color.
 or {
 	CssColor() as $color where {
 		register_diagnostic(span=$color, message="Literal colors belong only in src/styles/frosted-glass/palette.css. Use a theme or --palette-* token, mix transparency with color-mix(in srgb, var(--token) N%, transparent), or add a new token to the palette.")

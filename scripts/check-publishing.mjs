@@ -41,7 +41,7 @@ try {
 	assert.ok(existsSync("dist/publishing-test-experiment/index.html"));
 	const html = readFileSync("dist/blog/publishing-test-article/index.html", "utf8");
 	const document = new JSDOM(html).window.document;
-	assert.equal(document.querySelectorAll("aside.margin-note").length, 2);
+	assert.equal(document.querySelectorAll(".footnotes li").length, 2);
 	assert.equal(document.querySelectorAll(".article-body blockquote").length, 1);
 	for (const anchor of document.querySelectorAll(".article-outline a")) {
 		assert.ok(

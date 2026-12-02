@@ -1,5 +1,6 @@
+import type { Point } from "../../../site/geometry";
 import { limits } from "../studio/controls";
-import { type ChartView, chartBox, type Point, position, unit } from "./chart";
+import { type ChartView, chartBox, position, unit } from "./chart";
 
 interface Pad {
 	view: () => ChartView;

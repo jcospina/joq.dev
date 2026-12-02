@@ -1,0 +1,17 @@
+/* Tags are outlined pills in the surrounding ink, so one style holds on paper and on a photo scrim. */
+.tag-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-1);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.tag-list > li {
+	padding: 0 var(--space-2);
+	border-radius: 999px;
+	/* Each pill samples its own scheme, so the ring takes the ink on its side of the light. */
+	box-shadow: inset 0 0 0 1px
+		color-mix(in srgb, light-dark(var(--day-ink), var(--night-ink)) 45%, transparent);
+	line-height: 1.7;
+}

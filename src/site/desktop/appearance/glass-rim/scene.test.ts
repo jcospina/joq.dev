@@ -1,19 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { parseColor, parseMix } from "./scene";
+import { parseMix, parseUnitRgb } from "./scene";
 
-describe("parseColor", () => {
+describe("parseUnitRgb", () => {
 	it("reads the palette's hex and rgb() forms as 0–1 channels", () => {
-		expect(parseColor("#d5dee5")).toEqual([213 / 255, 222 / 255, 229 / 255]);
-		expect(parseColor(" #fff ")).toEqual([1, 1, 1]);
-		expect(parseColor("rgb(36.000 43.000 41.000)")).toEqual([36 / 255, 43 / 255, 41 / 255]);
-		expect(parseColor("rgba(255, 0, 0, 0.5)")).toEqual([1, 0, 0]);
-		expect(parseColor("color(srgb 0.5 0.25 1)")).toEqual([0.5, 0.25, 1]);
+		expect(parseUnitRgb("#d5dee5")).toEqual([213 / 255, 222 / 255, 229 / 255]);
+		expect(parseUnitRgb(" #fff ")).toEqual([1, 1, 1]);
+		expect(parseUnitRgb("rgb(36.000 43.000 41.000)")).toEqual([36 / 255, 43 / 255, 41 / 255]);
+		expect(parseUnitRgb("rgba(255, 0, 0, 0.5)")).toEqual([1, 0, 0]);
+		expect(parseUnitRgb("color(srgb 0.5 0.25 1)")).toEqual([0.5, 0.25, 1]);
 	});
 
 	it("leaves other syntaxes to the probe", () => {
-		expect(parseColor("color-mix(in srgb, #fff 24%, transparent)")).toBeNull();
-		expect(parseColor("light-dark(#fff, #000)")).toBeNull();
-		expect(parseColor("")).toBeNull();
+		expect(parseUnitRgb("color-mix(in srgb, #fff 24%, transparent)")).toBeNull();
+		expect(parseUnitRgb("light-dark(#fff, #000)")).toBeNull();
+		expect(parseUnitRgb("")).toBeNull();
 	});
 });
 

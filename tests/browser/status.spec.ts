@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { paintBoundaryThrough } from "./light";
 
 const missingPath = "/blog/page-that-does-not-exist/?from=old-link";
 
@@ -14,8 +15,9 @@ test("an HTTP 404 opens a desktop window and participates in window history", as
 	const maximize = statusWindow.locator("[data-maximize]");
 	await maximize.click();
 	await expect(statusWindow).toHaveClass(/maximized/);
-	await expect(page).toHaveURL(missingPath);
+	await expect(page).toHaveURL(`${missingPath}&full=true`);
 	await maximize.click();
+	await expect(page).toHaveURL(missingPath);
 
 	await statusWindow.locator('a[href="/blog/"]').click();
 	await expect(page.getByRole("region").and(page.locator(".window-writing"))).toBeVisible();
@@ -47,11 +49,16 @@ test("both halves of the 404 share the heading’s light field", async ({ page }
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto(missingPath);
 	await expect(page.locator("html")).toHaveClass("desktop-ready");
-	await page.locator("#daylight").fill("50");
-
 	const status = page.locator(".window-not-found");
 	const slices = status.locator("[data-code] [data-lit-ink]");
 	await expect(slices).toHaveText(["404", "404"]);
+	// Only text the boundary crosses keeps the light field, so park the boundary across the code.
+	const code = await status.locator("[data-code]").boundingBox();
+	if (!code) {
+		throw new Error("Missing status code");
+	}
+	await paintBoundaryThrough(page, { x: code.x + code.width / 2, y: code.y + code.height / 2 });
+
 	for (const slice of await slices.all()) {
 		await expect(slice).toHaveCSS("background-image", /radial-gradient\(/);
 	}
@@ -86,8 +93,30 @@ test.describe("404 without JavaScript", () => {
 	});
 });
 
+test("window templates arrive after the first page instead of in it", async ({ page }) => {
+	const home = await (await page.request.get("/")).text();
+	expect(home).not.toContain('id="window-template"');
+	expect(home).not.toContain('id="window-error-template"');
+	await page.goto("/");
+	await expect(page.locator("html")).toHaveAttribute("data-window-templates", "ready");
+});
+
+test("a restored window that fails before the templates arrive still gets the styled error window", async ({
+	page,
+}) => {
+	await page.goto("/");
+	await page.locator('[data-app="experiments"]').click();
+	await expect(page.locator('[data-window][data-title="Experiments"]')).toBeVisible();
+	await page.route("**/experiments/", (route) => route.fulfill({ status: 503 }));
+	await page.goto("/");
+	const failure = page.locator("[data-load-error]");
+	await expect(failure.getByRole("heading", { level: 1 })).toHaveAccessibleName(/\S/);
+	await expect(failure.locator("[data-retry]")).toBeVisible();
+});
+
 test("an app load failure uses standard window controls and can retry", async ({ page }) => {
 	await page.goto("/");
+	await expect(page.locator("html")).toHaveAttribute("data-window-templates", "ready");
 	await page.route("**/blog/", (route) => route.fulfill({ status: 503 }), { times: 1 });
 	await page.locator('[data-app="blog"]').click();
 
@@ -105,6 +134,7 @@ test("an app load failure uses standard window controls and can retry", async ({
 
 test("an offline window retains its controls when maximized", async ({ page, context }) => {
 	await page.goto("/");
+	await expect(page.locator("html")).toHaveAttribute("data-window-templates", "ready");
 	await page.route("**/blog/", (route) => route.fulfill({ status: 503 }), { times: 1 });
 	await page.locator('[data-app="blog"]').click();
 	const failure = page.locator("[data-load-error]");

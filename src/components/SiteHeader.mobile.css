@@ -1,0 +1,19 @@
+/* The mobile shell's bar sticks to the top of the page and narrows its gutters on small phones. */
+html[data-live-site] {
+	.world-bar {
+		position: sticky;
+		top: 0;
+		display: flex;
+		visibility: visible;
+		padding-inline: var(--mobile-gutter);
+		gap: clamp(var(--space-3), 4vw, var(--space-6));
+	}
+}
+
+/* The bar meets the pane inset above 400px. Narrower phones need its last 16px to fit the nav. */
+@media (width <= 400px) {
+	html[data-live-site] .world-bar {
+		padding-inline: var(--space-2);
+		gap: var(--space-1);
+	}
+}

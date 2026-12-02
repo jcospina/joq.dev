@@ -19,6 +19,9 @@ after(() => rmSync(root, { recursive: true, force: true }));
 mkdirSync(join(root, "scripts"));
 cpSync(join(repo, "scripts/hooks"), join(root, "scripts/hooks"), { recursive: true });
 cpSync(join(repo, "scripts/biome"), join(root, "scripts/biome"), { recursive: true });
+for (const script of ["check-comment-budget.mjs", "check-articles.mjs"]) {
+	cpSync(join(repo, "scripts", script), join(root, "scripts", script));
+}
 cpSync(join(repo, "biome.json"), join(root, "biome.json"));
 cpSync(join(repo, ".gitignore"), join(root, ".gitignore"));
 symlinkSync(join(repo, "node_modules"), join(root, "node_modules"));
@@ -73,6 +76,13 @@ test("formats Astro and mjs patches, including moves, spaces and nested cwd", ()
 test("reports lint failures after formatting", () => {
 	writeFileSync(join(root, "bad.ts"), "debugger;");
 	assert.equal(hook({ file_path: "bad.ts" }).decision, "block");
+});
+test("reports comments over budget after an edit", () => {
+	writeFileSync(join(root, "wordy.ts"), "export const a = 1;\n// one\n// two\n// three\nf();\n");
+	const result = hook({ file_path: "wordy.ts" });
+	assert.equal(result.decision, "block");
+	assert.match(result.reason, /wordy\.ts:2 comment runs 3 lines, budget 2/);
+	rmSync(join(root, "wordy.ts"));
 });
 test("checks shell writes at Stop and keeps the baseline through retries", () => {
 	const preexisting = join(root, "existing.mjs");
@@ -157,9 +167,20 @@ test("agent hooks require conventional messages while direct Git commits accept 
 	git("add", "biome.json");
 	git("commit", "-qm", "any message I like");
 });
-test("lint-staged formats only staged content and restores unstaged edits", () => {
+function lintStaged() {
 	const { "lint-staged": config } = JSON.parse(readFileSync(join(repo, "package.json"), "utf8"));
 	writeFileSync(join(root, "lint-staged.config.json"), JSON.stringify(config));
+	return command(
+		process.execPath,
+		[
+			join(repo, "node_modules/lint-staged/bin/lint-staged.js"),
+			"--config",
+			"lint-staged.config.json",
+		],
+		{ env: { ...process.env, PATH: `${join(repo, "node_modules/.bin")}:${process.env.PATH}` } },
+	);
+}
+test("lint-staged formats only staged content and restores unstaged edits", () => {
 	writeFileSync(
 		join(root, "partial.mjs"),
 		"export const staged = 1;\n\nexport const unstaged = 1;\n",
@@ -175,15 +196,7 @@ test("lint-staged formats only staged content and restores unstaged edits", () =
 		join(root, "partial.mjs"),
 		"export const staged=2;\n\nexport const unstaged = 3;\n",
 	);
-	const result = command(
-		process.execPath,
-		[
-			join(repo, "node_modules/lint-staged/bin/lint-staged.js"),
-			"--config",
-			"lint-staged.config.json",
-		],
-		{ env: { ...process.env, PATH: `${join(repo, "node_modules/.bin")}:${process.env.PATH}` } },
-	);
+	const result = lintStaged();
 	assert.equal(result.status, 0, result.stdout + result.stderr);
 	assert.equal(
 		git("show", ":partial.mjs"),
@@ -192,16 +205,21 @@ test("lint-staged formats only staged content and restores unstaged edits", () =
 	assert.match(readFileSync(join(root, "partial.mjs"), "utf8"), /unstaged = 3/);
 	writeFileSync(join(root, "invalid.ts"), "debugger;\n");
 	git("add", "invalid.ts");
-	assert.notEqual(
-		command(
-			process.execPath,
-			[
-				join(repo, "node_modules/lint-staged/bin/lint-staged.js"),
-				"--config",
-				"lint-staged.config.json",
-			],
-			{ env: { ...process.env, PATH: `${join(repo, "node_modules/.bin")}:${process.env.PATH}` } },
-		).status,
-		0,
-	);
+	assert.notEqual(lintStaged().status, 0);
+});
+test("lint-staged stamps the commit day on published articles and refuses drafts", () => {
+	git("rm", "-q", "--cached", "invalid.ts");
+	mkdirSync(join(root, "src/content/articles"), { recursive: true });
+	const ready = "src/content/articles/ready.md";
+	writeFileSync(join(root, ready), "---\ntitle: Ready\ndraft: false\n---\n\nBody.\n");
+	git("add", ready);
+	const stamped = lintStaged();
+	assert.equal(stamped.status, 0, stamped.stdout + stamped.stderr);
+	assert.match(git("show", `:${ready}`), /^published: \d{4}-\d{2}-\d{2}\ndraft: false$/m);
+	const draft = "src/content/articles/draft.md";
+	writeFileSync(join(root, draft), "---\ntitle: Draft\ndraft: true\n---\n\nBody.\n");
+	git("add", draft);
+	const refused = lintStaged();
+	assert.notEqual(refused.status, 0);
+	assert.match(refused.stdout + refused.stderr, /draft\.md is a draft/);
 });

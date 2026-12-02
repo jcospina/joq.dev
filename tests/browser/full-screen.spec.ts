@@ -87,7 +87,7 @@ test("Escape closes an open popover before it restores a full-screen window", as
 	// At this width the reader keeps its settings in a popover rather than in the topbar.
 	await page.setViewportSize({ width: 1050, height: 820 });
 	await page.emulateMedia({ reducedMotion: "reduce" });
-	await page.goto("/blog/reading-the-moon/");
+	await page.goto("/blog/the-craft-still-lives/");
 	const reader = page.locator(".window-article:not([inert])");
 	await reader.locator("[data-maximize]").click();
 	await expect(reader).toHaveClass(/maximized/);
@@ -99,4 +99,34 @@ test("Escape closes an open popover before it restores a full-screen window", as
 	await expect(reader).toHaveClass(/maximized/);
 	await page.keyboard.press("Escape");
 	await expect(reader).not.toHaveClass(/maximized/);
+});
+
+test("a full-screen window lives in the address, so its link opens full screen", async ({
+	page,
+}) => {
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	const gate = Promise.withResolvers<void>();
+	await page.route("**/*.js", async (route) => {
+		await gate.promise;
+		await route.continue();
+	});
+	await page.goto("/blog/the-craft-still-lives/?full=true", { waitUntil: "commit" });
+	// The window waits for the shell rather than flash at its usual size first.
+	await expect(page.locator("html")).toHaveAttribute("data-desktop-start", "restore");
+	await expect(page.locator(".world")).toBeHidden();
+	gate.resolve();
+	const reader = page.locator(".window-article.active");
+	await expect(reader).toHaveClass(/maximized/);
+	await expect(reader.locator(":scope > .window-actions")).toBeVisible();
+	await expect.poll(() => reader.boundingBox()).toEqual({ x: 0, y: 0, width: 1440, height: 900 });
+	await page.keyboard.press("Escape");
+	await expect(reader).not.toHaveClass(/maximized/);
+	await expect(page).toHaveURL(/\/blog\/the-craft-still-lives\/$/);
+	await reader.locator("[data-drag] [data-maximize]").click();
+	await expect(page).toHaveURL(/\/blog\/the-craft-still-lives\/\?full=true$/);
+	await page.locator('[data-app="about"]').click();
+	await expect(page).toHaveURL(/\/about\/$/);
+	await page.goBack();
+	await expect(page).toHaveURL(/\?full=true$/);
+	await expect(reader).toHaveClass(/maximized/);
 });

@@ -46,10 +46,8 @@
 	--button-height: 3.125rem;
 }
 /*
- * Primary and secondary actions are cut into the frosted pane.
- * The primary is the deepest cut, with an accent floor and the strongest label luminance:
- * darkest by day, brightest at night. Hierarchy holds without hue, and the secondary
- * steps down in weight. A hairline rim marks the cut's edge so it survives on white panes.
+ * Actions are cut into the pane. The primary is the deepest cut, with an accent floor and the
+ * strongest label luminance, so hierarchy holds without hue; a hairline rim keeps it on white panes.
  */
 .frosted-glass .action[data-intent="primary"] {
 	--day-face: var(--accent-day);
@@ -190,6 +188,8 @@
 	.frosted-glass .action :is(.action-surface, [data-lit-ink], .control-mark) {
 		--light-color-night: var(--field-night);
 		--light-color-day: var(--field-day);
+	}
+	.frosted-glass .action :is(.action-surface, .control-mark) {
 		background-image: var(--light-gradient);
 	}
 }

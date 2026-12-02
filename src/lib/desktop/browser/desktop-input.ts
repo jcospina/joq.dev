@@ -3,6 +3,7 @@ import type { Desktop } from "./desktop";
 import { query } from "./dom";
 import { rect } from "./geometry";
 import { startGesture } from "./gestures";
+import { historyData, historyUrl } from "./page-history";
 
 const deltas: Record<string, [number, number]> = {
 	ArrowLeft: [-15, 0],
@@ -32,9 +33,9 @@ function followLink(api: Desktop, event: MouseEvent, link: HTMLAnchorElement, id
 		event.preventDefault();
 		api.dispatch({ type: "focus", id: win.id }, false);
 		history.pushState(
-			api.historyData(),
+			historyData(api),
 			"",
-			`${win.path}${api.options.historySearch ?? ""}#${encodeURIComponent(fragment)}`,
+			`${historyUrl(api, win.path)}#${encodeURIComponent(fragment)}`,
 		);
 		api.followHash();
 		return true;

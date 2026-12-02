@@ -1,6 +1,7 @@
 /// <reference types="node" />
 import process from "node:process";
 import { expect, test } from "@playwright/test";
+import { setTheme } from "./light";
 
 test.skip(!process.env.PUBLISHING_FIXTURES, "Requires the test app fixture");
 
@@ -34,11 +35,11 @@ test("the locked dropdown and switch use the engraved recess in both themes", as
 	const main = page.locator(".window-content");
 	const trigger = main.getByRole("combobox", { name: "Reading layout" });
 	const toggle = ".switch-track .switch-surface";
-	for (const light of ["0", "100"]) {
-		await page.locator("#daylight").fill(light);
+	for (const theme of ["day", "night"] as const) {
+		await setTheme(page, theme);
 		await trigger.press("ArrowDown");
 		const menu = page.getByRole("listbox");
-		const wall = light === "0" ? /0px 2.2px 5.5px/ : /0px 3.75px 9.375px/;
+		const wall = theme === "day" ? /0px 2.2px 5.5px/ : /0px 3.75px 9.375px/;
 		await expect(menu).toHaveCSS("box-shadow", wall);
 		await expect(trigger.locator(".action-surface")).toHaveCSS("box-shadow", /0px 3.75px 9.375px/);
 		await trigger.press("Escape");
@@ -55,7 +56,9 @@ test("secondary and destructive actions recess, and the quiet action keeps its f
 	const main = page.locator(".window-content");
 	for (const dark of [false, true]) {
 		if (dark) {
-			await page.getByRole("button", { name: "Dark mode" }).click();
+			await page.getByRole("button", { name: "Menu" }).click();
+			await page.getByRole("switch", { name: "Dark theme" }).check();
+			await page.keyboard.press("Escape");
 		}
 		for (const intent of ["secondary", "quiet", "danger"]) {
 			const selector = `[data-intent="${intent}"]:not(:disabled)`;
@@ -112,11 +115,8 @@ test("selections share the accent glass wash, inset floors take field ink, and a
 	await expect(toggle).toBeChecked();
 	await expect(trigger).toHaveCSS("border-radius", "12px");
 	await expect(secondary).toHaveCSS("border-radius", "999px");
-	for (const [mode, light] of [
-		["day", "0"],
-		["night", "100"],
-	] as const) {
-		await page.locator("#daylight").fill(light);
+	for (const mode of ["day", "night"] as const) {
+		await setTheme(page, mode);
 		const selection = await property(checked, `--selection-${mode}`);
 		expect(selection).toMatch(/\S/);
 		expect(await property(checked, `--track-${mode}`)).toContain(selection);

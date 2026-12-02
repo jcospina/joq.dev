@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { expect, type Page, test } from "@playwright/test";
 
 import { legacyLightKey, lightKey } from "../../src/site/preferences";
+import { setTheme } from "./light";
 import { selectAnotherPalette } from "./palette";
 
 async function wallpaperHash(page: Page) {
@@ -29,7 +30,7 @@ test("a fresh tab paints the saved wallpaper, light and window layout together",
 	await studio.locator("[data-seed]").click();
 	await studio.locator('[data-pour="secondary"]').click();
 	await studio.locator("[data-maximize]").click();
-	await page.locator("#daylight").fill("87.3");
+	await setTheme(page, "night");
 	const bounds = await blog.boundingBox();
 	const hash = await wallpaperHash(page);
 	await page.close();
@@ -53,7 +54,8 @@ test("a fresh tab paints the saved wallpaper, light and window layout together",
 	gate.resolve();
 	await expect(returning.locator("html")).toHaveClass("desktop-ready");
 	await expect(returning.locator(".world")).toHaveCSS("--night-radius", radius);
-	await expect(returning.locator("#daylight")).toHaveValue("87.3");
+	await expect(returning.locator(".world")).toHaveAttribute("data-light-end", "night");
+	await expect(returning.locator("[data-theme-switch]:visible")).toBeChecked();
 	expect(
 		await returning.screenshot({ clip, style: ".world > * { visibility: hidden !important; }" }),
 	).toEqual(backdrop);
@@ -101,14 +103,15 @@ test("blocked storage leaves the desktop usable", async ({ page }) => {
 	);
 	await page.goto("/");
 	await expect(page.locator(".window-about")).toBeVisible();
-	await page.locator("#daylight").fill("60");
-	await expect(page.locator("#daylight")).toHaveAttribute("aria-valuetext", /60%/);
+	await setTheme(page, "night");
 	await page.locator('[data-app="experiments"]').click();
 	await page.getByRole("link", { name: /Wallpaper Studio/ }).click();
 	await selectAnotherPalette(page.locator(".window-wallpaper"));
 });
 
-test("a returning visitor's saved light migrates before the desktop mounts", async ({ page }) => {
+test("a returning visitor's saved light migrates to the nearer end before the desktop mounts", async ({
+	page,
+}) => {
 	await page.addInitScript(
 		({ legacy }) => {
 			if (!sessionStorage.length) {
@@ -119,12 +122,29 @@ test("a returning visitor's saved light migrates before the desktop mounts", asy
 		{ legacy: legacyLightKey },
 	);
 	await page.goto("/");
-	await expect(page.locator("html")).toHaveAttribute("data-initial-light", "63.5");
-	await expect(page.locator("#daylight")).toHaveValue("63.5");
+	await expect(page.locator("html")).toHaveAttribute("data-initial-light", "100");
+	await expect(page.locator(".world")).toHaveAttribute("data-light-end", "night");
+	await expect(page.locator("[data-theme-switch]:visible")).toBeChecked();
 	expect(
 		await page.evaluate(
 			([current, legacy]) => [localStorage.getItem(current), localStorage.getItem(legacy)],
 			[lightKey, legacyLightKey] as const,
 		),
-	).toEqual(["63.5", null]);
+	).toEqual(["100", null]);
+});
+
+test("a light saved mid-dusk by the old slider opens at the nearer end", async ({ page }) => {
+	await page.addInitScript(
+		({ key }) => {
+			if (!sessionStorage.length) {
+				localStorage.setItem(key, "37.5");
+				sessionStorage.setItem("seeded", "true");
+			}
+		},
+		{ key: lightKey },
+	);
+	await page.goto("/");
+	await expect(page.locator(".world")).toHaveAttribute("data-light-end", "day");
+	await expect(page.locator("[data-theme-switch]:visible")).not.toBeChecked();
+	expect(await page.evaluate((key) => localStorage.getItem(key), lightKey)).toBe("0");
 });

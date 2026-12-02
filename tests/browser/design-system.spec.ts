@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { paintLight } from "./light";
 
 test("Frosted Glass is the default without study assets", async ({ page }) => {
 	const requests: string[] = [];
@@ -16,7 +17,7 @@ test("Frosted Glass is the default without study assets", async ({ page }) => {
 	await expect(page.locator("html")).toHaveClass("desktop-ready");
 	await expect(page.locator("[data-desktop-variant],#desktop-study-controls")).toHaveCount(0);
 	await expect(page.locator(".about-copy h1")).toHaveCSS("font-family", /Sora/);
-	await expect(page.locator(".about-copy p")).toHaveCSS("font-family", /Open Sans/);
+	await expect(page.locator(".about-body p").first()).toHaveCSS("font-family", /Open Sans/);
 	await expect(page.locator(".dock-label").first()).toHaveCSS("font-family", /Open Sans/);
 	await expect(page.locator(".window-about")).toHaveCSS("border-radius", "18px");
 	const header = page.locator(".window-about [data-drag]");
@@ -78,7 +79,7 @@ test("design tokens update live and light remains aligned with inset content", a
 	await expect(page.locator(".world-bar")).toHaveCSS("backdrop-filter", "blur(4px) saturate(1.25)");
 	await expect(page.locator(".dock-app").first()).toHaveCSS("height", "64px");
 	await expect(page.locator('[data-app="about"] .app-glyph')).toHaveCSS("mask-image", "none");
-	await page.locator("#daylight").fill("54");
+	await paintLight(page, 54);
 	await expect
 		.poll(() =>
 			page.locator(".window-about .window-content").evaluate((el) => {
@@ -96,7 +97,6 @@ test("design tokens update live and light remains aligned with inset content", a
 			}),
 		)
 		.toBeLessThan(1);
-	await expect(page.locator("#daylight")).toHaveValue("54");
 	await page.screenshot({ path: "test-results/configurable-light.png" });
 	const maximize = win.locator("[data-maximize]");
 	await maximize.click();

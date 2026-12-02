@@ -1,10 +1,8 @@
-import type { Frost } from "./rim-gl";
+import type { Frost } from "./types";
 
 /**
- * Gaussian-blurred copies of the wallpaper for faces the GPU draws whole. Canvas filters blur
- * the way CSS backdrop-filter does, so a face drawn from these matches the browser's frost.
- * Copies are made at a reduced size (a blur hides the detail) and only when the wallpaper or
- * the face's blur changes.
+ * Blurred wallpaper copies for faces the GPU draws whole; canvas filters blur like backdrop-filter.
+ * They are made at reduced size, and only when the wallpaper or the face's blur changes.
  */
 const cache = new Map<string, Frost>();
 

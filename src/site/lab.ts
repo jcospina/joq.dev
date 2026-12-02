@@ -5,7 +5,7 @@ export async function mountLabReview(world: HTMLElement, signal: AbortSignal) {
 	}
 	const { mountLab } = await import("../components/lab/lab-panel");
 	if (!signal.aborted) {
-		signal.addEventListener("abort", mountLab(world), { once: true });
+		await mountLab(world, signal);
 	}
 }
 

@@ -1,0 +1,15 @@
+/* App views can supply either control beside their shared content. On the desktop shell, mobile-only
+   controls never show; this sheet blocks the first paint there, so they are hidden before it. */
+[data-shell-only="mobile"] {
+	display: none !important;
+}
+
+/* The window shows at once; the menu bar joins it when its controls and lighting are live. */
+html[data-desktop-start]:not(.desktop-ready) .world-bar {
+	visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+	html.desktop-ready .world-bar {
+		animation: world-reveal 240ms ease-out;
+	}
+}

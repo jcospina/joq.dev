@@ -1,6 +1,6 @@
 import { type Biome, biomes } from "./climate";
 
-type Point = readonly [number, number];
+type Bend = readonly [number, number];
 export type Bridge = { row: number; left: number; right: number };
 
 function riverCrossing(river: (y: number) => number, width: number, row: number): Bridge {
@@ -13,7 +13,7 @@ function riverCrossing(river: (y: number) => number, width: number, row: number)
 }
 
 // Mark the connected cells between each bend in the upstream walking route.
-function trailCells(points: Point[]) {
+function trailCells(points: Bend[]) {
 	const cells = new Set<string>();
 	for (const [i, point] of points.entries()) {
 		const [x, y] = points[i - 1] ?? point;
@@ -29,7 +29,7 @@ function trailCells(points: Point[]) {
 }
 
 function bankTrail(start: number, column: (y: number) => number, roadY: (x: number) => number) {
-	const points: Point[] = [];
+	const points: Bend[] = [];
 	for (let y = start; y <= 0; y++) {
 		points.push([column(y), y]);
 	}

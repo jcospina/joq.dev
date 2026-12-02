@@ -1,0 +1,50 @@
+---
+// Windows the desktop clones after the first page: a loading placeholder and a load error. They stay
+// out of every page's HTML; src/site/desktop/window-templates.ts fetches this fragment once the page
+// is live and idle. Their styles already ship with every desktop page (see AppView.astro).
+// Pages under /fragments/ are partials: bare markup for scripts, never linked or in the sitemap.
+import Button from "../../components/controls/Button.astro";
+import StatusContent from "../../components/desktop/StatusContent.astro";
+import Window from "../../components/desktop/Window.astro";
+import { loadErrorIcon } from "../../site/desktop/appearance/icons";
+
+export const partial = true;
+---
+
+<template id="window-template"
+	><Window
+		content={false}
+		id="pending"
+		title="Loading"
+		classes="window-writing"
+		><p role="status">Loading…</p></Window
+	></template
+>
+<template id="window-error-template">
+	<Window
+		content={false}
+		id="load-error"
+		title="Loading error"
+		icon={loadErrorIcon}
+		classes="window-status"
+	>
+		<StatusContent
+			code="Oops!"
+			title="Couldn’t load this page"
+			message="Try again or open the page directly."
+		>
+			<Button
+				size="sm"
+				data-retry
+				>Retry</Button
+			>
+			<Button
+				size="sm"
+				intent="secondary"
+				href="/"
+				data-native
+				>Open as a page</Button
+			>
+		</StatusContent>
+	</Window>
+</template>

@@ -19,7 +19,7 @@ for (const [path, contentSelector] of [
 	["/about/", ".about-copy"],
 	["/experiments/", ".experiments-content"],
 	["/blog/", ".writing-content"],
-	["/blog/reading-the-moon/", ".article-opening"],
+	["/blog/the-craft-still-lives/", ".article-opening"],
 	["/status/404/", ".status-content"],
 ] as const) {
 	test(`${path} has the same inner layout on a phone and in a desktop window`, async ({ page }) => {
@@ -48,9 +48,8 @@ for (const [path, contentSelector] of [
 	});
 }
 
-// The window owns one inset between the pane's edge and every app's content. It grows smoothly
-// with the pane width (24px at 320, 32px at 640, 48px from 1280, never below 16px), identically
-// in a desktop window and on the mobile shell.
+// The window's inset grows with the pane (24px at 320, 32px at 640, 48px from 1280, never below
+// 16px), the same in a desktop window and on the mobile shell.
 function expectedInset(paneWidth: number) {
 	const line = Math.min(8 + paneWidth * 0.05, 16 + paneWidth * 0.025);
 	return Math.min(Math.max(line, 16), 48);
@@ -85,7 +84,7 @@ for (const [path, contentSelector] of [
 	["/about/", ".about-copy"],
 	["/experiments/", ".experiments-content"],
 	["/blog/", ".writing-content"],
-	["/blog/reading-the-moon/", ".article-document"],
+	["/blog/the-craft-still-lives/", ".article-document"],
 	["/status/404/", ".status-content"],
 	["/wallpaper-studio/", ".atlas-desk"],
 ] as const) {
@@ -135,7 +134,7 @@ test("the article's opening, contents rail, body and end start on the pane inset
 	page,
 }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
-	await page.goto("/blog/reading-the-moon/");
+	await page.goto("/blog/the-craft-still-lives/");
 	await expect(page.locator("html")).toHaveClass(/desktop-ready/);
 	const frame = page.locator(".window-article:visible");
 	for (const [width, spread] of [
@@ -177,15 +176,16 @@ test("the article's opening, contents rail, body and end start on the pane inset
 			);
 			return {
 				inset: Math.round(inset),
-				title: textLeft(".article-opening h1"),
+				opening: boxLeft(".article-opening"),
 				rule: boxLeft(".reader-spread"),
-				contents: boxLeft(".article-outline"),
+				contents: textLeft(".article-outline > span"),
 				body: textLeft(".article-body p"),
 				end: boxLeft(".article-end"),
 			};
 		});
 		expect(edges.inset).toBe(Math.round(expectedInset(width)));
-		expect(edges.title).toBe(edges.inset);
+		// A cover's edge sits on the inset; its title sits inside the photo.
+		expect(edges.opening).toBe(edges.inset);
 		expect(edges.rule).toBe(edges.inset);
 		expect(edges.end).toBe(edges.inset);
 		if (spread === "wide") {

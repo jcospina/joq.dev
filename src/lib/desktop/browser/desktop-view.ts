@@ -1,5 +1,5 @@
 import { clampRect, type DesktopState, type DesktopWindow } from "../core/model";
-import type { AppDefinition } from "../core/registry";
+import type { DesktopApp } from "../core/registry";
 import { namespace, query } from "./dom";
 import { paintRect } from "./geometry";
 import { createTransitions } from "./transitions";
@@ -24,21 +24,17 @@ export class DesktopView {
 	readonly #painted = new WeakMap<HTMLElement, PaintedWindow>();
 
 	readonly #options: DesktopOptions;
-	readonly #registry: ReadonlyMap<string, AppDefinition>;
+	readonly #registry: ReadonlyMap<string, DesktopApp>;
 	readonly #prefix: string;
 
-	constructor(
-		options: DesktopOptions,
-		registry: ReadonlyMap<string, AppDefinition>,
-		prefix: string,
-	) {
+	constructor(options: DesktopOptions, registry: ReadonlyMap<string, DesktopApp>, prefix: string) {
 		this.#options = options;
 		this.#registry = registry;
 		this.#prefix = prefix;
 		this.transitions = createTransitions(options.animateWindow);
 	}
 
-	mount(win: DesktopWindow, node: HTMLElement, app: AppDefinition) {
+	mount(win: DesktopWindow, node: HTMLElement, app: DesktopApp) {
 		this.#cleanups.get(win.id)?.();
 		this.#cleanups.delete(win.id);
 		const previous = this.nodes.get(win.id);

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { paintLight, setTheme } from "./light";
 
 function glassGeometry(surface: Element) {
 	const button = surface.parentElement;
@@ -16,8 +17,8 @@ function glassGeometry(surface: Element) {
 
 test("Desktop action buttons engrave the fixed face and honor reduced motion", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "no-preference" });
-	await page.goto("/");
-	const action = page.locator(".about-copy .action");
+	await page.goto("/status/404/");
+	const action = page.locator('.window-not-found .action[data-intent="primary"]');
 	await action.hover();
 	await expect(action).toHaveCSS("--cut-pressure", "1");
 	await expect(action).toHaveCSS("transform", "none");
@@ -42,21 +43,21 @@ test("the recessed primary floor follows the desktop light boundary across a sin
 			{ name: "prefers-reduced-transparency", value: "no-preference" },
 		],
 	});
-	await page.goto("/");
-	const save = page.locator(".about-copy .action");
-	const slider = page.locator("#daylight");
+	await page.goto("/status/404/");
+	const save = page.locator('.window-not-found .action[data-intent="primary"]');
 	await save.scrollIntoViewIfNeeded();
-	await slider.fill("100");
+	// Full night covers everything, so the boundary's reach is measured at half light.
+	await paintLight(page, 50);
 	const middle = await save.evaluate((button) => {
 		const css = getComputedStyle(button);
 		const x = button.clientWidth / 2 - Number.parseFloat(css.getPropertyValue("--lit-x"));
 		const y = button.clientHeight / 4 - Number.parseFloat(css.getPropertyValue("--lit-y"));
-		// Round to the slider's 0.1 step so the boundary lands on the button's middle.
+		// Round to a tenth of a percent so the boundary lands on the button's middle.
 		const percent =
-			(100 * Math.hypot(x, y)) / Number.parseFloat(css.getPropertyValue("--night-radius"));
+			(50 * Math.hypot(x, y)) / Number.parseFloat(css.getPropertyValue("--night-radius"));
 		return Math.round(percent * 10) / 10;
 	});
-	await slider.fill(String(middle));
+	await paintLight(page, middle);
 	await expect(save.locator(".action-surface")).toHaveCSS("backdrop-filter", /blur\(30px\)/);
 	await expect(save.locator(".action-surface")).toHaveCSS(
 		"background-image",
@@ -100,8 +101,8 @@ test("window icon buttons show translucent glass during a press and clear after 
 	await page.goto("/");
 	const maximize = page.locator(".window-about [data-maximize]");
 	const face = maximize.locator(".action-surface");
-	for (const light of ["0", "100"]) {
-		await page.locator("#daylight").fill(light);
+	for (const theme of ["day", "night"] as const) {
+		await setTheme(page, theme);
 		await maximize.hover();
 		await expect(face).toHaveCSS("opacity", "0.5");
 		await page.mouse.down();

@@ -1,4 +1,5 @@
 import "../components/controls/dropdown";
+import { mountScrollbars } from "./appearance/scrollbars";
 import { query } from "./dom";
 import { keepLabLinks, mountLabReview } from "./lab";
 import { mobileViewport } from "./viewport";
@@ -37,6 +38,8 @@ export async function mountSite() {
 		},
 		options,
 	);
+	// Both shells: windows and panes on desktop, the document on mobile.
+	mountScrollbars(lifetime.signal);
 	html.dataset.desktopMounting = "";
 	try {
 		const shell = mobile ? await import("./mobile/client") : await import("./desktop/client");
