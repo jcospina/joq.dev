@@ -95,6 +95,8 @@ test("an offline window goes full screen with its controls and fetches nothing",
 }) => {
 	await page.goto("/");
 	await expect(page.locator("html")).toHaveAttribute("data-window-templates", "ready");
+	// About fetches its photos once the page is idle; on a busy runner that lands after going offline.
+	await expect(page.locator(".window-about dialog[data-photo]").first()).toBeAttached();
 	await page.route("**/blog/", (route) => route.fulfill({ status: 503 }), { times: 1 });
 	await page.locator('[data-app="blog"]').click();
 	const failure = page.locator("[data-load-error]");
