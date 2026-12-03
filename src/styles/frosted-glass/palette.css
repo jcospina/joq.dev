@@ -94,7 +94,7 @@
 	--field-ink: light-dark(var(--field-ink-day), var(--field-ink-night));
 	/* The strongest ink on accent glass: darkest by day, brightest at night. */
 	--accent-ink-day: color-mix(in srgb, var(--accent-day) 50%, var(--palette-navy-950));
-	--accent-ink-night: color-mix(in srgb, var(--accent-night) 60%, var(--palette-cream-50));
+	--accent-ink-night: color-mix(in srgb, var(--accent-night) 40%, var(--palette-cream-50));
 	/* Inset floors (fields, tracks, menus, quiet faces) take a trace of field ink. */
 	--control-well-day: color-mix(in srgb, var(--field-ink-day) 9%, var(--paper-day));
 	--control-well-night: color-mix(in srgb, var(--field-ink-night) 9%, var(--paper-night));

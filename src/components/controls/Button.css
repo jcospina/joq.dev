@@ -68,7 +68,7 @@
 	--day-opacity: 3%;
 	--night-opacity: 4%;
 	--day-label: color-mix(in srgb, var(--field-ink-day) 86%, var(--paper-day));
-	--night-label: color-mix(in srgb, var(--field-ink-night) 80%, var(--paper-night));
+	--night-label: color-mix(in srgb, var(--field-ink-night) 92%, var(--paper-night));
 	--rim: var(--inset-rim);
 	--cut-weight: 0.55;
 	font-weight: var(--font-weight-medium);

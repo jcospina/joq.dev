@@ -162,8 +162,9 @@
 		background: none;
 		cursor: zoom-in;
 	}
+	/* The ring lands on the paper, which stays light at night, so it takes the paper's dark ink. */
 	& .about-snap-open:focus-visible {
-		outline: 2px solid var(--about-link);
+		outline: 2px solid var(--paper-day-ink);
 		outline-offset: 2px;
 	}
 	& figcaption {
@@ -276,7 +277,8 @@
 		background: none;
 		cursor: pointer;
 		font-size: calc(var(--snap-margin) * 0.45);
-		opacity: 0.55;
+		/* The quietest the cross can rest and still hold 3:1 on the night paper. */
+		opacity: 0.75;
 		transition: opacity 120ms ease-out;
 	}
 	& button:is(:hover, :focus-visible) {

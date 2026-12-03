@@ -23,7 +23,8 @@
 .theme-dial {
 	--on: 0;
 	--dial-ease: cubic-bezier(0.22, 0.74, 0.22, 1);
-	--engraved: color-mix(in srgb, var(--field-ink) 34%, transparent);
+	/* Enough ink to hold the unlit mark at 3:1 on the track in either light, as a control's graphic must. */
+	--engraved: color-mix(in srgb, var(--field-ink) 60%, transparent);
 	position: absolute;
 	inset: 0;
 	overflow: hidden;
@@ -53,7 +54,8 @@
 }
 /* The slider's hover turn. 135° lands the rays on their resting pose, so only the motion shows. */
 .theme-sun {
-	--mark: var(--palette-ochre-600);
+	/* The lens brightens what it covers; the deeper ochre keeps the lit sun at 3:1 under it. */
+	--mark: var(--palette-ochre-700);
 	--lit: calc(1 - var(--on));
 	left: var(--space-2);
 	rotate: calc((1 - var(--on)) * 135deg);

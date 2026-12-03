@@ -195,6 +195,11 @@
 .window-actions [data-maximize][aria-pressed="true"] .app-glyph:first-child {
 	display: none;
 }
+/* Outside its box the ring would sit under the topbar, the pane below and the desk's clipped edge. */
+.window [data-drag]:focus-visible {
+	outline-offset: -3px;
+	border-radius: var(--window-radius) var(--window-radius) 0 0;
+}
 [data-pointer-focus] .window :is([data-drag], [data-resize]):focus {
 	outline: none;
 }
