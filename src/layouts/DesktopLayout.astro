@@ -8,8 +8,8 @@ import MobileNavigation from "../components/mobile/Navigation.astro";
 import Unavailable from "../components/mobile/Unavailable.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import { day } from "../site/appearance/palette-colors";
-import { fullScreenParam, layoutKey } from "../site/desktop/preferences";
 import { desktopShellChunks } from "../site/desktop/shell-preload";
+import { fullScreenParam } from "../site/desktop/window-frame";
 import { prepareFirstPaint } from "../site/first-paint";
 import { inlineScript } from "../site/inline-script";
 import { lightKey, wallpaperKey } from "../site/preferences";
@@ -33,7 +33,6 @@ const head = await pageHead(app, path);
 const firstPaint = inlineScript(prepareFirstPaint, {
 	lightKey,
 	wallpaperKey,
-	windowKey: layoutKey,
 	fullScreenParam,
 	desktopShell: desktopShellChunks(),
 	mobileViewport,

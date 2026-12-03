@@ -1,7 +1,7 @@
 import type { DesktopState, DesktopWindow, Rect } from "./model";
 import { isRecord } from "./objects";
 
-export function readRect(value: unknown): Rect | undefined {
+function readRect(value: unknown): Rect | undefined {
 	if (!isRecord(value)) {
 		return;
 	}

@@ -244,18 +244,18 @@ it("supports keyboard geometry, maximizing and focus fallback", async () => {
 	api.dispatch({ type: "close", id: activeId(api) });
 	expect(api.getState().windows.find((w) => w.id === api.getState().active)?.path).toBe("/a/");
 });
-it("lets apps place again the windows a visitor never moved", async () => {
+it("a reload lets apps place again the windows a visitor never moved", async () => {
 	const chosen = { x: 60, y: 70, width: 600, height: 500 };
-	const { api, desktop } = fixture({
-		initialState: {
-			windows: [
-				{ id: "window-1", path: "/a/", maximized: false, rect: { ...chosen, x: 40 } },
-				{ id: "window-2", path: "/b/", maximized: false, rect: chosen, custom: true },
-			],
-			active: "window-2",
-			sequence: 2,
-		},
-	});
+	const desktopState = {
+		windows: [
+			{ id: "window-1", path: "/a/", maximized: false, rect: { ...chosen, x: 40 } },
+			{ id: "window-2", path: "/b/", maximized: false, rect: chosen, custom: true },
+		],
+		active: "window-2",
+		sequence: 2,
+	};
+	history.replaceState({ desktop: desktopState }, "", "/b/");
+	const { api, desktop } = fixture({ history: true });
 	await settle();
 	const win = (id: string) => api.getState().windows.find((item) => item.id === id);
 	expect(win("window-1")).toMatchObject({ rect: { x: 0, y: 0, width: 290, height: 230 } });
@@ -267,13 +267,6 @@ it("lets apps place again the windows a visitor never moved", async () => {
 	expect(win("window-1")?.custom).toBeUndefined();
 	press("ArrowRight");
 	expect(win("window-1")?.custom).toBe(true);
-});
-it("treats bounds the host remembers as the visitor's", async () => {
-	const chosen = { x: 60, y: 70, width: 600, height: 500 };
-	const { api } = fixture({ preferredRect: () => chosen });
-	api.open("/a/");
-	await settle();
-	expect(api.getState().windows[0]).toMatchObject({ rect: chosen, custom: true });
 });
 describe("maximized address parameter", () => {
 	const full = { history: true, maximizedParam: "full" } as const;
@@ -296,10 +289,14 @@ describe("maximized address parameter", () => {
 		api.dispatch({ type: "focus", id: a?.id ?? "" });
 		expect(address()).toBe("/a/?full=true");
 	});
-	it("writes a saved full-screen window into a plain address", () => {
-		history.replaceState(null, "", "/a/");
+	it("writes a restored full-screen window into a plain address", () => {
 		const saved = { id: "window-1", path: "/a/", maximized: true };
-		fixture({ ...full, initialState: { windows: [saved], active: saved.id, sequence: 1 } });
+		history.replaceState(
+			{ desktop: { windows: [saved], active: saved.id, sequence: 1 } },
+			"",
+			"/a/",
+		);
+		fixture(full);
 		expect(address()).toBe("/a/?full=true");
 	});
 	it("maximizes on browser navigation to a full-screen entry without desktop state", async () => {

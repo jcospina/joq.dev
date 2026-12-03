@@ -1,4 +1,4 @@
-import type { Action, DesktopState, Rect } from "../core/model";
+import type { Action, DesktopState } from "../core/model";
 import type { DesktopApp } from "../core/registry";
 export type WindowChange = "open" | "close" | { from: DOMRect };
 
@@ -14,11 +14,7 @@ export interface DesktopOptions {
 	status: HTMLElement;
 	apps: readonly DesktopApp[];
 	initialPath?: string;
-	/** Restored by the host on a new visit. Browser history takes precedence. */
-	initialState?: DesktopState;
 	onStateChange?(state: DesktopState): void;
-	/** Bounds the visitor gave this app before, reused when it opens again. */
-	preferredRect?(path: string): Rect | undefined;
 	initialWindow?: HTMLElement | null;
 	windowTemplate?: HTMLTemplateElement;
 	/** Classes that place and size an app's windows, so its loading window opens like the loaded one. */

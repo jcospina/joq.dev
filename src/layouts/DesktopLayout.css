@@ -64,8 +64,8 @@ html[data-desktop-start="restore"],
 	filter: sepia(var(--sun-warmth, 0)) invert(calc(0.94 * var(--strand-night)));
 	opacity: calc(1 - 0.84 * var(--light-progress, 0) + 0.84 * var(--strand-night));
 }
-/* A returning visitor's saved light, windows and wallpaper apply once the shell mounts, so their page
-   waits for it rather than flash the default day desktop first. */
+/* A returning visitor's saved light and wallpaper, and windows from history, apply once the shell
+   mounts, so their page waits for it rather than flash the default day desktop first. */
 html[data-desktop-start="restore"]:not(.desktop-ready, .mobile-ready) .world {
 	visibility: hidden;
 }

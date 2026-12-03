@@ -1,5 +1,7 @@
 import { mobileViewport } from "../viewport";
 
+export const fullScreenParam = "full";
+
 function placeActions(actions: HTMLElement, host: HTMLElement) {
 	if (actions.parentElement === host) {
 		return;

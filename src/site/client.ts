@@ -20,7 +20,7 @@ export async function mountSite() {
 	}
 	function syncViewport() {
 		if (mobile !== viewport.matches) {
-			// Stop geometry writes before a narrow viewport can overwrite saved desktop rectangles.
+			// Stop geometry writes before a narrow viewport can shrink the rectangles in history.state.
 			dispose();
 			location.reload();
 		}

@@ -1,7 +1,6 @@
 interface FirstPaintConfig {
 	lightKey: string;
 	wallpaperKey: string;
-	windowKey: string;
 	fullScreenParam: string;
 	desktopShell: string[];
 	mobileViewport: string;
@@ -14,7 +13,6 @@ interface FirstPaintConfig {
 export function prepareFirstPaint({
 	lightKey,
 	wallpaperKey,
-	windowKey,
 	fullScreenParam,
 	desktopShell,
 	mobileViewport,
@@ -43,9 +41,7 @@ export function prepareFirstPaint({
 			const light = localStorage.getItem(lightKey) === "100" ? 100 : 0;
 			// root-tokens.ts paints a night start from this mark, so the saved theme is the first paint.
 			html.dataset.initialLight = String(light);
-			return Boolean(
-				light || localStorage.getItem(windowKey) || localStorage.getItem(wallpaperKey),
-			);
+			return Boolean(light || localStorage.getItem(wallpaperKey));
 		} catch {
 			return false;
 		}

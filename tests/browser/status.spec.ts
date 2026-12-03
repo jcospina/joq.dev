@@ -64,8 +64,10 @@ test("a restored window that fails before the templates arrive still gets the st
 	await page.goto("/");
 	await page.locator('[data-app="experiments"]').click();
 	await expect(page.locator('[data-window][data-title="Experiments"]')).toBeVisible();
+	await page.locator('[data-app="about"]').click();
+	await expect(page).toHaveURL("/about/");
 	await page.route("**/experiments/", (route) => route.fulfill({ status: 503 }));
-	await page.goto("/");
+	await page.reload();
 	const failure = page.locator("[data-load-error]");
 	await expect(failure.getByRole("heading", { level: 1 })).toHaveAccessibleName(/\S/);
 	await expect(failure.locator("[data-retry]")).toBeVisible();

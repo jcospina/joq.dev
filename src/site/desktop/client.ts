@@ -12,25 +12,20 @@ import { mountGlassRim } from "./appearance/glass-rim/mount";
 import { mountWindowMotion } from "./appearance/window-motion";
 import { mountClock } from "./clock";
 import { mountDock } from "./dock";
-import { fullScreenParam, layoutKey, windowPreferences } from "./preferences";
-import { mountWindowFrame } from "./window-frame";
+import { fullScreenParam, mountWindowFrame } from "./window-frame";
 import { lazyWindowTemplates } from "./window-templates";
 
 export function mount(world: HTMLElement, area: HTMLElement) {
 	const motion = mountWindowMotion(world);
 	const initialPath = area.dataset.initialPath;
-	const requestedPath = location.pathname === "/" ? undefined : initialPath;
 	const wallpaper = world.querySelector<HTMLCanvasElement>("[data-default-wallpaper]");
 	const stopWallpaper = wallpaper && mountWallpaper(wallpaper);
 	const context = mountAppContext(world);
 	const templates = lazyWindowTemplates(document);
-	const preferences = windowPreferences(layoutKey, (path) => registry.has(path), requestedPath);
 	const lab = document.documentElement.hasAttribute("data-lab");
 	const desktop = createDesktop({
-		...preferences,
 		onStateChange(state) {
 			context.activate(state.active);
-			preferences.onStateChange(state);
 		},
 		animateWindow: motion.animateWindow,
 		root: world,

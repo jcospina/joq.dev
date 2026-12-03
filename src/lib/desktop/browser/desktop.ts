@@ -24,7 +24,7 @@ export class Desktop {
 	readonly gestures = new Set<() => void>();
 	readonly useHistory: boolean;
 	state;
-	#lastReportedState: DesktopOptions["initialState"];
+	#lastReportedState: Desktop["state"] | undefined;
 	readonly #pending = new Map<string, AbortController>();
 	#destroyed = false;
 	#navigation = 0;
@@ -40,7 +40,7 @@ export class Desktop {
 		this.registry = createRegistry(options.apps);
 		this.view = new DesktopView(options, this.registry, this.#prefix);
 		this.useHistory = options.history === true;
-		const fallback = () => options.initialState ?? this.#stateForPath(options.initialPath);
+		const fallback = () => this.#stateForPath(options.initialPath);
 		const state = this.useHistory
 			? stateFromHistory(this, window.history.state, fallback)
 			: fallback();
@@ -154,13 +154,11 @@ export class Desktop {
 		if (!current || current.rect) {
 			return;
 		}
-		const preferred = this.options.preferredRect?.(current.path);
 		const { clientWidth, clientHeight } = this.options.desktop;
 		this.state = reduce(this.state, {
 			type: "geometry",
 			id,
-			rect: clampRect(preferred ?? rect(node, offset), clientWidth, clientHeight),
-			custom: preferred !== undefined,
+			rect: clampRect(rect(node, offset), clientWidth, clientHeight),
 		});
 	}
 

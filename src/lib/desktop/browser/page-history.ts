@@ -12,7 +12,7 @@ export function historyData(api: Desktop) {
 	return { ...historyRecord(api.window.history.state), desktop: api.state };
 }
 
-// The maximized parameter only adds full screen: without it, a visitor's saved layout stands.
+// The maximized parameter only adds full screen: without it, the snapshot's own sizes stand.
 export function stateFromHistory(api: Desktop, value: unknown, fallback: () => DesktopState) {
 	const saved = readSnapshot(historyRecord(value).desktop, (path) => api.registry.has(path));
 	const state = saved ?? fallback();

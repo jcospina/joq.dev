@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { expect, test } from "@playwright/test";
-import { layoutKey } from "../../src/site/desktop/preferences";
 import { lightNow, revealing } from "./light";
 
 for (const width of [320, 390, 768, 1024]) {
@@ -71,7 +70,7 @@ test("crossing to mobile preserves desktop windows and follows their history as 
 	await page.goto("/");
 	await page.getByRole("button", { name: "Open Blog" }).click();
 	await expect(page.locator(".window-writing")).toBeVisible();
-	const snapshot = () => page.evaluate((key) => localStorage.getItem(key), layoutKey);
+	const snapshot = () => page.evaluate(() => JSON.stringify(history.state?.desktop));
 	const desktop = await snapshot();
 	expect(desktop).toContain("/blog/");
 	await page.setViewportSize({ width: 390, height: 844 });
