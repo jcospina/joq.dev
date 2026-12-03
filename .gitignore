@@ -1,5 +1,6 @@
 node_modules/
 .astro/
+.wrangler/
 dist/
 coverage/
 *.log
