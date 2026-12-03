@@ -1,4 +1,5 @@
 import { lightConfig } from "../../../appearance/light-config";
+import { sunset } from "../../../appearance/palette-colors";
 import { cssNumber } from "./css-number";
 import type { Glass, Layer, Light, UnitRgb, UnitRgba } from "./types";
 
@@ -74,14 +75,13 @@ export function parseMix(text: string): UnitRgba | null {
 }
 
 /**
- * Reads a token where the light controller writes it, inline on the desktop or the theme root,
- * and only falls back to the cascade when it is missing. Inline reads need no style pass.
+ * Reads a token where the light controller writes it, inline on the desktop, and only falls back to
+ * the cascade when it is missing. Inline reads need no style pass.
  */
 function tokens(world: HTMLElement) {
-	const html = document.documentElement;
 	let cascade: CSSStyleDeclaration | null = null;
 	return (name: string) => {
-		const inline = world.style.getPropertyValue(name) || html.style.getPropertyValue(name);
+		const inline = world.style.getPropertyValue(name);
 		if (inline) {
 			return inline;
 		}
@@ -94,11 +94,10 @@ export function readLight(world: HTMLElement, probe: Probe, rimTint: number): Li
 	const token = tokens(world);
 	const read = (name: string) => cssNumber(token(name));
 	const light = read("--light-progress");
-	const sunset = read("--sunset-progress");
 	const warmth = read("--sun-warmth");
 	const radius = read("--night-radius");
 	const span = Math.max(innerWidth, innerHeight) * twilight.span * warmth || 0;
-	const strandNight = Math.max(0, (light - sunset) / (1 - sunset || 1));
+	const strandNight = Math.max(0, (light - sunset.at) / (1 - sunset.at || 1));
 	// Tokens are plain colours; the probe is only a fallback for other syntaxes.
 	const rgb = (name: string) =>
 		parseUnitRgb(token(name)) ?? withoutAlpha(probe.resolve(`var(${name})`));

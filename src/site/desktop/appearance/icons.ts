@@ -29,6 +29,20 @@ export const systemIcons = [
 	"moon-fill",
 ];
 
+// Glyphs that Mark draws. Each is served as a file its mask points at, so Mark refuses any other.
+export const markIcons = [
+	"pen-nib",
+	"github-mark",
+	"linkedin-logo-fill",
+	"list-bullets-bold",
+	"arrow-u-up-left-bold",
+	"shuffle-bold",
+	"download-simple-bold",
+	"caret-up-bold",
+	"caret-down-bold",
+	"check-bold",
+];
+
 // Window chrome must work when the window HTML is available offline.
 export const windowIconMasks = Object.fromEntries(
 	windowIcons.map((name) => [

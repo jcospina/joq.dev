@@ -7,17 +7,16 @@ import MobileMenu from "../components/mobile/MobileMenu.astro";
 import MobileNavigation from "../components/mobile/Navigation.astro";
 import Unavailable from "../components/mobile/Unavailable.astro";
 import SiteHeader from "../components/SiteHeader.astro";
-import { minimumWindowSize } from "../lib/desktop";
-import { lightConfig } from "../site/appearance/light-config";
-import { paletteAt, parseColor } from "../site/appearance/palette";
-import { amber300, carbon950, day, dusk, night, sunset } from "../site/appearance/palette-colors";
-import { windowIconMasks } from "../site/desktop/appearance/icons";
+import { day } from "../site/appearance/palette-colors";
 import { fullScreenParam, layoutKey } from "../site/desktop/preferences";
 import { desktopShellChunks } from "../site/desktop/shell-preload";
-import { legacyLightKey, lightKey, wallpaperKey } from "../site/preferences";
+import { prepareFirstPaint } from "../site/first-paint";
+import { inlineScript } from "../site/inline-script";
+import { lightKey, wallpaperKey } from "../site/preferences";
 import { desktopShellMedia, mobileShellMedia, mobileViewport } from "../site/viewport";
 import desktopStyles from "../styles/shells/desktop.css?url";
 import mobileStyles from "../styles/shells/mobile.css?url";
+import "virtual:root-tokens.css";
 import "./DesktopLayout.css";
 
 interface Props {
@@ -31,24 +30,20 @@ if (!app) {
 }
 const title = path === "/" ? "Juan’s desktop — joq.dev" : `${app.title} — joq.dev`;
 const canonical = new URL(path, "https://joq.dev");
+const firstPaint = inlineScript(prepareFirstPaint, {
+	lightKey,
+	wallpaperKey,
+	windowKey: layoutKey,
+	fullScreenParam,
+	desktopShell: desktopShellChunks(),
+	mobileViewport,
+});
 ---
 
 <!doctype html>
 <html
 	lang="en"
 	data-live-site
-	style={{
-		...Object.fromEntries(Object.entries(paletteAt(0)).map(([key, value]) => [`--${key}`, value])),
-		...windowIconMasks,
-		"--light-origin": `${-lightConfig.originOffset}px`,
-		"--window-min-width": `${minimumWindowSize.width}px`,
-		"--window-min-height": `${minimumWindowSize.height}px`,
-		"--palette-amber-300": amber300,
-		"--palette-carbon-950": carbon950,
-		"--palette-night-paper": night.paper,
-		"--sky-sunset": sunset.sky,
-		"--sunset-progress": sunset.at,
-	}}
 >
 	<head>
 		<meta charset="utf-8">
@@ -112,75 +107,12 @@ const canonical = new URL(path, "https://joq.dev");
 			}).replace(/</g, "\\u003c")}
 		/>
 		<script
-			define:vars={{
-				legacyLightKey,
-				lightKey,
-				wallpaperKey,
-				windowKey: layoutKey,
-				fullScreenParam,
-				duskGround: parseColor(dusk.ground),
-				nightGround: parseColor(night.ground),
-				desktopShell: desktopShellChunks(),
-				mobileViewport,
-			}}
-		>
-		// Paint the saved light field behind the desktop while its canvas and windows are prepared.
-		const html = document.documentElement;
-		const search = new URLSearchParams(location.search);
-		html.toggleAttribute("data-lab", search.get("lab") === "true");
-		// A full-screen link waits for the shell too, rather than flash the window at its usual size.
-		const maximizedLink =
-			search.get(fullScreenParam) === "true" && !matchMedia(mobileViewport).matches;
-		html.dataset.desktopStart = history.state?.desktop || maximizedLink ? "restore" : "fresh";
-		try {
-			const current = localStorage.getItem(lightKey);
-			const legacy = current === null ? localStorage.getItem(legacyLightKey) : null;
-			const saved = Number(current ?? legacy);
-			// The theme switch rests at full day or full night; a light saved mid-dusk takes the nearer end.
-			const light = saved >= 50 ? 100 : 0;
-			html.dataset.initialLight = String(light);
-			if (light || localStorage.getItem(windowKey) || localStorage.getItem(wallpaperKey)) {
-				html.dataset.desktopStart = "restore";
-			}
-			const t = light / 100;
-			const cool = Math.max(0, (t - 0.45) / 0.55);
-			const mix = cool * cool * (3 - 2 * cool);
-			html.style.setProperty(
-				"--ground-night",
-				`rgb(${duskGround.map((v, i) => (v + (nightGround[i] - v) * mix).toFixed(3)).join(" ")})`,
-			);
-			html.style.setProperty("--sun-warmth", String(Math.sin(Math.PI * t)));
-			// The settled radius illumination.ts writes: no night at full day, past every corner at full night.
-			html.style.setProperty("--night-radius", light ? "1000000px" : "-2px");
-			if (current !== null && current !== String(light)) {
-				localStorage.setItem(lightKey, String(light));
-			}
-			if (legacy !== null) {
-				localStorage.setItem(lightKey, String(light));
-				localStorage.removeItem(legacyLightKey);
-			}
-		} catch {}
-		// Wide viewports fetch the desktop shell with the styles (shell-preload.ts). A returning desktop
-		// stays hidden until the shell runs, so it fetches first; a fresh one waits for the styles.
-		if (!matchMedia(mobileViewport).matches) {
-			for (const href of desktopShell) {
-				const link = document.createElement("link");
-				link.rel = "modulepreload";
-				link.dataset.desktopShell = "";
-				link.fetchPriority = html.dataset.desktopStart === "restore" ? "high" : "low";
-				link.href = href;
-				document.head.append(link);
-			}
-		}
-		document.addEventListener("DOMContentLoaded", () => {
-			if (!html.hasAttribute("data-desktop-mounting")) {
-				delete html.dataset.desktopStart;
-			}
-		});
-		</script>
+			is:inline
+			set:html={firstPaint}
+		/>
 	</head>
 	<body>
-		<!-- Shell styles come after every shared stylesheet so they win equal-specificity ties. -->
+		{/* Shell styles come after every shared stylesheet so they win equal-specificity ties. */}
 		<link
 			rel="stylesheet"
 			href={desktopStyles}

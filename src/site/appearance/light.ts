@@ -35,15 +35,22 @@ function bindRestore(signal: AbortSignal, restore: (value: number) => void) {
 	);
 }
 
-/** The new light, already painted, opens as a circle from the light origin over the old one. */
-function openCircle() {
+/** Night opens as a circle from the light origin over the day, and recedes back into it. */
+function castShadow(toNight: boolean) {
 	const { originOffset, boundaryOverscan, transitionMs } = lightConfig;
 	const at = `at ${-originOffset}px ${-originOffset}px`;
 	const radius =
 		Math.hypot(innerWidth + originOffset, innerHeight + originOffset) + boundaryOverscan;
+	const closed = `circle(0px ${at})`;
+	const open = `circle(${radius}px ${at})`;
 	document.documentElement.animate(
-		{ clipPath: [`circle(0px ${at})`, `circle(${radius}px ${at})`] },
-		{ duration: transitionMs, easing: "ease-in-out", pseudoElement: "::view-transition-new(root)" },
+		// The old image paints under the new one unless raised.
+		toNight ? { clipPath: [closed, open] } : { clipPath: [open, closed], zIndex: [1, 1] },
+		{
+			duration: transitionMs,
+			easing: "ease-in-out",
+			pseudoElement: `::view-transition-${toNight ? "new" : "old"}(root)`,
+		},
 	);
 }
 
@@ -74,7 +81,10 @@ export function mountLight(world: HTMLElement, control: LightControl) {
 		hold(pressed);
 		const transition = document.startViewTransition(() => paint(to));
 		reveal = transition;
-		transition.ready.then(openCircle, () => {});
+		transition.ready.then(
+			() => castShadow(to >= 50),
+			() => {},
+		);
 		transition.finished
 			.catch(() => {})
 			.then(() => {

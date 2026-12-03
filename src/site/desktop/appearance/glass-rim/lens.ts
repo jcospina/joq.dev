@@ -78,9 +78,9 @@ export class Lenses {
 		return { ...this.light, ...this.glass };
 	}
 
-	/** Forgets the light when the theme root or the desktop restyled; it is re-read on demand. */
+	/** Forgets the light when the desktop restyled; it is re-read on demand. */
 	relight() {
-		const lightKey = `${document.documentElement.getAttribute("style")}|${this.world.getAttribute("style")}`;
+		const lightKey = this.world.getAttribute("style") ?? "";
 		if (lightKey !== this.lightKey) {
 			this.lightKey = lightKey;
 			this.light = null;

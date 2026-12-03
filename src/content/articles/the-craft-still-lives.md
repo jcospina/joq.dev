@@ -1,7 +1,7 @@
 ---
 title: The Craft Still Lives
 description: About the grief of losing one's craft and relearning how to do it.
-published: 2026-12-02
+published: 2026-12-03
 draft: false
 tags: [ AI, Career, Frontend ]
 hero:
@@ -70,7 +70,7 @@ That gap is now easier to bridge, at least on the technical side, and you can de
 
 It is also easier to be a perfectionist and still be fast. Before agents got good, you could justify not caring about the details because you needed to release the new feature fast. Polishing took time and was expensive. Some would leave performance, accessibility or even basic UX out of scope. We don't need to do that anymore. There is absolutely no excuse to not build with great quality from the start (I'm mainly talking about frontend here, but it applies to everything). For instance you can throw hard to reach web vitals at your agent and it will try hard to reach them. It will probably break stuff in the process that will need fixing, but here come the judgment and the trade-offs, the things we as humans need to sign off because the accountability is still on us.
 
-For this site I set numbers/metrics for how the site should behave: how heavy the first page should be, how fast it has to load and a frame rate it should never drop below even while running the glass effect even on low end devices. Some of those rules where then turned into guardrails that cannot be overlooked and are enforced by lint so they break builds if it fails. And this is not to say you need to overly optimize an experience no ones uses (I am just launching this page BTW) or to say you don't need real user validation first. What I am saying is we can revisit all those preconceptions and rethink what is possible. You should still spend most of your time thinking on getting the right solution, but you can also have agents help you perfect that solution so your first delivery is high quality and still deliver way faster than before.
+For this site I set metrics for how the site should behave: how heavy the first page should be, how fast it has to load and a frame rate it should never drop below while running the glass effect even on low end devices. Some of those rules where then turned into guardrails that cannot be overlooked and are enforced by lint so they break builds on failure. And this is not to say you need to overly optimize an experience no ones uses (I am just launching this page BTW) or to say you don't need real user validation first. What I am saying is we can revisit all those preconceptions and rethink what is possible. You should still spend most of your time thinking on getting the right solution, but you can also have agents help you perfect that solution so your first delivery is high quality and still deliver faster than before.
 
 Animations and visualizations are also easier to build. Creativity is the limit there. As before, you set the performance limit, the behaviour and start iterating until you get the experience you want with the quality you need. And each iteration is an opportunity to learn and understand key concepts about graphics, rendering, browser internals, performance, and what not, so next time you prompt you already know exactly what to ask instead of being vague about it amd hope for the best.
 
@@ -78,6 +78,6 @@ And it is precisely in the polishing, iterating and learning that I found the de
 
 ## Final thoughts
 
-For some months I grieved the loss of the craft I spent almost twenty years perfecting (university + professional life). Now I have found a different way of practicing it, and in some ways I have to start over: learn a new approach to the craft I care so much about, and perfect it all over again. My circumstances are particular. I was blessed with time to experiment, to play and to get over that dreadful sense of obsolescence, so what I wrote here may not be of use to everyone. Hopefully the industry gets past the hype and makes conscious efforts to find the right balance between AI and humans working together.
+For some months I grieved the loss of the craft I spent almost twenty years perfecting (university + professional life). Now I have found a different way of practicing it, and in some ways I have to start over: learn a new approach to the craft I care so much about, and perfect it all over again. My circumstances are particular. I was blessed with time to experiment, play and get over that dreadful sense of obsolescence, so what I wrote here may not be of use to everyone.
 
 Reserve the right to be creative. Think about solutions on your own before asking the models, keep your brain active and never stop learning. Then maybe you will see AI as just another tool, a very powerful one, for doing what we engineers have always been called to do: solve problems.

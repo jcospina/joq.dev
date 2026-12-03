@@ -1,6 +1,6 @@
 ---
 import "./Mark.css";
-import { phosphorIcon } from "../../site/desktop/appearance/icons";
+import { markIcons, phosphorIcon } from "../../site/desktop/appearance/icons";
 
 interface Props {
 	name: string;
@@ -8,13 +8,16 @@ interface Props {
 	"data-icon-slot"?: "leading" | "trailing";
 }
 const { name, ...attributes } = Astro.props;
-const { svg } = phosphorIcon(name);
+if (!markIcons.includes(name)) {
+	throw new Error(`Mark "${name}" has no icon file: add it to markIcons in icons.ts`);
+}
+const { svg, asset } = phosphorIcon(name);
 ---
 
 <span
 	class="control-mark"
 	data-lit-surface
-	style={{ "--mark-mask": `url("data:image/svg+xml,${encodeURIComponent(svg)}")` }}
+	style={{ "--mark-mask": `url(/icons/phosphor/${asset}.svg)` }}
 	aria-hidden="true"
 	set:html={svg}
 	{...attributes}

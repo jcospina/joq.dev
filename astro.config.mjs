@@ -1,5 +1,6 @@
 import { satteri } from "@astrojs/markdown-satteri";
 import { defineConfig, fontProviders } from "astro/config";
+import { rootTokens } from "./src/site/appearance/root-tokens-plugin.ts";
 import { desktopShellPreload } from "./src/site/desktop/shell-preload.ts";
 import { attachFootnoteRefs } from "./src/site/publishing/footnote-refs.ts";
 import { inlineFootnotes } from "./src/site/publishing/inline-footnotes.ts";
@@ -22,7 +23,7 @@ export default defineConfig({
 			features: { gfm: { footnotes: { backContent: "↩\uFE0E" } } },
 		}),
 	},
-	vite: { plugins: [desktopShellPreload()] },
+	vite: { plugins: [desktopShellPreload(), rootTokens()] },
 	fonts: [
 		{
 			provider: google,

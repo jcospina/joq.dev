@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { expect, type Page, test } from "@playwright/test";
 
-import { legacyLightKey, lightKey } from "../../src/site/preferences";
+import { lightKey } from "../../src/site/preferences";
 import { setTheme } from "./light";
 import { selectAnotherPalette } from "./palette";
 
@@ -116,28 +116,21 @@ test("blocked storage leaves the desktop usable", async ({ page }) => {
 	await selectAnotherPalette(page.locator(".window-wallpaper"));
 });
 
-test("a returning visitor's saved light migrates to the nearer end before the desktop mounts", async ({
-	page,
-}) => {
+test("a light saved past dusk opens at full night before the desktop mounts", async ({ page }) => {
 	await page.addInitScript(
-		({ legacy }) => {
+		({ key }) => {
 			if (!sessionStorage.length) {
-				localStorage.setItem(legacy, "63.5");
+				localStorage.setItem(key, "63.5");
 				sessionStorage.setItem("seeded", "true");
 			}
 		},
-		{ legacy: legacyLightKey },
+		{ key: lightKey },
 	);
 	await page.goto("/");
 	await expect(page.locator("html")).toHaveAttribute("data-initial-light", "100");
 	await expect(page.locator(".world")).toHaveAttribute("data-light-end", "night");
 	await expect(page.locator("[data-theme-switch]:visible")).toBeChecked();
-	expect(
-		await page.evaluate(
-			([current, legacy]) => [localStorage.getItem(current), localStorage.getItem(legacy)],
-			[lightKey, legacyLightKey] as const,
-		),
-	).toEqual(["100", null]);
+	expect(await page.evaluate((key) => localStorage.getItem(key), lightKey)).toBe("100");
 });
 
 test("a light saved mid-dusk by the old slider opens at the nearer end", async ({ page }) => {

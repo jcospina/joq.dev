@@ -1,6 +1,4 @@
 export const lightKey = "joq-frosted-glass-light";
-// Read only during the first-paint migration for returning visitors.
-export const legacyLightKey = "joq-tidepool-light";
 export const wallpaperKey = "joq-wallpaper-v1";
 
 export function readPreference(key: string): unknown {

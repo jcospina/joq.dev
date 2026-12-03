@@ -2,7 +2,7 @@
  * Every literal color on the site lives in this file; Biome rejects them anywhere else
  * (scripts/biome/color-tokens.grit). Components use these tokens, mixing alpha with color-mix().
  * Pigments that the light controller also needs come from src/site/appearance/palette-colors.ts
- * and are inlined on the root by the layout (--palette-amber-300, --palette-carbon-950,
+ * and reach the root through root-tokens.ts (--palette-amber-300, --palette-carbon-950,
  * --palette-night-paper).
  */
 :root {
@@ -48,7 +48,7 @@
 	--palette-coral-500: #e66b41;
 }
 
-/* The layout seeds the daylight palette. The light controller updates it on the theme root. */
+/* root-tokens.ts seeds the daylight palette. The light controller updates it on the theme root. */
 :root {
 	color: var(--paper-day-ink);
 	background: var(--ground-day);

@@ -1,6 +1,7 @@
-/* The light reveal (light.ts): the new light opens over a still snapshot of the old one. While it
-   runs, Chromium and WebKit send presses to the root and no engine scrolls the page; the keyboard
-   still reaches the focused switch. Gecko lets presses through with the rule below. */
+/* The light reveal (light.ts): night opens over a still snapshot of day, and its own snapshot recedes
+   to uncover day. While it runs, Chromium and WebKit send presses to the root and no engine scrolls
+   the page; the keyboard still reaches the focused switch. Gecko lets presses through with the rule
+   below. */
 ::view-transition {
 	pointer-events: none;
 }
