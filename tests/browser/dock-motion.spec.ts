@@ -1,16 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-test("reduced motion switches apps immediately on the lab desktop", async ({ page }) => {
-	await page.emulateMedia({ reducedMotion: "reduce" });
-	await page.goto("/?lab=true");
-	const dock = page.getByRole("navigation", { name: "Dock" });
-	await dock.locator('[data-app="about"]').click();
-	await expect(dock.locator('[data-app="about"]')).toHaveAttribute("aria-current", "true");
-	await dock.locator('[data-app="blog"]').press("Enter");
-	await expect(dock.locator('[data-app="blog"]')).toHaveAttribute("aria-current", "true");
-	expect(await dock.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
-});
-
 test("the labeled desktop dock and the reader’s tone selector answer the keyboard", async ({
 	page,
 }) => {

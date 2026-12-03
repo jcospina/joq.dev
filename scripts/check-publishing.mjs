@@ -17,6 +17,10 @@ function run(command, args, env = process.env) {
 		throw new Error(`${command} ${args.join(" ")} failed (${result.status})`);
 	}
 }
+// Typecheck already runs astro check, so these builds only need the output.
+function build() {
+	run("npx", ["astro", "build"], { ...process.env, ASTRO_TELEMETRY_DISABLED: "1" });
+}
 try {
 	cpSync("tests/fixtures/publishing/published.md", destinations[0], {
 		errorOnExist: true,
@@ -34,7 +38,7 @@ try {
 		);
 	}
 
-	run("npm", ["run", "build"]);
+	build();
 	const index = new JSDOM(readFileSync("dist/experiments/index.html", "utf8")).window.document;
 	assert.ok(index.querySelector('[data-window] a[href="/publishing-test-experiment/"]'));
 	assert.ok(!index.querySelector('[data-window] a[href="/publishing-test-app/"]'));
@@ -82,7 +86,7 @@ try {
 		rmSync(path, { recursive: true, force: true });
 	}
 	// Restore a clean production artifact: verification fixtures must never ship.
-	run("npm", ["run", "build"]);
+	build();
 }
 console.log(
 	"Verified file-only publishing, draft exclusion, discovered apps, lazy behavior and no-JavaScript reading. Fixtures removed.",

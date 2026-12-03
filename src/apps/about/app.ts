@@ -8,7 +8,7 @@ export default {
 			id: "about",
 			path: "/about/",
 			title: "About me",
-			description: "Juan Camilo Ospina. I build software. I write to think.",
+			description: "Juan Camilo Ospina. Dad, software engineer, home baker, gamer.",
 			icon: "about",
 			launcher: true,
 		},

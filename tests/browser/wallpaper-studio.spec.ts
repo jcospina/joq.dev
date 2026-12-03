@@ -101,12 +101,14 @@ test("pouring each ink increases its displayed share and matching mixture bar", 
 	for (const well of await wells.all()) {
 		const key = await well.getAttribute("data-pour");
 		const output = well.locator("output");
+		const bar = studio.locator(`[data-ink-share="${key}"]`);
+		const barWidth = async () => (await bar.boundingBox())?.width ?? 0;
 		const before = Number.parseInt((await output.textContent()) ?? "", 10);
+		const widthBefore = await barWidth();
 		await well.click();
 		const share = (await output.textContent()) ?? "";
 		expect(Number.parseInt(share, 10)).toBeGreaterThan(before);
-		const bar = studio.locator(`[data-ink-share="${key}"]`);
-		expect(await bar.evaluate((el: HTMLElement) => el.style.width)).toBe(share);
+		await expect.poll(barWidth).toBeGreaterThan(widthBefore);
 	}
 });
 

@@ -116,7 +116,10 @@ test("the desktop window keeps its first-paint layout and the bar fades in once 
 	await expectSameLayout(page, items, first);
 });
 
-test("desktops preload a shell that resolves, and phones never download it", async ({ page }) => {
+test("desktops preload a shell that resolves, and phones never download it", async ({
+	browser,
+	page,
+}) => {
 	const preloads = page.locator('link[rel="modulepreload"][data-desktop-shell]');
 	await page.goto("/");
 	await expect(preloads.first()).toBeAttached();
@@ -129,11 +132,13 @@ test("desktops preload a shell that resolves, and phones never download it", asy
 
 	// The first file is the desktop shell itself; the rest are chunks it shares with other code.
 	const desktopShell = String(shell[0]);
+	// Resizing this page would race the reload the site makes on crossing to the phone layout.
+	const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
 	const requested: string[] = [];
-	page.on("request", (request) => requested.push(new URL(request.url()).pathname));
-	await page.setViewportSize({ width: 390, height: 844 });
-	await page.goto("/");
-	await expect(page.locator("html")).toHaveClass(/mobile-ready/);
-	await expect(preloads).toHaveCount(0);
+	phone.on("request", (request) => requested.push(new URL(request.url()).pathname));
+	await phone.goto(new URL("/", page.url()).href);
+	await expect(phone.locator("html")).toHaveClass(/mobile-ready/);
+	await expect(phone.locator('link[rel="modulepreload"][data-desktop-shell]')).toHaveCount(0);
 	expect(requested).not.toContain(desktopShell);
+	await phone.close();
 });

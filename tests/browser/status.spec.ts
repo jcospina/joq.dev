@@ -89,25 +89,26 @@ test("an app load failure uses standard window controls and can retry", async ({
 	await expect(page).toHaveURL("/blog/");
 });
 
-test("an offline window retains its controls when maximized", async ({ page, context }) => {
+test("an offline window goes full screen with its controls and fetches nothing", async ({
+	page,
+	context,
+}) => {
 	await page.goto("/");
 	await expect(page.locator("html")).toHaveAttribute("data-window-templates", "ready");
 	await page.route("**/blog/", (route) => route.fulfill({ status: 503 }), { times: 1 });
 	await page.locator('[data-app="blog"]').click();
 	const failure = page.locator("[data-load-error]");
 	await expect(failure.getByRole("heading", { level: 1 })).toHaveAccessibleName(/\S/);
+	const failed: string[] = [];
+	page.on("requestfailed", (request) => failed.push(request.url()));
 	await context.setOffline(true);
-	const chrome = failure.locator("[data-drag]");
-	const zoom = chrome.locator("[data-maximize]");
-	for (const icon of await chrome.locator(".app-glyph").all()) {
-		await expect(icon).toHaveCSS("mask-image", /url\("data:image\/svg\+xml/);
-	}
-	await zoom.click();
+	await failure.locator("[data-drag] [data-maximize]").click();
 	await expect(failure.locator("[data-maximize]")).toHaveAttribute("aria-pressed", "true");
 	// Full screen lifts the actions out of the header into the frame tab.
 	await expect(
 		failure.locator(":scope > .window-actions [data-maximize] .app-glyph").last(),
 	).toBeVisible();
+	expect(failed).toEqual([]);
 	await context.setOffline(false);
 	await failure.locator("[data-retry]").click();
 	await expect(page.locator(".window-writing .writing-content")).toBeVisible();

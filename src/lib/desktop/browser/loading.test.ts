@@ -75,16 +75,3 @@ it("keeps ordinary navigation and a retry available after failed loads", async (
 	await status("b opened");
 	expect(fetcher).toHaveBeenCalledTimes(2);
 });
-
-it("cancels pending content when its window closes", async () => {
-	const fetcher = fixture();
-	const pending = Promise.withResolvers<typeof response>();
-	fetcher.mockReturnValueOnce(pending.promise);
-	openB();
-	await vi.waitFor(() => expect(close(2)).toBeInstanceOf(HTMLButtonElement));
-	close(2).click();
-	pending.resolve(response);
-	await Promise.resolve();
-	await Promise.resolve();
-	expect(document.querySelectorAll("[data-instance]")).toHaveLength(1);
-});

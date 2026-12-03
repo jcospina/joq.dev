@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
 import { expect, type Page, test } from "@playwright/test";
 
-import { lightKey } from "../../src/site/preferences";
 import { setTheme } from "./light";
 import { selectAnotherPalette } from "./palette";
 
@@ -114,37 +113,4 @@ test("blocked storage leaves the desktop usable", async ({ page }) => {
 	await page.locator('[data-app="experiments"]').click();
 	await page.getByRole("link", { name: /Wallpaper Studio/ }).click();
 	await selectAnotherPalette(page.locator(".window-wallpaper"));
-});
-
-test("a light saved past dusk opens at full night before the desktop mounts", async ({ page }) => {
-	await page.addInitScript(
-		({ key }) => {
-			if (!sessionStorage.length) {
-				localStorage.setItem(key, "63.5");
-				sessionStorage.setItem("seeded", "true");
-			}
-		},
-		{ key: lightKey },
-	);
-	await page.goto("/");
-	await expect(page.locator("html")).toHaveAttribute("data-initial-light", "100");
-	await expect(page.locator(".world")).toHaveAttribute("data-light-end", "night");
-	await expect(page.locator("[data-theme-switch]:visible")).toBeChecked();
-	expect(await page.evaluate((key) => localStorage.getItem(key), lightKey)).toBe("100");
-});
-
-test("a light saved mid-dusk by the old slider opens at the nearer end", async ({ page }) => {
-	await page.addInitScript(
-		({ key }) => {
-			if (!sessionStorage.length) {
-				localStorage.setItem(key, "37.5");
-				sessionStorage.setItem("seeded", "true");
-			}
-		},
-		{ key: lightKey },
-	);
-	await page.goto("/");
-	await expect(page.locator(".world")).toHaveAttribute("data-light-end", "day");
-	await expect(page.locator("[data-theme-switch]:visible")).not.toBeChecked();
-	expect(await page.evaluate((key) => localStorage.getItem(key), lightKey)).toBe("0");
 });

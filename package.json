@@ -30,7 +30,8 @@
 		"test:desktop": "vitest run src/lib/desktop && npm run test:browser",
 		"test:site": "npm run build && playwright test --config playwright.site.config.ts",
 		"test:publishing": "node scripts/check-publishing.mjs",
-		"new:article": "node scripts/new-article.mjs"
+		"new:article": "node scripts/new-article.mjs",
+		"og:card": "node scripts/og-card.mjs"
 	},
 	"lint-staged": {
 		"*.{astro,ts,tsx,mts,cts,js,jsx,mjs,cjs,json,jsonc,css,grit,html,md,yaml,yml}": [

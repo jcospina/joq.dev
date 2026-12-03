@@ -175,6 +175,7 @@ it("does not mount or notify after destruction during a load", async () => {
 it("keeps caller mutations out of live state and rejects unknown resources", () => {
 	const { api, load } = fixture();
 	api.open("/missing/");
+	expect(api.getState().windows).toHaveLength(0);
 	expect(load).not.toHaveBeenCalled();
 	api.open("/a/");
 	const snapshot = api.getState();
@@ -275,25 +276,25 @@ it("treats bounds the host remembers as the visitor's", async () => {
 	expect(api.getState().windows[0]).toMatchObject({ rect: chosen, custom: true });
 });
 describe("maximized address parameter", () => {
-	const full = { history: true, maximizedParam: "full", historySearch: "?lab=true" } as const;
+	const full = { history: true, maximizedParam: "full" } as const;
 	const address = () => `${location.pathname}${location.search}`;
 	afterEach(() => history.replaceState(null, "", "/"));
 
 	it("opens a shared link full screen and follows the active window", async () => {
-		history.replaceState(null, "", "/a/?lab=true&full=true");
+		history.replaceState(null, "", "/a/?full=true");
 		const { api, desktop } = fixture({ ...full, initialPath: "/a/" });
 		await settle();
 		const [a] = api.getState().windows;
 		expect(a?.maximized).toBe(true);
-		expect(address()).toBe("/a/?lab=true&full=true");
+		expect(address()).toBe("/a/?full=true");
 		query<HTMLButtonElement>("[data-maximize]", desktop).click();
-		expect(address()).toBe("/a/?lab=true");
+		expect(address()).toBe("/a/");
 		query<HTMLButtonElement>("[data-maximize]", desktop).click();
 		api.open("/b/");
 		await settle();
-		expect(address()).toBe("/b/?lab=true");
+		expect(address()).toBe("/b/");
 		api.dispatch({ type: "focus", id: a?.id ?? "" });
-		expect(address()).toBe("/a/?lab=true&full=true");
+		expect(address()).toBe("/a/?full=true");
 	});
 	it("writes a saved full-screen window into a plain address", () => {
 		history.replaceState(null, "", "/a/");

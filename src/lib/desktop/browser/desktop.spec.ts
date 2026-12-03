@@ -13,78 +13,50 @@ async function open(page: Page, index = 0) {
 	await page.evaluate((index) => window.fixture.api.open(`/mock-${index}/`), index);
 	await expect(page.locator("[data-instance].active h2")).toHaveText("Mock resource");
 }
-async function closeActive(page: Page) {
-	await page.evaluate(() => {
-		const api = window.fixture.api;
-		const id = api.getState().active;
-		if (id === null) {
-			throw new Error("Expected an active window");
-		}
-		api.dispatch({ type: "close", id });
-	});
-}
 test.beforeEach(async ({ page }) => {
 	await page.goto("/");
 	await page.waitForFunction(() => !!window.fixture);
 });
 
-test("opens lazily, reuses windows, focuses and releases mock content on close", async ({
-	page,
-}) => {
-	expect(await page.evaluate(() => window.fixture.stats.loads)).toBe(0);
-	const originalURL = page.url();
-	await open(page);
-	const first = (await state(page)).active;
-	await open(page, 1);
-	await open(page);
-	expect((await state(page)).active).toBe(first);
-	await expect(page.locator("[data-instance]")).toHaveCount(2);
-	expect(await page.evaluate(() => window.fixture.stats.loads)).toBe(2);
-	expect(page.url()).toBe(originalURL);
-	await page.locator("[data-instance].active [data-close]").click();
-	await expect(page.locator("[data-instance]")).toHaveCount(1);
-	expect((await state(page)).active).not.toBe(first);
-	expect(await page.evaluate(() => window.fixture.stats.cleanups)).toBe(1);
-});
-
-test("dragging paints a transform, commits once on release, and clears cancellation state", async ({
+test("a dragged window follows the pointer, commits once on release, and stops when the pointer is cancelled", async ({
 	page,
 }) => {
 	await open(page);
 	const handle = page.locator("[data-instance].active [data-drag]");
 	const node = page.locator("[data-instance].active");
+	const position = async () => {
+		const box = await node.boundingBox();
+		return box && { x: box.x, y: box.y };
+	};
 	const box = await handle.boundingBox();
-	if (!box) {
-		throw new Error("Expected visible drag handle");
-	}
+	const start = await position();
 	const before = (await state(page)).windows[0]?.rect;
-	if (!before) {
-		throw new Error("Expected window geometry");
+	if (!box || !start || !before) {
+		throw new Error("Expected a visible window with geometry");
 	}
 	await page.mouse.move(box.x + 100, box.y + 20);
 	await page.mouse.down();
 	await page.mouse.move(box.x + 150, box.y + 40);
-	await expect(node).toHaveCSS("transform", "matrix(1, 0, 0, 1, 50, 20)");
+	await expect.poll(position).toEqual({ x: start.x + 50, y: start.y + 20 });
 	expect((await state(page)).windows[0]?.rect).toEqual(before);
 	await page.mouse.up();
-	expect((await state(page)).windows[0]?.rect).toEqual({
-		...before,
-		x: before.x + 50,
-		y: before.y + 20,
-	});
-	await expect(node).toHaveCSS("transform", "none");
-	expect(await node.evaluate((n: HTMLElement) => n.style.willChange)).toBe("");
-	const moved = await handle.boundingBox();
-	if (!moved) {
-		throw new Error("Expected visible drag handle after moving");
-	}
-	await page.mouse.move(moved.x + 100, moved.y + 20);
+	const committed = { ...before, x: before.x + 50, y: before.y + 20 };
+	expect((await state(page)).windows[0]?.rect).toEqual(committed);
+	await expect.poll(position).toEqual({ x: start.x + 50, y: start.y + 20 });
+
+	await page.mouse.move(box.x + 150, box.y + 40);
 	await page.mouse.down();
-	await page.mouse.move(moved.x + 120, moved.y + 30);
+	await page.mouse.move(box.x + 170, box.y + 50);
+	await expect.poll(position).toEqual({ x: start.x + 70, y: start.y + 30 });
 	await handle.dispatchEvent("pointercancel");
+	await page.mouse.move(box.x + 230, box.y + 80);
 	await page.mouse.up();
-	await expect(node).toHaveCSS("transform", "none");
-	expect(await node.evaluate((n: HTMLElement) => n.style.willChange)).toBe("");
+	await expect.poll(position).toEqual({ x: start.x + 70, y: start.y + 30 });
+	expect((await state(page)).windows[0]?.rect).toEqual({
+		...committed,
+		x: before.x + 70,
+		y: before.y + 30,
+	});
 });
 
 test("pointer resizing commits geometry and keyboard controls move and resize", async ({
@@ -131,48 +103,6 @@ test("selecting the active task keeps it visible and maximizing preserves reacha
 			return b !== null && b.x >= 0 && b.y >= 0 && b.x + b.width <= 320 && b.y + b.height <= 400;
 		})
 		.toBe(true);
-});
-
-test("failed mock loads can retry and cancelled loads never resurrect windows", async ({
-	page,
-}) => {
-	await page.evaluate(() => {
-		window.fixture.setMode("fail");
-		window.fixture.api.open("/mock-0/");
-	});
-	await expect(page.getByRole("button", { name: "Retry", exact: true })).toBeVisible();
-	await page.evaluate(() => window.fixture.setMode("normal"));
-	await page.getByRole("button", { name: "Retry", exact: true }).click();
-	await expect(page.locator("[data-instance] h2")).toHaveText("Mock resource");
-	await closeActive(page);
-	await page.evaluate(() => {
-		window.fixture.setMode("pending");
-		window.fixture.api.open("/mock-1/");
-	});
-	await closeActive(page);
-	await page.evaluate(async () => {
-		window.fixture.release();
-		await new Promise(requestAnimationFrame);
-	});
-	expect(await page.evaluate(() => window.fixture.stats.aborted)).toBe(1);
-	await expect(page.locator("[data-instance]")).toHaveCount(0);
-	expect((await state(page)).windows).toHaveLength(0);
-});
-
-test("opt-in browser history restores generic window state", async ({ page }) => {
-	await page.goto("/?history");
-	await page.waitForFunction(() => !!window.fixture);
-	await open(page);
-	await open(page, 1);
-	await page.goBack();
-	await expect
-		.poll(async () => (await state(page)).windows.map((w) => w.path))
-		.toEqual(["/mock-0/"]);
-	await page.goForward();
-	await expect
-		.poll(async () => (await state(page)).windows.map((w) => w.path))
-		.toEqual(["/mock-0/", "/mock-1/"]);
-	await expect(page.locator("[data-instance]")).toHaveCount(2);
 });
 
 test("repeated 20-window lifecycles release mounted effects and detached window trees", async ({

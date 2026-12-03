@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { expect, type Page, test } from "@playwright/test";
-import { lightConfig } from "../../src/site/appearance/light-config";
-import { lightNow, revealClip, setTheme } from "./light";
+import { lightNow, revealing, setTheme } from "./light";
 
 for (const [width, height] of [
 	[1440, 900],
@@ -145,24 +144,25 @@ test("production apps retain routes and dock actions", async ({ page }) => {
 	expect(errors).toEqual([]);
 });
 
-test("the theme switch opens the new light as a circle while its dial answers at once", async ({
+test("the theme switch reveals the new light, and a press mid-reveal turns it back", async ({
 	page,
 }) => {
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.goto("/");
+	await expect(page.locator("html")).toHaveClass("desktop-ready");
 	const toggle = page.locator(".header-status").getByRole("switch", { name: "Dark theme" });
-	const dial = page.locator(".header-status .theme-dial");
 	await toggle.click();
-	const at = `at ${-lightConfig.originOffset}px ${-lightConfig.originOffset}px`;
-	await expect
-		.poll(() => revealClip(page))
-		.toEqual([
-			`circle(0px ${at})`,
-			expect.stringMatching(new RegExp(`^circle\\([\\d.]+px ${at}\\)$`)),
-		]);
-	await expect(dial).toHaveCSS("view-transition-name", "light-control");
-	await expect(dial).toHaveCSS("view-transition-name", "none");
-	expect(await lightNow(page)).toMatchObject({ end: "night", progress: "1" });
+	await expect(toggle).toBeChecked();
+	await expect.poll(() => revealing(page)).toBe(true);
+	// The reveal covers the page, so the press lands on the root over the dial, as a visitor's does.
+	const dial = await page.locator(".header-status .theme-dial").boundingBox();
+	assert.ok(dial);
+	await page.mouse.click(dial.x + dial.width / 2, dial.y + dial.height / 2);
+	await expect(toggle).not.toBeChecked();
+	await expect.poll(() => lightNow(page)).toEqual({ end: "day", running: 0 });
+	await page.reload();
+	await expect(toggle).not.toBeChecked();
+	await expect(page.locator(".world")).toHaveAttribute("data-light-end", "day");
 });
 
 test("the theme switch turns the light at once under reduced motion and keeps it on reload", async ({
@@ -173,11 +173,11 @@ test("the theme switch turns the light at once under reduced motion and keeps it
 	await expect(page.locator(".view-menu")).toHaveCount(0);
 	const toggle = page.locator(".header-status").getByRole("switch", { name: "Dark theme" });
 	await toggle.click();
-	expect(await lightNow(page)).toEqual({ end: "night", progress: "1", running: 0 });
+	expect(await lightNow(page)).toEqual({ end: "night", running: 0 });
 	await toggle.press("Space");
-	expect(await lightNow(page)).toEqual({ end: "day", progress: "0", running: 0 });
+	expect(await lightNow(page)).toEqual({ end: "day", running: 0 });
 	await toggle.press("Space");
-	expect(await lightNow(page)).toEqual({ end: "night", progress: "1", running: 0 });
+	expect(await lightNow(page)).toEqual({ end: "night", running: 0 });
 	await page.reload();
 	await expect(toggle).toBeChecked();
 	await setTheme(page, "day");
@@ -299,7 +299,7 @@ test("closing a window makes it inert during its retreat animation", async ({ pa
 async function checkPendingBars(page: Page) {
 	for (const bar of [page.locator(".world-bar"), page.locator(".desktop-dock")]) {
 		await expect(bar).toBeAttached();
-		await expect(bar).toHaveCSS("visibility", "hidden");
+		await expect(bar).toBeHidden();
 	}
 }
 

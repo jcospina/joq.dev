@@ -1,8 +1,9 @@
 import { apps } from "../apps/catalog";
-export function GET() {
-	const paths = ["/", ...apps.filter((app) => app.kind !== "status").map((app) => app.path)];
-	return new Response(
-		`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map((path) => `<url><loc>https://joq.dev${path}</loc></url>`).join("")}</urlset>`,
-		{ headers: { "Content-Type": "application/xml" } },
-	);
+import { getPublishedArticles } from "../site/publishing/articles";
+import { sitemap } from "../site/seo/feeds";
+
+export async function GET() {
+	return new Response(sitemap(apps, await getPublishedArticles()), {
+		headers: { "Content-Type": "application/xml" },
+	});
 }

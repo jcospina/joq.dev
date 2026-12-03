@@ -59,14 +59,22 @@ test("on a phone an open About photo holds the page still", async ({ page }) => 
 	await win.getByRole("button", { name: "Enlarge photo: Favourite stories" }).click();
 	const viewer = win.locator('dialog[data-photo="stories"]');
 	await expect(viewer).toHaveJSProperty("open", true);
-	await expect(page.locator("html")).toHaveCSS("overflow", "hidden");
+	const wheelScrollsPage = async () => {
+		const before = await page.evaluate(() => scrollY);
+		await page.mouse.wheel(0, before > 0 ? -400 : 400);
+		await page.evaluate(
+			() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+		);
+		return (await page.evaluate(() => scrollY)) !== before;
+	};
+	expect(await wheelScrollsPage()).toBe(false);
 	const frame = await viewer.locator(".about-snap").boundingBox();
 	assert.ok(frame);
 	expect(frame.x).toBeGreaterThanOrEqual(0);
 	expect(frame.x + frame.width).toBeLessThanOrEqual(390);
 	await page.keyboard.press("Escape");
 	await expect(viewer).toHaveJSProperty("open", false);
-	await expect(page.locator("html")).not.toHaveCSS("overflow", "hidden");
+	expect(await wheelScrollsPage()).toBe(true);
 });
 
 test("an open About photo disappears at once when it closes", async ({ page }) => {
@@ -77,10 +85,10 @@ test("an open About photo disappears at once when it closes", async ({ page }) =
 	await expect(win).toHaveAttribute("data-client-state", "ready");
 	await win.getByRole("button", { name: /^Enlarge photo: So you know/ }).click();
 	const viewer = win.locator('dialog[data-photo="portrait"]');
-	await expect(viewer).toHaveCSS("opacity", "1");
-	const display = await viewer.evaluate((dialog: HTMLDialogElement) => {
+	await expect(viewer).toBeVisible();
+	const shownAfterClose = await viewer.evaluate((dialog: HTMLDialogElement) => {
 		dialog.close();
-		return getComputedStyle(dialog).display;
+		return dialog.checkVisibility({ opacityProperty: true, visibilityProperty: true });
 	});
-	expect(display).toBe("none");
+	expect(shownAfterClose).toBe(false);
 });

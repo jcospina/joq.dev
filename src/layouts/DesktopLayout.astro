@@ -13,6 +13,7 @@ import { desktopShellChunks } from "../site/desktop/shell-preload";
 import { prepareFirstPaint } from "../site/first-paint";
 import { inlineScript } from "../site/inline-script";
 import { lightKey, wallpaperKey } from "../site/preferences";
+import { pageHead } from "../site/seo/head";
 import { desktopShellMedia, mobileShellMedia, mobileViewport } from "../site/viewport";
 import desktopStyles from "../styles/shells/desktop.css?url";
 import mobileStyles from "../styles/shells/mobile.css?url";
@@ -28,8 +29,7 @@ const app = registry.get(path === "/" ? "/about/" : path);
 if (!app) {
 	throw new Error(`Unknown desktop route: ${path}`);
 }
-const title = path === "/" ? "Juan’s desktop — joq.dev" : `${app.title} — joq.dev`;
-const canonical = new URL(path, "https://joq.dev");
+const head = await pageHead(app, path);
 const firstPaint = inlineScript(prepareFirstPaint, {
 	lightKey,
 	wallpaperKey,
@@ -56,7 +56,7 @@ const firstPaint = inlineScript(prepareFirstPaint, {
 			media={mobileViewport}
 			content={day.ground}
 		>
-		<title>{title}</title>
+		<title>{head.title}</title>
 		<link
 			rel="icon"
 			href="/favicon.ico"
@@ -74,37 +74,69 @@ const firstPaint = inlineScript(prepareFirstPaint, {
 		<Fonts />
 		<meta
 			name="description"
-			content={app.description}
+			content={head.description}
 		>
 		{app.kind === "status" && <meta name="robots" content="noindex" data-status-robots>}
 		<link
 			rel="canonical"
-			href={canonical}
+			href={head.url}
+		>
+		<link
+			rel="alternate"
+			type="application/rss+xml"
+			href="/rss.xml"
+		>
+		{head.article && <link rel="alternate" type="text/markdown" href={head.article.markdown}>}
+		<meta
+			property="og:type"
+			content={head.article ? "article" : "website"}
+		>
+		<meta
+			property="og:site_name"
+			content="joq.dev"
 		>
 		<meta
 			property="og:title"
-			content={title}
+			content={head.ogTitle}
 		>
 		<meta
 			property="og:description"
-			content={app.description}
+			content={head.description}
 		>
 		<meta
 			property="og:url"
-			content={canonical}
+			content={head.url}
 		>
+		<meta
+			property="og:image"
+			content={head.image.url}
+		>
+		<meta
+			property="og:image:width"
+			content="1200"
+		>
+		<meta
+			property="og:image:height"
+			content="630"
+		>
+		<meta
+			property="og:image:alt"
+			content={head.image.alt}
+		>
+		<meta
+			name="twitter:card"
+			content="summary_large_image"
+		>
+		{head.article && (
+			<>
+				<meta property="article:published_time" content={head.article.published}>
+				<meta property="article:modified_time" content={head.article.modified}>
+			</>
+		)}
 		<script
 			type="application/ld+json"
 			data-page-schema
-			set:html={JSON.stringify({
-				"@context": "https://schema.org",
-				"@type": app.kind === "article" ? "Article" : "WebPage",
-				headline: app.title,
-				datePublished: app.published,
-				description: app.description,
-				url: canonical,
-				author: { "@type": "Person", name: "Juan Camilo Ospina" },
-			}).replace(/</g, "\\u003c")}
+			set:html={JSON.stringify(head.schema).replace(/</g, "\\u003c")}
 		/>
 		<script
 			is:inline

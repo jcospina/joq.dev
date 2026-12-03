@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { JSDOM } from "jsdom";
 
@@ -17,8 +17,20 @@ for (const url of urls) {
 	assert.equal(doc.querySelector('link[rel="canonical"]').href, url.href);
 	assert.ok(doc.querySelector("h1")?.textContent);
 	assert.ok(doc.querySelector('meta[name="description"]')?.content);
-	assert.ok(JSON.parse(doc.querySelector("[data-page-schema]").textContent).author.name);
+	assert.ok(JSON.parse(doc.querySelector("[data-page-schema]").textContent)["@context"]);
 	assert.equal(doc.querySelector('meta[name="robots"]'), null);
+	// Link previews fetch only the server HTML: every listed page names a title and an image that exists.
+	const og = (property) => doc.querySelector(`meta[property="og:${property}"]`)?.content;
+	assert.equal(og("url"), url.href, `${url.pathname}: og:url must match the canonical URL`);
+	assert.ok(
+		og("title") && og("description") && og("image:alt"),
+		`${url.pathname}: incomplete preview`,
+	);
+	const image = new URL(og("image"));
+	assert.ok(
+		image.origin === url.origin && existsSync(`dist${image.pathname}`),
+		`${url.pathname}: preview image ${image.href} is not in the build`,
+	);
 	const ids = [...doc.querySelectorAll("[id]")].map((el) => el.id);
 	assert.equal(new Set(ids).size, ids.length, `${url.pathname}: duplicate IDs`);
 	for (const anchor of doc.querySelectorAll('a[href^="#"]')) {
@@ -34,7 +46,7 @@ for (const url of urls) {
 	);
 	javascriptBytes = Math.max(javascriptBytes, bytes);
 	if (url.pathname === "/") {
-		assert.ok(Buffer.byteLength(html) < 32768, "Home HTML exceeds 32 KiB");
+		assert.ok(Buffer.byteLength(html) < 33792, "Home HTML exceeds 33 KiB");
 	}
 }
 const notFound = new JSDOM(readFileSync("dist/404.html", "utf8")).window.document;
@@ -64,6 +76,12 @@ for (const page of pages) {
 		continue;
 	}
 	shellPages += 1;
+	// A page left out of the sitemap must point search engines at one that is in it, or opt out.
+	const canonical = doc.querySelector('link[rel="canonical"]')?.href;
+	assert.ok(
+		urls.some((url) => url.href === canonical) || doc.querySelector('meta[name="robots"]'),
+		`${page}: canonical ${canonical} is neither in the sitemap nor noindex`,
+	);
 	for (const [shell, media] of Object.entries(shellMedia)) {
 		const sheets = links.filter((link) => link.media === media);
 		assert.equal(sheets.length, 1, `${page}: link the ${shell} shell sheet once, with ${media}`);

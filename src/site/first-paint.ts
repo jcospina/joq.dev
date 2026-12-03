@@ -40,14 +40,9 @@ export function prepareFirstPaint({
 	/** Marks the saved theme and reports whether the visitor saved anything the desktop restores. */
 	function readSaved() {
 		try {
-			const stored = localStorage.getItem(lightKey);
-			// The theme switch rests at full day or full night; a light saved mid-dusk takes the nearer end.
-			const light = Number(stored) >= 50 ? 100 : 0;
+			const light = localStorage.getItem(lightKey) === "100" ? 100 : 0;
 			// root-tokens.ts paints a night start from this mark, so the saved theme is the first paint.
 			html.dataset.initialLight = String(light);
-			if (stored !== null && stored !== String(light)) {
-				localStorage.setItem(lightKey, String(light));
-			}
 			return Boolean(
 				light || localStorage.getItem(windowKey) || localStorage.getItem(wallpaperKey),
 			);

@@ -5,19 +5,23 @@ import { attachFootnoteRefs } from "./footnote-refs";
 import { inlineFootnotes } from "./inline-footnotes";
 import { articleId, articleSchema } from "./schema";
 
-test("frontmatter validates dates and defaults to unpublished", () => {
-	const undated = { title: "A title", description: "A description" };
-	const data = { ...undated, published: "2026-11-16" };
-	const now = new Date();
-	expect(articleSchema.parse(undated).published).toEqual(
-		new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())),
-	);
+test("frontmatter refuses impossible dates, empty titles and unknown fields", () => {
+	const data = { title: "A title", description: "A description", published: "2026-11-16" };
 	expect(articleSchema.parse(data).draft).toBe(true);
-	expect(articleSchema.safeParse({ ...data, published: null }).success).toBe(false);
-	expect(articleSchema.safeParse({ ...data, published: "2026-02-31" }).success).toBe(false);
-	expect(articleSchema.safeParse({ ...data, published: "yesterday" }).success).toBe(false);
-	expect(articleSchema.safeParse({ ...data, title: "" }).success).toBe(false);
-	expect(articleSchema.safeParse({ ...data, slug: "duplicate" }).success).toBe(false);
+	for (const invalid of [
+		{ published: null },
+		{ published: "2026-02-31" },
+		{ published: "yesterday" },
+		{ title: "" },
+		{ slug: "duplicate" },
+	]) {
+		expect(articleSchema.safeParse({ ...data, ...invalid }).success, JSON.stringify(invalid)).toBe(
+			false,
+		);
+	}
+});
+
+test("article filenames must be lowercase words separated by hyphens", () => {
 	expect(articleId("my-article.md")).toBe("my-article");
 	expect(() => articleId("My Article.md")).toThrow("My Article.md");
 });

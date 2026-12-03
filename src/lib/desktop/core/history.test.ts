@@ -35,19 +35,18 @@ describe("workspace history", () => {
 			expect(readSnapshot(invalid, hasPath)).toBeUndefined();
 		}
 	});
-	it("opens legacy minimized windows and keeps the focused window in front", () => {
-		const legacy = {
+	it("brings the focused window to the front, or focuses the frontmost when none is", () => {
+		const saved = {
 			sequence: 2,
 			active: "window-1",
 			windows: [
-				{ id: "window-1", path: "/a/", maximized: false, minimized: false },
-				{ id: "window-2", path: "/b/", maximized: true, minimized: true },
+				{ id: "window-1", path: "/a/", maximized: false },
+				{ id: "window-2", path: "/b/", maximized: true },
 			],
 		};
-		const restored = readSnapshot(legacy, hasPath);
+		const restored = readSnapshot(saved, hasPath);
 		expect(restored?.windows.map((win) => win.id)).toEqual(["window-2", "window-1"]);
-		expect(restored?.windows[0]).not.toHaveProperty("minimized");
 		expect(restored?.active).toBe("window-1");
-		expect(readSnapshot({ ...legacy, active: null }, hasPath)?.active).toBe("window-2");
+		expect(readSnapshot({ ...saved, active: null }, hasPath)?.active).toBe("window-2");
 	});
 });

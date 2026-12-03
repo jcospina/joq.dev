@@ -11,6 +11,8 @@ export const articleSchema = z
 		description: z.string().trim().min(1),
 		// Only uncommitted articles lack a date: scripts/check-articles.mjs stamps it at commit.
 		published: z.union([z.iso.date(), z.date()]).pipe(z.coerce.date()).default(today),
+		// Set by hand after a substantive revision: feeds dateModified and the sitemap's lastmod.
+		updated: z.union([z.iso.date(), z.date()]).pipe(z.coerce.date()).optional(),
 		draft: z.boolean().default(true),
 		tags: z.array(z.string().trim().min(1)).default([]),
 	})

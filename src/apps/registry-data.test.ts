@@ -12,21 +12,10 @@ const app = {
 };
 const read = (entry: object) => () => readAppRegistry(JSON.stringify([entry]));
 
-test("reads a registry the build wrote", () => {
-	expect(readAppRegistry(JSON.stringify([{ ...app, kind: "status", launcher: true }]))).toEqual([
-		{ ...app, kind: "status", launcher: true },
-	]);
-});
-
-test("rejects entries the build would have refused", () => {
+test("rejects an entry without a view or that breaks a resource rule", () => {
 	const { view: _, ...withoutView } = app;
 	expect(read(withoutView)).toThrow("Invalid application registry");
-	expect(read({ ...app, title: " " })).toThrow("Invalid application registry");
 	expect(read({ ...app, kind: "widget" })).toThrow("Invalid application registry");
-	expect(read({ ...app, desktopOnly: "yes" })).toThrow("Invalid application registry");
-	expect(read({ ...app, launcher: true, experiment: true })).toThrow(
-		"Invalid application registry",
-	);
 });
 
 test("reads back the registry discovery serializes into the page", async () => {

@@ -15,19 +15,19 @@ export function lightNow(page: Page) {
 		.locator(".world")
 		.evaluate((world: HTMLElement) => ({
 			end: world.dataset.lightEnd,
-			progress: world.style.getPropertyValue("--light-progress"),
 			running: document.getAnimations().filter((a) => a.playState === "running").length,
 		}));
 }
 
-/** The clip-path keyframes of the theme switch's circle reveal, while one runs. */
-export function revealClip(page: Page) {
+/** Whether the theme switch's reveal of the new light is on screen. */
+export function revealing(page: Page) {
 	return page.evaluate(() =>
-		document.getAnimations().flatMap((animation) => {
-			const effect = animation.effect as KeyframeEffect;
-			return effect.pseudoElement === "::view-transition-new(root)"
-				? effect.getKeyframes().map((frame) => frame.clipPath)
-				: [];
-		}),
+		document
+			.getAnimations()
+			.some(
+				(animation) =>
+					animation.playState === "running" &&
+					(animation.effect as KeyframeEffect).pseudoElement?.startsWith("::view-transition"),
+			),
 	);
 }

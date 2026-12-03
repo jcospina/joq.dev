@@ -1,0 +1,13 @@
+# Files that serve the site or its agents but should never appear in search results.
+/fragments/*
+  X-Robots-Tag: noindex
+/tile-workshop/*
+  X-Robots-Tag: noindex
+/blog/:slug/index.md
+  X-Robots-Tag: noindex
+/llms.txt
+  X-Robots-Tag: noindex
+
+# The production pages.dev host duplicates joq.dev. Pages already marks preview deployments.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex

@@ -3,25 +3,27 @@ import { clampRect, emptyState, reduce, resizeRect } from "./model";
 import { createRegistry } from "./registry";
 
 describe("headless desktop", () => {
-	it("supports arbitrary windows and reuses each resource window", () => {
-		let state = emptyState();
-		for (let i = 0; i < 1000; i++) {
-			state = reduce(state, { type: "open", path: `/app-${i}/` });
-		}
-		expect(state.windows).toHaveLength(1000);
-		state = reduce(state, { type: "open", path: "/app-0/" });
-		expect(state.windows).toHaveLength(1000);
+	const openAll = (...paths: string[]) =>
+		paths.reduce((state, path) => reduce(state, { type: "open", path }), emptyState());
+	const order = (state: ReturnType<typeof emptyState>) => state.windows.map((w) => w.path);
+
+	it("reopening a resource reuses its window and brings it to the front", () => {
+		let state = openAll("/a/", "/b/", "/c/");
+		state = reduce(state, { type: "open", path: "/a/" });
+		expect(order(state)).toEqual(["/b/", "/c/", "/a/"]);
 		expect(state.active).toBe("window-1");
-		state = reduce(state, { type: "open", path: "/app-0/" });
-		expect(state.windows).toHaveLength(1000);
-		expect(new Set(state.windows.map((w) => w.id)).size).toBe(1000);
+		state = reduce(state, { type: "focus", id: "window-2" });
+		expect(order(state)).toEqual(["/c/", "/a/", "/b/"]);
+		expect(state.active).toBe("window-2");
 	});
 	it("focuses the frontmost remaining window on close", () => {
-		let state = reduce(emptyState(), { type: "open", path: "/a/" });
-		state = reduce(state, { type: "open", path: "/b/" });
-		state = reduce(state, { type: "close", id: "window-2" });
-		expect(state.active).toBe("window-1");
+		let state = openAll("/a/", "/b/", "/c/");
+		state = reduce(state, { type: "focus", id: "window-1" });
 		state = reduce(state, { type: "close", id: "window-1" });
+		expect(state.active).toBe("window-3");
+		state = reduce(state, { type: "close", id: "window-3" });
+		expect(state.active).toBe("window-2");
+		state = reduce(state, { type: "close", id: "window-2" });
 		expect(state.active).toBeNull();
 	});
 	it("preserves restore geometry and leaves history snapshots immutable", () => {
@@ -56,7 +58,7 @@ describe("headless desktop", () => {
 			height: 200,
 		});
 	});
-	it("rejects route collisions and unsafe registry paths", () => {
+	it("rejects route collisions, duplicate ids and unsafe registry paths", () => {
 		const app = {
 			id: "a",
 			view: "about" as const,
@@ -66,6 +68,7 @@ describe("headless desktop", () => {
 			icon: "apps",
 		};
 		expect(() => createRegistry([app, { ...app, id: "b" }])).toThrow();
+		expect(() => createRegistry([app, { ...app, path: "/b/" }])).toThrow();
 		expect(() => createRegistry([{ ...app, path: "https://other.test/" }])).toThrow();
 	});
 });

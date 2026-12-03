@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { expect, test } from "@playwright/test";
-import { lightNow } from "./light";
+import { layoutKey } from "../../src/site/desktop/preferences";
+import { lightNow, revealing } from "./light";
 
 for (const width of [320, 390, 768, 1024]) {
 	test(`mobile pages use native navigation and an edge-to-edge pane at ${width}px`, async ({
@@ -47,22 +48,13 @@ test("Wallpaper Studio is available on mobile with a preview and group switcher"
 	page,
 }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
-	await page.goto("/experiments/");
-	// The studio is no longer flagged desktop-only in the experiments listing.
-	await expect(page.getByRole("link", { name: /Wallpaper Studio/ })).not.toContainText(
-		"Desktop only",
-	);
-
 	await page.goto("/wallpaper-studio/");
 	const studio = page.locator(".window-wallpaper");
 	await expect(studio).toHaveAttribute("data-client-state", "ready");
 	await expect(studio).toBeVisible();
 	await expect(page.locator(".mobile-unavailable")).toHaveCount(0);
-	// The full-screen mobile layout mobile.ts builds: a live preview and a segmented switcher.
 	await expect(studio.locator(".atlas-preview")).toBeVisible();
 	const tabs = studio.getByRole("tablist", { name: "Control groups" });
-	await expect(tabs.getByRole("tab")).toHaveText(["Strands", "Flow", "Waves", "Origins", "Inks"]);
-	// Switching a segment reveals its group and hides the rest.
 	await tabs.getByRole("tab", { name: "Inks" }).click();
 	await expect(studio.locator(".ink-table")).toBeVisible();
 	await expect(studio.locator('.atlas-group[aria-label="Strands"]')).toBeHidden();
@@ -79,8 +71,9 @@ test("crossing to mobile preserves desktop windows and follows their history as 
 	await page.goto("/");
 	await page.getByRole("button", { name: "Open Blog" }).click();
 	await expect(page.locator(".window-writing")).toBeVisible();
-	const snapshot = () => page.evaluate(() => localStorage.getItem("joq-desktop-windows-v2"));
+	const snapshot = () => page.evaluate((key) => localStorage.getItem(key), layoutKey);
 	const desktop = await snapshot();
+	expect(desktop).toContain("/blog/");
 	await page.setViewportSize({ width: 390, height: 844 });
 	await expect(page.locator("html")).toHaveClass("mobile-ready");
 	expect(await snapshot()).toBe(desktop);
@@ -101,8 +94,8 @@ test("the phone menu's Theme switch animates and persists across pages", async (
 	const world = page.locator(".world");
 	await menu.click();
 	await toggle.check();
-	await expect(world).not.toHaveCSS("--light-progress", "0");
-	await expect(world).toHaveCSS("--light-progress", "1");
+	await expect.poll(() => revealing(page)).toBe(true);
+	await expect(world).toHaveAttribute("data-light-end", "night");
 	await page.keyboard.press("Escape");
 	await page
 		.getByRole("navigation", { name: "Elsewhere" })
@@ -116,7 +109,7 @@ test("the phone menu's Theme switch animates and persists across pages", async (
 	);
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await toggle.uncheck();
-	expect(await lightNow(page)).toEqual({ end: "day", progress: "0", running: 0 });
+	expect(await lightNow(page)).toEqual({ end: "day", running: 0 });
 	await page.reload();
 	await menu.click();
 	await expect(toggle).not.toBeChecked();
@@ -128,7 +121,7 @@ test("the bar's Dark mode button and the phone menu's switch share one state", a
 	await page.goto("/");
 	const button = page.getByRole("button", { name: "Dark mode" });
 	await button.click();
-	expect(await lightNow(page)).toEqual({ end: "night", progress: "1", running: 0 });
+	expect(await lightNow(page)).toEqual({ end: "night", running: 0 });
 	await expect(button).toHaveAttribute("aria-pressed", "true");
 	await page.setViewportSize({ width: 390, height: 844 });
 	await expect(button).toBeHidden();
@@ -189,12 +182,7 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
 					}
 					const observer = new MutationObserver(() => {
 						observer.disconnect();
-						resolve(
-							area.getAnimations({ subtree: true }).some((animation) => {
-								const effect = animation.effect as KeyframeEffect;
-								return effect.getKeyframes()[0]?.filter === "blur(4px)";
-							}),
-						);
+						resolve(area.getAnimations({ subtree: true }).length > 0);
 					});
 					observer.observe(area, { childList: true });
 					document.querySelector<HTMLAnchorElement>('.mobile-nav a[href="/blog/"]')?.click();

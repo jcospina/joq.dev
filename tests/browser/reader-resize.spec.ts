@@ -25,7 +25,7 @@ test("resizing the desktop reader reflows the article and keeps settings in the 
 		await page.mouse.down();
 		await page.mouse.move(x + delta, y, { steps: 4 });
 		await page.mouse.up();
-		await expect(pane).toHaveCSS("width", `${width}px`);
+		await expect.poll(() => pane.evaluate((el) => el.clientWidth)).toBe(width);
 	}
 
 	await expect(reader).toHaveAccessibleName("The Craft Still Lives");
