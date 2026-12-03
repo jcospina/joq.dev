@@ -9,4 +9,7 @@ export const notFound = {
 	kind: "status",
 } satisfies Resource;
 
-export default { resources: [notFound] } satisfies AppModule;
+export default {
+	frame: "window-status window-not-found",
+	resources: [notFound],
+} satisfies AppModule;

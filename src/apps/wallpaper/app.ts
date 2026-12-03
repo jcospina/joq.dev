@@ -2,6 +2,7 @@ import type { AppModule } from "../types";
 
 export default {
 	order: 2,
+	frame: "window-wallpaper",
 	resources: [
 		{
 			id: "wallpaper",

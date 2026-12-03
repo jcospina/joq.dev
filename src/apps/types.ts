@@ -22,6 +22,8 @@ export interface AppViewProps {
 }
 export interface AppModule {
 	order?: number;
+	/** Classes that place and size this app's windows on the desktop. */
+	frame?: string;
 	resources: Resource[] | (() => Promise<Resource[]>);
 }
 export interface ToolbarHost {

@@ -42,6 +42,7 @@ export function mount(world: HTMLElement, area: HTMLElement) {
 		...(initialPath === undefined ? {} : { initialPath }),
 		initialWindow: query("[data-window]", area),
 		windowTemplate: templates.windowTemplate,
+		frame: (app) => templates.frame(registry.get(app.path)?.view),
 		errorTemplate: templates.errorTemplate,
 		history: true,
 		historySearch: lab ? "?lab=true" : "",

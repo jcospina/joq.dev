@@ -21,6 +21,8 @@ export interface DesktopOptions {
 	preferredRect?(path: string): Rect | undefined;
 	initialWindow?: HTMLElement | null;
 	windowTemplate?: HTMLTemplateElement;
+	/** Classes that place and size an app's windows, so its loading window opens like the loaded one. */
+	frame?(app: DesktopApp): string | undefined;
 	/** Optional failure window with a [data-retry] button and a [data-native] link. */
 	errorTemplate?: HTMLTemplateElement;
 	/** Return a fresh, detached window element. Respect the signal where possible. */

@@ -1,6 +1,6 @@
 ---
 import "./Window.css";
-import { apps } from "../../apps/catalog";
+import { apps, frames } from "../../apps/catalog";
 import Button from "../controls/Button.astro";
 import Typography from "../Typography.astro";
 import Icon from "./Icon.astro";
@@ -12,8 +12,9 @@ interface Props {
 	classes?: string;
 	content?: boolean;
 }
-const { id, title, classes = "", content = true } = Astro.props;
+const { id, title, content = true } = Astro.props;
 const app = apps.find((entry) => entry.id === id);
+const classes = Astro.props.classes ?? (app && frames[app.view]) ?? "";
 const icon = Astro.props.icon ?? app?.icon ?? "document";
 ---
 

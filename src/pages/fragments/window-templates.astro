@@ -1,8 +1,10 @@
 ---
-// Windows the desktop clones after the first page: a loading placeholder and a load error. They stay
-// out of every page's HTML; src/site/desktop/window-templates.ts fetches this fragment once the page
-// is live and idle. Their styles already ship with every desktop page (see AppView.astro).
+// Windows the desktop clones after the first page: a loading placeholder and a load error, plus each
+// view's frame classes so the placeholder opens where and as large as its app. They stay out of every
+// page's HTML; src/site/desktop/window-templates.ts fetches this fragment once the page is live and
+// idle. Their styles already ship with every desktop page (see AppView.astro).
 // Pages under /fragments/ are partials: bare markup for scripts, never linked or in the sitemap.
+import { frames } from "../../apps/catalog";
 import Button from "../../components/controls/Button.astro";
 import StatusContent from "../../components/desktop/StatusContent.astro";
 import Window from "../../components/desktop/Window.astro";
@@ -16,7 +18,6 @@ export const partial = true;
 		content={false}
 		id="pending"
 		title="Loading"
-		classes="window-writing"
 		><p role="status">Loading…</p></Window
 	></template
 >
@@ -48,3 +49,8 @@ export const partial = true;
 		</StatusContent>
 	</Window>
 </template>
+<script
+	type="application/json"
+	id="window-frames"
+	set:html={JSON.stringify(frames)}
+/>

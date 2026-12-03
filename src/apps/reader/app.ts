@@ -2,6 +2,7 @@ import { getPublishedArticles } from "../../site/publishing/articles";
 import type { AppModule } from "../types";
 
 export default {
+	frame: "window-article",
 	async resources() {
 		return (await getPublishedArticles()).map((article) => ({
 			id: `article-${article.id}`,

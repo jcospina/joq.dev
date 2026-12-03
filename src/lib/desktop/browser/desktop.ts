@@ -211,8 +211,11 @@ export class Desktop {
 		if (signal.aborted || !this.#hasWindow(win.id)) {
 			return;
 		}
-		const node = cloneWindow(this.options.windowTemplate, this.#app(win));
+		const app = this.#app(win);
+		const node = cloneWindow(this.options.windowTemplate, app);
 		if (node) {
+			// The window keeps the rect measured here, so the frame must match the loaded one.
+			node.classList.add(...(this.options.frame?.(app)?.match(/\S+/g) ?? []));
 			this.#present(win, node, motion);
 			if (this.state.active === win.id) {
 				this.focusActive();

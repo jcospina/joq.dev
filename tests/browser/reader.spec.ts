@@ -98,6 +98,20 @@ test("opening and closing a published article brings the reader back to the Blog
 	await expect(listing).toBeVisible();
 });
 
+test("an article that loads slowly still opens in the full reading layout", async ({ page }) => {
+	await page.goto("/blog/");
+	await expect(page.locator("html")).toHaveAttribute("data-window-templates", "ready");
+	// Slower than the desktop's 150 ms grace, so the loading window shows first.
+	await page.route(`**${articlePath}`, async (route) => {
+		await new Promise((resolve) => setTimeout(resolve, 600));
+		await route.continue();
+	});
+	await page.getByRole("link", { name: "The Craft Still Lives" }).click();
+	await expect(page.locator("[data-window]").getByRole("status")).toHaveText("Loading…");
+	await expect(reader(page).locator(".article-outline")).toBeVisible();
+	await expect(reader(page).getByRole("button", { name: "Contents" })).toBeHidden();
+});
+
 test("the focused app owns the single topbar across focus and maximize", async ({ page }) => {
 	await page.goto(articlePath);
 	const sample = reader(page);

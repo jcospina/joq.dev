@@ -2,6 +2,7 @@ import type { AppModule } from "../types";
 
 export default {
 	order: 0,
+	frame: "window-about",
 	resources: [
 		{
 			id: "about",

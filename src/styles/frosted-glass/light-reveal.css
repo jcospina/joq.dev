@@ -1,7 +1,7 @@
 /* The light reveal (light.ts): night opens over a still snapshot of day, and its own snapshot recedes
-   to uncover day. While it runs, Chromium and WebKit send presses to the root and no engine scrolls
-   the page; the keyboard still reaches the focused switch. Gecko lets presses through with the rule
-   below. */
+   to uncover day. While it runs no engine scrolls the page, and Chromium and WebKit send presses to
+   the root, where light.ts still finds the switch under them. Gecko lets presses through with the
+   rule below. */
 ::view-transition {
 	pointer-events: none;
 }
@@ -9,6 +9,14 @@
 ::view-transition-new(root) {
 	animation: none;
 	mix-blend-mode: normal;
+}
+/* Where light.ts's circle starts: Gecko can paint the reveal for a few frames before it animates. */
+:root[data-light-reveal="cast"]::view-transition-new(root) {
+	clip-path: circle(0px at var(--light-origin) var(--light-origin));
+}
+/* The old image paints under the new one unless raised. */
+:root[data-light-reveal="recede"]::view-transition-old(root) {
+	z-index: 1;
 }
 /* The pressed control answers at once on its own layer, ahead of the light. */
 ::view-transition-group(light-control),
