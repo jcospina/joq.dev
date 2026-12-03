@@ -139,7 +139,7 @@ function keyboardGeometry(api: Desktop, event: KeyboardEvent, target: Element, n
 				width: clientWidth,
 				height: clientHeight,
 			});
-	api.dispatch({ type: "geometry", id: win.id, rect: next }, false);
+	api.dispatch({ type: "geometry", id: win.id, rect: next, custom: true }, false);
 }
 
 function keydown(api: Desktop, event: KeyboardEvent) {
@@ -175,7 +175,7 @@ function gesture(api: Desktop, event: PointerEvent, node: HTMLElement, handle: H
 		node,
 		handle,
 		desktop: api.options.desktop,
-		onCommit: (rect) => api.dispatch({ type: "geometry", id, rect }, false),
+		onCommit: (rect) => api.dispatch({ type: "geometry", id, rect, custom: true }, false),
 		onEnd: () => api.gestures.delete(end),
 	});
 	api.gestures.add(end);

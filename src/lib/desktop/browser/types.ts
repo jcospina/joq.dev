@@ -17,7 +17,7 @@ export interface DesktopOptions {
 	/** Restored by the host on a new visit. Browser history takes precedence. */
 	initialState?: DesktopState;
 	onStateChange?(state: DesktopState): void;
-	/** Last bounds to use when reopening a closed app. */
+	/** Bounds the visitor gave this app before, reused when it opens again. */
 	preferredRect?(path: string): Rect | undefined;
 	initialWindow?: HTMLElement | null;
 	windowTemplate?: HTMLTemplateElement;

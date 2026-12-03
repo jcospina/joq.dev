@@ -8,6 +8,9 @@ describe("workspace history", () => {
 		let state = reduce(emptyState(), { type: "open", path: "/a/" });
 		state = reduce(state, { type: "open", path: "/b/" });
 		state = reduce(state, { type: "maximize", id: "window-1" });
+		const rect = { x: 10, y: 20, width: 400, height: 300 };
+		state = reduce(state, { type: "geometry", id: "window-1", rect });
+		state = reduce(state, { type: "geometry", id: "window-2", rect, custom: true });
 		expect(readSnapshot(JSON.parse(JSON.stringify(state)), hasPath)).toEqual(state);
 	});
 	it("ignores malformed or stale deployment snapshots", () => {

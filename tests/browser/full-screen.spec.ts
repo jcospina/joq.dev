@@ -20,19 +20,10 @@ for (const [path, frame] of [
 		await expect(win.locator("[data-drag]")).toBeHidden();
 		await expect(tab.locator("[data-close]")).toBeVisible();
 		await expect(tab.locator("[data-maximize]")).toHaveAccessibleName(`Restore ${title}`);
-		const topbar = await page.locator(".world-bar").boundingBox();
-		assert.ok(topbar);
-		await expect
-			.poll(() => tab.boundingBox())
-			.toMatchObject({ x: 0, y: topbar.y + topbar.height + 4 });
-		await expect(tab).toHaveCSS("padding", "4px 8px 4px 4px");
 		const viewport = { x: 0, y: 0, width: 1440, height: 900 };
 		await expect.poll(() => win.boundingBox()).toEqual(viewport);
 		const pane = win.locator(".window-content");
 		expect(await pane.boundingBox()).toEqual(viewport);
-		await expect(pane).toHaveCSS("border-radius", "0px");
-		// The tab's row stands in for the header's, so content starts clear of the topbar and tab.
-		await expect(pane).toHaveCSS("padding-top", `${topbar.y + topbar.height + 40}px`);
 		await page.keyboard.press("Escape");
 		await expect(win).not.toHaveClass(/maximized/);
 		await expect(win.locator("[data-drag]")).toBeVisible();

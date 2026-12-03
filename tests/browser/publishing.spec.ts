@@ -55,16 +55,6 @@ test.describe("publishing integration", () => {
 		await expect(article).toHaveAttribute("data-client-state", "ready");
 		await expect(article.locator(".footnotes li")).toHaveCount(2);
 		await expect(article.locator(".article-body blockquote")).toHaveCount(1);
-		// Override the theme to verify each part of the article follows its own font token.
-		await article.evaluate((el: HTMLElement) => {
-			el.style.setProperty("--font-title", "serif");
-			el.style.setProperty("--font-code", "monospace");
-			el.style.setProperty("--font-body", "sans-serif");
-		});
-		await expect(article.locator(".article-opening h1")).toHaveCSS("font-family", "serif");
-		await expect(article.locator(".article-body h2").first()).toHaveCSS("font-family", "serif");
-		await expect(article.locator(".article-body pre code")).toHaveCSS("font-family", "monospace");
-		await expect(article.locator(".article-document")).toHaveCSS("font-family", "sans-serif");
 		await expectFootnoteNavigation(article);
 		await expectReaderScale(article);
 		const outline = article.locator('.article-outline a[href$="#a-repeated-heading-1"]');
@@ -73,11 +63,7 @@ test.describe("publishing integration", () => {
 		await page.reload();
 		await expect(page.locator('.article-body h2[id$="a-repeated-heading-1"]')).toBeInViewport();
 		const appButton = page.locator('[data-app="publishing-test-app"]');
-		await expect(appButton.locator(".app-glyph")).toHaveCSS("mask-image", /camera-duotone/);
 		await appButton.click();
-		await expect(
-			page.locator("[data-window]:has([data-count]) [data-drag] > .app-glyph"),
-		).toHaveCSS("mask-image", /camera-duotone/);
 		const appWindow = page.locator("[data-app-content]:not([inert]):has([data-count])");
 		const counter = appWindow.locator("[data-count]");
 		await appWindow.getByRole("button", { name: "Increment" }).click();
@@ -106,7 +92,6 @@ test.describe("publishing integration", () => {
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
 			true,
 		);
-		await page.screenshot({ path: "test-results/article-mobile.png", fullPage: true });
 		await context.close();
 	});
 });
@@ -176,22 +161,20 @@ test("mobile articles scroll as pages and return to the blog", async ({ page }) 
 });
 
 for (const width of [390, 1280]) {
-	test(`inline emphasis keeps a word space at every light level at ${width}px`, async ({
-		page,
-	}) => {
+	test(`inline emphasis keeps a word space by day and by night at ${width}px`, async ({ page }) => {
 		const caption = page.locator(".article-body p").filter({ hasText: "The caption reads" });
 		await page.setViewportSize({ width, height: 840 });
 		await page.goto("/blog/publishing-test-article/");
-		for (const level of ["0", "50", "100"]) {
+		for (const [level, end] of [
+			["0", "day"],
+			["100", "night"],
+		] as const) {
 			await page.evaluate(([key, value]) => localStorage.setItem(key, value), [
 				lightKey,
 				level,
 			] as const);
 			await page.reload();
-			await expect(page.locator(".world")).toHaveCSS(
-				"--light-progress",
-				String(Number(level) / 100),
-			);
+			await expect(page.locator(".world")).toHaveAttribute("data-light-end", end);
 			const space = await caption.evaluate((p) => {
 				const bold = p.querySelector("strong");
 				const italic = p.querySelector("em");

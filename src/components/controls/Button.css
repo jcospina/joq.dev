@@ -84,6 +84,12 @@
 	padding: 0;
 	gap: 0;
 }
+/* A leading glyph outsizes the label so its detail survives 1x screens. Even sizes centre on whole
+   pixels in the even button heights; a half-pixel offset blurs the glyph's edges. */
+.frosted-glass .action > [data-icon-slot="leading"] {
+	inline-size: round(1.25em, 2px);
+	block-size: round(1.25em, 2px);
+}
 /* A glyph at either end of a pill sits closer to the curve than the label would. */
 .frosted-glass .action:not([data-intent="field"]) > [data-icon-slot="leading"] {
 	margin-inline-start: calc(var(--space-1) * -1);

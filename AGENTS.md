@@ -48,6 +48,12 @@ Comment only what the code cannot say on its own: why it takes a non-obvious pat
 
 ---
 
+## Tests
+
+Tests guard behaviour, not the shape of the code. A unit test exercises logic: inputs to outputs, state transitions, parsing untrusted data, edge cases, or a bug that happened. Browser tests cover what a visitor does: navigation, opening, moving and closing windows, the theme switcher, what persists between visits, and regressions for real bugs. Do not assert exact pixels, colours, computed CSS values, tokens, constants or file structure, and delete a test that only restates the code. When a test fails on one of those, remove the assertion rather than updating the number.
+
+---
+
 ## Articles
 
 Start an article with `npm run new:article "Title"`, which creates a draft in `src/content/articles/` without a `published` date. Drafts never leave the author's machine: the pre-commit refuses any staged article that is not `draft: false`. When a commit is refused for that, unstage the article with `git restore --staged <file>` and commit the rest. Never set `draft: false` yourself, since only the author publishes. When an article is committed with `draft: false` and no date, the pre-commit stamps today's date into it. `scripts/check-articles.mjs` does both, and `npm run lint` fails if a tracked article is a draft or has no date.

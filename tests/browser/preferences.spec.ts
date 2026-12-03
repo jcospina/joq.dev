@@ -44,21 +44,10 @@ test("a fresh tab paints the saved wallpaper, light and window layout together",
 	await returning.goto("/", { waitUntil: "commit" });
 	await expect(returning.locator("html")).toHaveAttribute("data-desktop-start", "restore");
 	await expect(returning.locator(".world")).toBeHidden();
-	await expect(returning.locator("html")).toHaveCSS("background-image", /radial-gradient/);
-	// Sample the night side of the gradient before the deferred bundle can run.
-	const clip = { x: 8, y: 8, width: 8, height: 8 };
-	const backdrop = await returning.screenshot({ clip });
-	const radius = await returning
-		.locator("html")
-		.evaluate((el) => getComputedStyle(el).getPropertyValue("--night-radius"));
 	gate.resolve();
 	await expect(returning.locator("html")).toHaveClass("desktop-ready");
-	await expect(returning.locator(".world")).toHaveCSS("--night-radius", radius);
 	await expect(returning.locator(".world")).toHaveAttribute("data-light-end", "night");
 	await expect(returning.locator("[data-theme-switch]:visible")).toBeChecked();
-	expect(
-		await returning.screenshot({ clip, style: ".world > * { visibility: hidden !important; }" }),
-	).toEqual(backdrop);
 	expect(await wallpaperHash(returning)).toBe(hash);
 	await expect(returning.locator(".window-about")).toHaveCount(0);
 	expect(await returning.locator(".window-writing").boundingBox()).toEqual(bounds);
@@ -75,8 +64,8 @@ test("a fresh tab paints the saved wallpaper, light and window layout together",
 test("back navigation persists an empty desktop on the next visit", async ({ page, context }) => {
 	await page.goto("/");
 	const about = page.locator(".window-about");
-	await about.locator("[data-drag]").press("ArrowLeft");
-	await about.locator("[data-resize='se']").press("ArrowDown");
+	await about.locator("[data-drag]").press("ArrowRight");
+	await about.locator("[data-resize='se']").press("ArrowUp");
 	const bounds = await about.boundingBox();
 	await page.locator(".window-about [data-close]").click();
 	await page.locator('[data-app="blog"]').click();
@@ -91,6 +80,24 @@ test("back navigation persists an empty desktop on the next visit", async ({ pag
 	await returning.locator('[data-app="about"]').click();
 	await expect(returning.locator(".window-about")).toBeVisible();
 	expect(await returning.locator(".window-about").boundingBox()).toEqual(bounds);
+});
+
+test("a window the visitor never moved reopens at its app's default size", async ({
+	page,
+	context,
+}) => {
+	await page.setViewportSize({ width: 1440, height: 720 });
+	await page.goto("/");
+	await expect(page.locator("html")).toHaveClass("desktop-ready");
+	await page.locator(".window-about [data-drag]").click();
+	await page.close();
+	const returning = await context.newPage();
+	await returning.setViewportSize({ width: 1440, height: 900 });
+	await returning.goto("/");
+	await expect(returning.locator("html")).toHaveClass("desktop-ready");
+	const fills = (node: HTMLElement) =>
+		node.offsetTop === 0 && node.offsetHeight === node.parentElement?.clientHeight;
+	expect(await returning.locator(".window-about").evaluate(fills)).toBe(true);
 });
 
 test("blocked storage leaves the desktop usable", async ({ page }) => {

@@ -10,6 +10,11 @@ import { cloneWindow, failedWindow } from "./window-content";
 
 let instanceSequence = 0;
 
+// A new page lets each app place the windows the visitor never moved or resized.
+function placedByApp({ rect: bounds, custom, ...win }: DesktopWindow): DesktopWindow {
+	return custom && bounds ? { ...win, rect: bounds, custom } : win;
+}
+
 export class Desktop {
 	readonly window;
 	readonly registry;
@@ -36,9 +41,10 @@ export class Desktop {
 		this.view = new DesktopView(options, this.registry, this.#prefix);
 		this.useHistory = options.history === true;
 		const fallback = () => options.initialState ?? this.#stateForPath(options.initialPath);
-		this.state = this.useHistory
+		const state = this.useHistory
 			? stateFromHistory(this, window.history.state, fallback)
 			: fallback();
+		this.state = { ...state, windows: state.windows.map(placedByApp) };
 	}
 
 	start(initial: HTMLElement | null | undefined) {
@@ -148,12 +154,13 @@ export class Desktop {
 		if (!current || current.rect) {
 			return;
 		}
-		const base = this.options.preferredRect?.(current.path) ?? rect(node, offset);
+		const preferred = this.options.preferredRect?.(current.path);
 		const { clientWidth, clientHeight } = this.options.desktop;
 		this.state = reduce(this.state, {
 			type: "geometry",
 			id,
-			rect: clampRect(base, clientWidth, clientHeight),
+			rect: clampRect(preferred ?? rect(node, offset), clientWidth, clientHeight),
+			custom: preferred !== undefined,
 		});
 	}
 

@@ -3,7 +3,7 @@ import { type DesktopState, type Rect, readRect, readSnapshot, reduce } from "..
 import { isRecord } from "../objects";
 import { readPreference, writePreference } from "../preferences";
 
-export const layoutKey = "joq-desktop-windows-v1";
+export const layoutKey = "joq-desktop-windows-v2";
 export const fullScreenParam = "full";
 
 function savedPositions(saved: unknown, hasPath: (path: string) => boolean) {
@@ -34,7 +34,7 @@ export function windowPreferences(
 		preferredRect: (path: string) => positions.get(path),
 		onStateChange(state: DesktopState) {
 			for (const win of state.windows) {
-				if (win.rect) {
+				if (win.custom && win.rect) {
 					positions.set(win.path, win.rect);
 				}
 			}

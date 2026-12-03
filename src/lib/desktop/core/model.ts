@@ -10,6 +10,8 @@ export interface DesktopWindow {
 	path: string;
 	maximized: boolean;
 	rect?: Rect;
+	/** The visitor moved or resized it; otherwise rect is only where its app placed it. */
+	custom?: boolean;
 }
 export interface DesktopState {
 	windows: DesktopWindow[];
@@ -19,7 +21,7 @@ export interface DesktopState {
 export type Action =
 	| { type: "open"; path: string }
 	| { type: "focus" | "close" | "maximize"; id: string }
-	| { type: "geometry"; id: string; rect: Rect };
+	| { type: "geometry"; id: string; rect: Rect; custom?: boolean };
 export const emptyState = (): DesktopState => ({ windows: [], active: null, sequence: 0 });
 export function reduce(state: DesktopState, action: Action): DesktopState {
 	let windows = state.windows;
@@ -55,11 +57,20 @@ export function reduce(state: DesktopState, action: Action): DesktopState {
 			windows = windows.map((w) => (w === win ? { ...w, maximized: !w.maximized } : w));
 			break;
 		case "geometry":
-			windows = windows.map((w) => (w === win ? { ...w, rect: action.rect } : w));
+			windows = windows.map((w) => (w === win ? placed(w, action) : w));
 			break;
 	}
 	return { ...state, windows, active, sequence };
 }
+// A press that ends where it started still commits, so it must not claim the window.
+function placed(win: DesktopWindow, { rect, custom }: { rect: Rect; custom?: boolean }) {
+	const claimed = win.custom || (custom && !sameRect(win.rect, rect));
+	return claimed ? { ...win, rect, custom: true } : { ...win, rect };
+}
+function sameRect(a: Rect | undefined, b: Rect) {
+	return a?.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
+}
+
 export const minimumWindowSize = { width: 290, height: 230 } as const;
 
 export function clampRect(rect: Rect, width: number, height: number): Rect {

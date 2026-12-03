@@ -37,6 +37,17 @@ describe("headless desktop", () => {
 		expect(original.windows).toHaveLength(1);
 		expect(original.windows[0]?.rect).toBeUndefined();
 	});
+	it("lets only a change the visitor makes claim a window's geometry", () => {
+		const placed = { x: 0, y: 0, width: 400, height: 300 };
+		let state = reduce(emptyState(), { type: "open", path: "/a/" });
+		state = reduce(state, { type: "geometry", id: "window-1", rect: placed });
+		state = reduce(state, { type: "geometry", id: "window-1", rect: placed, custom: true });
+		expect(state.windows[0]?.custom).toBeUndefined();
+		const moved = { ...placed, x: 15 };
+		state = reduce(state, { type: "geometry", id: "window-1", rect: moved, custom: true });
+		state = reduce(state, { type: "geometry", id: "window-1", rect: placed });
+		expect(state.windows[0]).toMatchObject({ rect: placed, custom: true });
+	});
 	it("keeps the whole window reachable in small viewports", () => {
 		expect(clampRect({ x: 900, y: 800, width: 700, height: 600 }, 320, 200)).toEqual({
 			x: 0,

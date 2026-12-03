@@ -2,9 +2,9 @@
 import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 import type { MarkdownHeading } from "astro";
+import ChipList from "../../../components/ChipList.astro";
 import Button from "../../../components/controls/Button.astro";
 import Window from "../../../components/desktop/Window.astro";
-import TagList from "../../../components/TagList.astro";
 import Typography from "../../../components/Typography.astro";
 import { defaultReadingSize } from "../../../site/reading-sizes";
 import type { AppDefinition } from "../../types";
@@ -62,7 +62,7 @@ const cover = {
 					data-lit-scheme
 				>
 					<div class="opening-kicker">
-						{tags.length > 0 && <TagList tags={tags} class="article-tags" />}
+						{tags.length > 0 && <ChipList items={tags} label="Tags" class="article-tags" />}
 					</div>
 					<Typography
 						as="h1"

@@ -1,6 +1,6 @@
 import { query } from "../../site/dom";
 
-export const selectionSlide = { duration: 260, easing: "cubic-bezier(.22,.74,.22,1)" } as const;
+const selectionSlide = { duration: 260, easing: "cubic-bezier(.22,.74,.22,1)" } as const;
 
 function moveFocus(options: HTMLElement[], event: KeyboardEvent) {
 	const active = document.activeElement;

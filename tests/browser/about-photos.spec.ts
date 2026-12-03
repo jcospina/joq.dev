@@ -1,13 +1,6 @@
 import assert from "node:assert/strict";
 import { expect, test } from "@playwright/test";
 
-test("the photo dialogs arrive after the page instead of in its HTML", async ({ page }) => {
-	const about = await (await page.request.get("/about/")).text();
-	expect(about).not.toContain("<dialog");
-	await page.goto("/about/");
-	await expect(page.locator(".window-about dialog[data-photo]")).toHaveCount(3);
-});
-
 test("an About photo opens larger in the same frame and closes from its button or the backdrop", async ({
 	page,
 }) => {

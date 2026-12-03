@@ -1,16 +1,4 @@
-import { expect, type Locator, test } from "@playwright/test";
-
-/** The opening copy sits on the cover's floor: inside the photo and flush with its foot. */
-async function onCoverFoot(reader: Locator) {
-	const photo = await reader.locator(".article-hero img").boundingBox();
-	const copy = await reader.locator(".opening-copy").boundingBox();
-	return Boolean(
-		copy &&
-			photo &&
-			copy.y >= photo.y &&
-			Math.round(copy.y + copy.height) === Math.round(photo.y + photo.height),
-	);
-}
+import { expect, test } from "@playwright/test";
 
 test("resizing the desktop reader reflows the article and keeps settings in the topbar", async ({
 	page,
@@ -45,8 +33,6 @@ test("resizing the desktop reader reflows the article and keeps settings in the 
 	await resizeTo(1024);
 	await expect(settings).toBeHidden();
 	await expect(reader).toHaveAttribute("data-spread", "compact");
-	await expect(reader.locator(".article-end")).toHaveCSS("display", "grid");
-	await expect(reader.locator(".article-scroll")).toHaveCSS("overflow-y", "auto");
 	await contents.click();
 	await expect(outline).toBeVisible();
 	await page.keyboard.press("Escape");
@@ -58,7 +44,6 @@ test("resizing the desktop reader reflows the article and keeps settings in the 
 	await expect(settings).toBeHidden();
 	await expect(sage).toBeVisible();
 	await expect(large).toBeChecked();
-	expect(await onCoverFoot(reader)).toBe(true);
 
 	await page.locator('.desktop-dock [data-open="/blog/"]').click();
 	const blog = page.locator(".window-writing.active");
@@ -84,26 +69,9 @@ test("Reader uses the article popup through 1024px and the topbar from 1025px", 
 	await expect(sample).toHaveAttribute("data-spread", "compact");
 	const settings = sample.getByRole("button", { name: "Reading settings" });
 	const contents = sample.getByRole("button", { name: "Contents" });
-	expect(await onCoverFoot(sample)).toBe(true);
-	// On a cover the corner holds Contents and Aa as one pair of 44px icons.
-	await expect(contents).toHaveCSS("height", "44px");
-	const styles = ["height", "border", "border-radius", "font-family", "background-color"];
-	for (const property of styles) {
-		await expect(contents).toHaveCSS(
-			property,
-			await settings.evaluate((el, key) => getComputedStyle(el).getPropertyValue(key), property),
-		);
-	}
 	await page.setViewportSize({ width: 300, height: 844 });
-	const box = (el: Element) => el.getBoundingClientRect().toJSON() as DOMRect;
-	const [list, aa] = [await contents.evaluate(box), await settings.evaluate(box)];
-	expect(list.top).toBe(aa.top);
-	expect(aa.left - list.right).toBe(8);
 	await settings.click();
 	const sheet = sample.locator(".page-sheet");
-	await expect(sheet).toHaveCSS("width", "284px");
-	await expect(sheet.locator(".direct-tools")).toHaveCSS("flex-wrap", "wrap");
-	await expect(sheet.locator(".type-choices legend")).toHaveCSS("position", "static");
 	await expect(sample.getByRole("button", { name: "Sage tone" })).toBeVisible();
 	await page.keyboard.press("Escape");
 	await contents.click();

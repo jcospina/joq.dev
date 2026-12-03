@@ -39,7 +39,12 @@ function readWindow(
 	if (value.rect != null && !rect) {
 		return;
 	}
-	return rect ? { id, path, maximized, rect } : { id, path, maximized };
+	if (!rect) {
+		return { id, path, maximized };
+	}
+	return value.custom === true
+		? { id, path, maximized, rect, custom: true }
+		: { id, path, maximized, rect };
 }
 
 function readWindows(entries: unknown[], sequence: number, hasPath: (path: string) => boolean) {

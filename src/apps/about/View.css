@@ -1,13 +1,9 @@
-/* About: a letter written straight on the window pane. The taped portrait sits in the top corner
-   and the text wraps around it; two photos are enclosed after the signature and a pale letterhead
-   closes the letter.
+/* About: a letter written straight on the window pane, laid out alike at every width. The taped
+   portrait floats right and the name, links and opening wrap around it; the latest personal projects
+   and the time away from the keyboard follow, with two photos enclosed before the sign-off.
    An instant frame is 88 × 107 mm around a 79 mm square image, so its bottom margin holds a caption. */
 .frosted-glass .about-copy {
 	padding: var(--pane-inset);
-	--about-rule: light-dark(
-		color-mix(in srgb, var(--paper-day-ink) 16%, transparent),
-		color-mix(in srgb, var(--paper-night-ink) 20%, transparent)
-	);
 	--about-link: light-dark(var(--accent-day), var(--accent-night));
 	--keepsake-paper-day: var(--palette-white);
 	--keepsake-paper-night: color-mix(in srgb, var(--palette-cream-100) 86%, var(--palette-black));
@@ -16,7 +12,7 @@
 		0 10px 22px color-mix(in srgb, var(--shade-day) 18%, transparent);
 	--tape: color-mix(in srgb, var(--palette-sand-200) 72%, transparent);
 
-	& :is(h1, p, figure, ul) {
+	& :is(h1, h2, h3, p, figure, ul) {
 		margin: 0;
 	}
 	& img {
@@ -25,32 +21,44 @@
 		height: auto;
 	}
 
-	/* The letter keeps the reader's measure: 78 characters of its default reading size. */
 	& .about-letter {
 		display: flow-root;
-		max-width: 78ch;
+		max-width: 44rem;
 		margin-inline: auto;
-		font-size: var(--type-size-lg);
 	}
-	& .about-letter > * + * {
-		margin-top: var(--space-4);
-	}
+	/* The portrait shrinks on small phones so the name holds one line and the links one row. */
 	& .about-portrait {
 		float: right;
-		margin: 0 0 var(--space-4) var(--space-4);
-		--snap-width: clamp(6.5rem, 44cqi - 2.5rem, 14rem);
+		margin: var(--space-2) var(--space-1) var(--space-4) var(--space-4);
+		--snap-width: clamp(7.5rem, 34cqi, 14rem);
 		--tilt: 4deg;
 	}
-	& .about-head {
-		padding-bottom: var(--space-4);
-		border-bottom: 1px solid var(--about-rule);
+	& .about-identity {
+		display: grid;
+		gap: var(--space-2);
+		padding-top: var(--space-2);
 	}
-	& .about-kicker {
-		display: block;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		--day-ink: var(--accent-day);
-		--night-ink: var(--accent-night);
+	& .about-identity h1 {
+		line-height: 1.1;
+	}
+	& .about-links {
+		padding-top: var(--space-2);
+	}
+	& .about-job {
+		--day-ink: var(--paper-day-muted);
+		--night-ink: var(--paper-night-muted);
+	}
+	& .about-sections {
+		margin-top: var(--space-8);
+	}
+	& .about-sections > * + * {
+		margin-top: var(--space-9);
+	}
+	& :is(.about-opening, .about-section) > * + * {
+		margin-top: var(--space-4);
+	}
+	& .about-section {
+		clear: both;
 	}
 	& .about-body > * + * {
 		margin-top: var(--space-4);
@@ -67,17 +75,52 @@
 		--night-ink: var(--accent-night);
 	}
 
-	/* Links print like addresses: the text keeps its paper's ink and an accent rule marks it. */
-	& a {
+	/* A project reads name, tagline, description, then its stack and links in code type, so the
+	   facts stay apart from the prose. */
+	& .about-section > .about-project {
+		margin-top: var(--space-6);
+	}
+	& .about-section > .about-project + .about-project {
+		margin-top: var(--space-9);
+	}
+	& .about-project > * + * {
+		margin-top: var(--space-2);
+	}
+	& .about-project-tagline + p {
+		margin-top: var(--space-3);
+	}
+	& .about-project-stack {
+		margin-top: var(--space-4);
+	}
+	/* The separator hangs after each link so a wrapped row never starts with one. */
+	& .about-project-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--space-2);
+		padding: 0;
+		list-style: none;
+	}
+	& .about-project-links li {
+		white-space: nowrap;
+	}
+	& .about-project-links li:not(:last-child)::after {
+		content: "·";
+		margin-inline-start: var(--space-2);
+		color: light-dark(var(--paper-day-muted), var(--paper-night-muted));
+	}
+
+	/* Links print like addresses: the text keeps its paper's ink and an accent rule marks it. Link
+	   buttons keep their own face. */
+	& a:not(.action) {
 		color: inherit;
 		text-decoration: none;
 		overflow-wrap: anywhere;
 		background: linear-gradient(var(--about-link), var(--about-link)) 0 100% / 100% 1px no-repeat;
 	}
-	& a:hover {
+	& a:not(.action):hover {
 		background-size: 100% 2px;
 	}
-	& a:focus-visible {
+	& a:not(.action):focus-visible {
 		border-radius: 2px;
 		outline: 2px solid var(--about-link);
 		outline-offset: 2px;
@@ -278,53 +321,6 @@ html:has(.about-viewer:modal) {
 	}
 }
 
-/* Letterhead: pale, left-aligned columns of sender details at the foot of the letter, where they
-   stay in the background. */
-.frosted-glass .about-letterhead {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-	gap: var(--space-3) var(--space-6);
-	margin-top: var(--space-9);
-	padding-top: var(--space-4);
-	border-top: 1px solid var(--about-rule);
-	font-family: var(--font-code);
-	font-size: var(--type-size-xs);
-	line-height: 1.6;
-	--day-ink: color-mix(in srgb, var(--paper-day-muted) 72%, transparent);
-	--night-ink: color-mix(in srgb, var(--paper-night-muted) 72%, transparent);
-
-	& ul {
-		display: grid;
-		gap: var(--space-1);
-		padding: 0;
-		list-style: none;
-	}
-	& li {
-		display: flex;
-		align-items: center;
-		gap: var(--space-2);
-	}
-	/* Icons are masks from letterhead/icons/, painted by the light field like a production mark. */
-	& .about-letterhead-icon {
-		flex: none;
-		inline-size: 1em;
-		block-size: 1em;
-		background-image: var(--light-gradient);
-		mask: var(--icon) center / contain no-repeat;
-		--day-ink: color-mix(in srgb, var(--accent-day) 72%, transparent);
-		--night-ink: color-mix(in srgb, var(--accent-night) 72%, transparent);
-	}
-	& [data-icon="pen-nib"] {
-		--icon: url("./letterhead/icons/pen-nib.svg");
-	}
-	& [data-icon="github-mark"] {
-		--icon: url("./letterhead/icons/github-mark.svg");
-	}
-	& [data-icon="linkedin-logo"] {
-		--icon: url("./letterhead/icons/linkedin-logo.svg");
-	}
-}
-
 @media (forced-colors: active) {
 	.frosted-glass .about-snap {
 		border: 1px solid CanvasText;
@@ -332,12 +328,11 @@ html:has(.about-viewer:modal) {
 		box-shadow: none;
 	}
 	/* Link text sits in painted inline blocks that text-decoration cannot reach, so a border marks it. */
-	.frosted-glass .about-copy a {
+	.frosted-glass .about-copy a:not(.action) {
 		border-bottom: 1px solid LinkText;
 	}
 	.frosted-glass .about-viewer-cross::before,
-	.frosted-glass .about-viewer-cross::after,
-	.frosted-glass .about-letterhead-icon {
+	.frosted-glass .about-viewer-cross::after {
 		forced-color-adjust: none;
 		background: CanvasText;
 	}

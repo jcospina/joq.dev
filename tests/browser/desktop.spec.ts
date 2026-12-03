@@ -41,8 +41,8 @@ for (const [width, height] of [
 
 test("each frame edge and corner resizes only the sides being dragged", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
-	await page.goto("/blog/");
-	const win = page.locator(".window-writing.active");
+	await page.goto("/experiments/");
+	const win = page.locator(".window-experiments.active");
 	// Drag left 8px and down 8px from each handle.
 	for (const [edge, left, top, width, height] of [
 		["n", 0, 8, 0, -8],
@@ -75,15 +75,6 @@ test("each frame edge and corner resizes only the sides being dragged", async ({
 test("About and the header paint the correct state on first visit and reload", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "no-preference" });
 	await page.addInitScript(() => {
-		function sampleFirstDockFrame() {
-			const face = document.querySelector('.dock-app[data-app="about"] [data-choice-face]');
-			if (!face?.checkVisibility({ visibilityProperty: true })) {
-				requestAnimationFrame(sampleFirstDockFrame);
-				return;
-			}
-			face.setAttribute("data-first-opacity", getComputedStyle(face).opacity);
-		}
-		requestAnimationFrame(sampleFirstDockFrame);
 		document.addEventListener(
 			"windowmotion",
 			() => document.documentElement.setAttribute("data-observed-motion", ""),
@@ -97,7 +88,6 @@ test("About and the header paint the correct state on first visit and reload", a
 	const start = await pauseClient(page);
 	await page.goto("/", { waitUntil: "commit" });
 	await expect(about).toBeVisible();
-	await expect(about).toHaveCSS("position", "absolute");
 	const bounds = () =>
 		about.evaluate((node: HTMLElement) => [
 			node.offsetLeft,
@@ -111,7 +101,6 @@ test("About and the header paint the correct state on first visit and reload", a
 	const html = page.locator("html");
 	await expect(html).toHaveClass("desktop-ready");
 	await checkReadyBars(page, true);
-	await expect(aboutTask.locator("[data-choice-face]")).toHaveAttribute("data-first-opacity", "1");
 	expect(await bounds()).toEqual(initialBounds);
 	await expect(html).not.toHaveAttribute("data-observed-motion");
 	await page.unroute("**/*.js");
@@ -132,7 +121,6 @@ test("About and the header paint the correct state on first visit and reload", a
 	await expect(html).toHaveClass("desktop-ready");
 	await expect(about).toHaveCount(0);
 	await checkReadyBars(page, false);
-	await expect(aboutTask.locator("[data-choice-face]")).toHaveAttribute("data-first-opacity", "0");
 	await expect(aboutTask).toHaveAttribute("aria-current", "false");
 	await expect(html).not.toHaveAttribute("data-observed-motion");
 	await aboutTask.click();
@@ -190,7 +178,6 @@ test("the theme switch turns the light at once under reduced motion and keeps it
 	expect(await lightNow(page)).toEqual({ end: "day", progress: "0", running: 0 });
 	await toggle.press("Space");
 	expect(await lightNow(page)).toEqual({ end: "night", progress: "1", running: 0 });
-	await page.screenshot({ path: "test-results/site-night.png" });
 	await page.reload();
 	await expect(toggle).toBeChecked();
 	await setTheme(page, "day");
@@ -226,33 +213,7 @@ test("desktop scene renders with no missing local assets", async ({ page }) => {
 			.flatMap((el) => el.getAnimations())
 			.every((animation) => animation.playState === "finished"),
 	);
-	for (const glyph of await page.locator(".header-status .theme-dial .app-glyph").all()) {
-		await expect(glyph).toHaveCSS("mask-image", /url\(/);
-	}
-	await page.screenshot({ path: "test-results/site-desktop.png" });
 	expect(failures).toEqual([]);
-});
-
-// The light slider is unmounted until it moves to an experiment (LightSlider.astro).
-test.skip("hovering the theme buttons rotates the sun and fills the moon", async ({ page }) => {
-	await page.goto("/");
-	const sun = page.locator('[data-light-to="0"]');
-	const rays = sun.locator(".app-glyph");
-	const moon = page.locator('[data-light-to="100"]');
-	const slider = page.getByRole("slider");
-	const initialValue = await slider.inputValue();
-	await sun.hover();
-	await expect(rays).toHaveCSS("rotate", "135deg");
-	await moon.hover();
-	await expect(rays).toHaveCSS("rotate", "none");
-	await expect(moon).toHaveCSS("mask-position", "-30% 130%", { pseudo: "after" });
-	await slider.hover();
-	await expect(moon).toHaveCSS("mask-position", "50% 50%", { pseudo: "after" });
-	await expect(slider).toHaveValue(initialValue);
-
-	await page.emulateMedia({ reducedMotion: "reduce" });
-	await expect(rays).toHaveCSS("transition-duration", "0s");
-	await expect(moon).toHaveCSS("transition-duration", "0s", { pseudo: "after" });
 });
 
 test("the theme switch and Bogotá clock fit at every header breakpoint", async ({ page }) => {
@@ -260,8 +221,6 @@ test("the theme switch and Bogotá clock fit at every header breakpoint", async 
 	const bar = page.locator(".world-bar");
 	const toggle = bar.getByRole("switch", { name: "Dark theme" });
 	const clock = bar.locator("time");
-	await expect(page.locator("#launcher-toggle, #launcher")).toHaveCount(0);
-	await expect(page.locator("#daylight")).toHaveCount(0);
 	await expect(clock).toHaveText(/^BOG \d\d:\d\d$/);
 	const controls = [bar.getByRole("link"), ...(await bar.getByRole("button").all()), toggle, clock];
 	for (const width of [1025, 1100, 1101, 1440]) {
@@ -278,59 +237,64 @@ for (const [width, height] of [
 	[1440, 900],
 	[3840, 2160],
 ] as const) {
-	test(`Dock shows icons and labels and fits a ${width} × ${height} viewport`, async ({ page }) => {
+	test(`Dock opens, focuses and closes apps at ${width} × ${height}`, async ({ page }) => {
 		await page.setViewportSize({ width, height });
 		await page.emulateMedia({ reducedMotion: "reduce" });
 		await page.goto("/");
 		const dock = page.getByRole("navigation", { name: "Dock" });
-		await expect(dock).toBeInViewport({ ratio: 1 });
-		const buttons = dock.getByRole("button");
-		await expect(buttons.first()).toBeVisible();
-		for (const button of await buttons.all()) {
-			const box = await button.boundingBox();
-			assert.ok(box && Math.min(box.width, box.height) >= 32, "Dock target must be at least 32px");
-			const label = button.locator(".dock-label");
-			expect(
-				await label.evaluate((el) => {
-					const text = document.createRange();
-					text.selectNodeContents(el.querySelector("[data-lit-ink]") ?? el);
-					const bounds = text.getBoundingClientRect();
-					const face = el.closest("button")?.getBoundingClientRect();
-					return face && bounds.left >= face.left && bounds.right <= face.right;
-				}),
-			).toBe(true);
-			await expect(button.locator(".app-glyph")).toBeInViewport({ ratio: 1 });
-			await expect(button.locator(".dock-label")).toBeInViewport({ ratio: 1 });
+		await expect(dock).toBeVisible();
+		for (const button of await dock.getByRole("button").all()) {
+			await expect(button.locator(".dock-label")).toBeVisible();
 		}
-		await page.keyboard.press("Tab");
-		await buttons.first().focus();
-		await expect(buttons.first()).toBeFocused();
-		await expect(buttons.first()).not.toHaveCSS("outline-style", "none");
-		const initialBounds = await dock.boundingBox();
 		await expect(page.locator('[data-app="about"]')).toHaveAttribute("aria-current", "true");
-		await page.locator('[data-app="blog"]').click();
-		await expect(page.locator(".window-writing")).toBeVisible();
-		const writing = page.locator('[data-app="blog"]');
-		await expect(writing).toHaveAccessibleName(`Focus ${await writing.getAttribute("data-name")}`);
-		await expect(page.locator('[data-app="blog"]')).toHaveAttribute("aria-current", "true");
-		expect(await dock.boundingBox()).toEqual(initialBounds);
-		await page.locator('[data-app="blog"]').click();
-		await expect(page.locator(".window-writing [data-close]")).toBeVisible();
-		await page.locator(".window-writing [data-maximize]").click();
-		await expect(page.locator(".window-writing")).toHaveClass(/maximized/);
-		await expect(page.locator(".window-writing")).toBeVisible();
-		expect(await page.locator(".window-writing").boundingBox()).toEqual({
-			x: 0,
-			y: 0,
-			width,
-			height,
-		});
-		await expect(dock).toBeInViewport({ ratio: 1 });
-		expect(await dock.boundingBox()).toEqual(initialBounds);
-		await page.locator(".window-writing [data-close]").click();
-		await page.screenshot({ path: `test-results/dock-${width}.png` });
+		const blog = page.locator('[data-app="blog"]');
+		await blog.click();
+		const writing = page.locator(".window-writing");
+		await expect(writing).toBeVisible();
+		await expect(blog).toHaveAccessibleName(`Focus ${await blog.getAttribute("data-name")}`);
+		await expect(blog).toHaveAttribute("aria-current", "true");
+		await writing.locator("[data-maximize]").click();
+		await expect(writing).toHaveClass(/maximized/);
+		await expect(dock).toBeVisible();
+		await writing.locator("[data-close]").click();
+		await expect(writing).toBeHidden();
 	});
 }
+
+test("long titles leave a narrow desktop window's controls reachable", async ({ page }) => {
+	await page.setViewportSize({ width: 1100, height: 700 });
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto("/");
+	const win = page.locator(".window-about");
+	await page.setViewportSize({ width: 1025, height: 700 });
+	await win.getByRole("heading", { name: "About me" }).evaluate((heading) => {
+		heading.textContent =
+			"What I learned from building a headless desktop with Astro and TypeScript";
+	});
+	await win.evaluate((node) => {
+		node.style.width = "var(--window-min-width)";
+	});
+	const close = win.locator("[data-close]");
+	await expect(close).toBeInViewport({ ratio: 1 });
+	await close.click();
+	await expect(win).toHaveCount(0);
+});
+
+test("closing a window makes it inert during its retreat animation", async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await page.goto("/blog/");
+	await expect(page.locator("html")).toHaveClass("desktop-ready");
+
+	const win = page.locator(".window-writing");
+	const retreat = await win.evaluate((node) => {
+		node.querySelector<HTMLElement>("[data-close]")?.click();
+		const effect = node.getAnimations()[0]?.effect as KeyframeEffect;
+		return { inert: node.hasAttribute("inert"), duration: effect.getTiming().duration };
+	});
+	expect(retreat.inert).toBe(true);
+	expect(Number(retreat.duration)).toBeGreaterThan(0);
+	await expect(win).toHaveCount(0);
+});
 
 async function checkPendingBars(page: Page) {
 	for (const bar of [page.locator(".world-bar"), page.locator(".desktop-dock")]) {

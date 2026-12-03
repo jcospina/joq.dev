@@ -1,0 +1,23 @@
+---
+import Typography from "./Typography.astro";
+import "./ChipList.css";
+
+interface Props {
+	items: string[];
+	/** Names the list for assistive technology, such as "Tags" or "Technologies". */
+	label: string;
+	class?: string;
+}
+
+const { items, label, class: className } = Astro.props;
+---
+
+<Typography
+	as="ul"
+	variant="xs"
+	family="code"
+	class:list={["chip-list", className]}
+	aria-label={label}
+>
+	{items.map((item) => <li data-lit-scheme>{item}</li>)}
+</Typography>

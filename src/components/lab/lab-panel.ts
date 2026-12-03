@@ -1,5 +1,6 @@
 import { query } from "../../site/dom";
 import { fetchFragment } from "../../site/idle";
+import { keepLabLinks } from "../../site/lab";
 import { bindSingleSelect } from "../controls/single-select";
 // The panel and its rounds bring their own styles, so pages without an open round never download them.
 import labStyles from "./LabPanel.css?url";
@@ -123,6 +124,7 @@ function placeFixtures(fragment: DocumentFragment, world: HTMLElement) {
 			const copy = template.content.cloneNode(true);
 			const nodes = [...copy.childNodes];
 			target.append(copy);
+			keepLabLinks(target);
 			return nodes;
 		}),
 	);

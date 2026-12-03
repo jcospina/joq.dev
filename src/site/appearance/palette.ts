@@ -14,22 +14,8 @@ export function parseColor(color: string): Rgb255 {
 	return [value(r), value(g), value(b)];
 }
 
-export function mapColor(color: Rgb255, map: (value: number, index: 0 | 1 | 2) => number): Rgb255 {
+function mapColor(color: Rgb255, map: (value: number, index: 0 | 1 | 2) => number): Rgb255 {
 	return [map(color[0], 0), map(color[1], 1), map(color[2], 2)];
-}
-
-export function luminance(color: Rgb255) {
-	const [r, g, b] = mapColor(color, (v) => {
-		const s = v / 255;
-		return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-	});
-	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-export function contrast(a: Rgb255, b: Rgb255) {
-	const x = luminance(a);
-	const y = luminance(b);
-	return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
 const mix = (a: Rgb255, b: Rgb255, t: number) => mapColor(a, (v, i) => v + (b[i] - v) * t);

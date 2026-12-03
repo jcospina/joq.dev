@@ -74,7 +74,6 @@ try {
 			"playwright.site.config.ts",
 			"publishing.spec.ts",
 			"dropdown.spec.ts",
-			"carved-glass.spec.ts",
 		],
 		{ ...process.env, PUBLISHING_FIXTURES: "1" },
 	);

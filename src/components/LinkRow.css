@@ -1,0 +1,31 @@
+/* A row of link buttons. When the row is narrower than its labels need (about 18rem for three short
+   ones), a button marked data-collapse keeps only its mark, drawn as the production icon button;
+   the label stays for assistive technology. */
+.frosted-glass .link-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-2);
+	container: link-row / inline-size;
+}
+@container link-row (width < 18rem) {
+	.frosted-glass .link-row .action[data-collapse] {
+		width: var(--button-height);
+		padding: 0;
+		gap: 0;
+
+		& > [data-icon-slot="leading"] {
+			margin-inline-start: 0;
+			inline-size: round(calc(var(--button-height) * 0.64), 2px);
+			block-size: round(calc(var(--button-height) * 0.64), 2px);
+		}
+		& .action-label {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+	}
+}

@@ -1,9 +1,10 @@
 ---
 import "./View.css";
+import ChipList from "../../components/ChipList.astro";
+import Button from "../../components/controls/Button.astro";
 import Window from "../../components/desktop/Window.astro";
+import LinkRow from "../../components/LinkRow.astro";
 import Typography from "../../components/Typography.astro";
-import { Body, greeting, signature, signoff } from "./letter/letter";
-import Letterhead from "./letterhead/Letterhead.astro";
 import { portrait, stories, tarta } from "./photos/media";
 import Snap from "./photos/Snap.astro";
 ---
@@ -19,73 +20,293 @@ import Snap from "./photos/Snap.astro";
 			class="about-letter"
 			data-lit-prose
 		>
-			<Snap
-				photo={portrait}
-				square={208}
-				opens
-				loading="eager"
-				fetchpriority="high"
-				class="about-portrait"
-			/>
 			<header class="about-head">
-				<Typography
-					as="small"
-					data-lit-ink
-					variant="xs"
-					family="code"
-					class="about-kicker"
-					>From the desk of</Typography
-				>
-				<Typography
-					as="h1"
-					data-lit-ink
-					variant="3xl"
-					family="title"
-					weight="semibold"
-					>Juan Ospina</Typography
-				>
+				<Snap
+					photo={portrait}
+					square={208}
+					opens
+					loading="eager"
+					fetchpriority="high"
+					class="about-portrait"
+				/>
+				<div class="about-identity">
+					<Typography
+						as="h1"
+						variant="3xl"
+						family="title"
+						weight="semibold"
+						>Juan Ospina</Typography
+					>
+					<Typography
+						as="p"
+						variant="md"
+						class="about-job"
+						>Senior fullstack engineer, Katapult Labs</Typography
+					>
+					<LinkRow
+						label="Elsewhere"
+						class="about-links"
+					>
+						<Button
+							href="/blog/"
+							intent="secondary"
+							size="sm"
+							leadingIcon="pen-nib"
+							title="Blog"
+							>Blog</Button
+						>
+						<Button
+							href="https://github.com/jcospina"
+							intent="secondary"
+							size="sm"
+							leadingIcon="github-mark"
+							title="GitHub"
+							target="_blank"
+							rel="me noopener noreferrer"
+							data-collapse
+							>GitHub</Button
+						>
+						<Button
+							href="https://linkedin.com/in/jcospinaq"
+							intent="secondary"
+							size="sm"
+							leadingIcon="linkedin-logo-fill"
+							title="LinkedIn"
+							target="_blank"
+							rel="me noopener noreferrer"
+							data-collapse
+							>LinkedIn</Button
+						>
+					</LinkRow>
+				</div>
 			</header>
-			<Typography
-				as="p"
-				variant="xl"
-				family="title"
-				weight="semibold"
-				>{greeting}</Typography
-			>
-			<Typography
-				as="div"
-				variant="lg"
-				class="about-body"
-				><Body /></Typography
-			>
-			<div class="about-signature">
-				<Typography
-					as="p"
-					variant="lg"
-					>{signoff}</Typography
-				>
-				<Typography
-					as="p"
-					variant="4xl"
-					family="hand"
-					weight="semibold"
-					class="about-signature-name"
-					>{signature}</Typography
-				>
+
+			<div class="about-sections">
+				<div class="about-opening">
+					<Typography
+						as="p"
+						variant="xl"
+						family="title"
+						weight="semibold"
+						>Hola,</Typography
+					>
+					<Typography
+						as="div"
+						variant="lg"
+						class="about-body"
+					>
+						<p>Welcome to my personal corner on the internet.</p>
+						<p>
+							I’m a software engineer from Colombia with more than 14 years of experience building
+							software. I am no computer scientist though, I started learning about software while
+							studying electronic and telecommunications engineering but fell in love with the craft
+							and stuck to it until today.
+						</p>
+						<p>
+							I’ve spent most of my career on the frontend side of things either in mobile apps,
+							videogames or webapps. More recently I have been experimenting a lot with LLMs and the
+							possibilities they open up not only for software development but as a tool that can
+							shape our understanding of what software can be.
+						</p>
+					</Typography>
+				</div>
+
+				<section class="about-section">
+					<Typography
+						as="h2"
+						variant="2xl"
+						family="title"
+						weight="semibold"
+						>Latest personal projects</Typography
+					>
+
+					<div class="about-project">
+						<Typography
+							as="h3"
+							variant="2xl"
+							family="title"
+							weight="semibold"
+							><a
+								href="https://momo.joq.dev"
+								target="_blank"
+								rel="noopener noreferrer"
+								>MoMo</a
+							></Typography
+						>
+						<Typography
+							as="p"
+							variant="lg"
+							weight="semibold"
+							class="about-project-tagline"
+							>Personal finances made easy</Typography
+						>
+						<Typography
+							as="p"
+							variant="md"
+							>A project I built to track my personal and family finances, currently used by me, my
+							wife and some friends. The main goal was to make it as easy and fast as possible to
+							register and track expenses, income and get information about your money. It was also
+							the first project where I tested building an AI agent with tools and
+							evals.</Typography
+						>
+						<ChipList
+							items={["Next.js 16", "React 19", "Supabase", "visx", "CSS Modules"]}
+							label="Technologies"
+							class="about-project-stack"
+						/>
+						<Typography
+							as="ul"
+							variant="sm"
+							family="code"
+							class="about-project-links"
+						>
+							<li>
+								<a
+									href="https://momo.joq.dev"
+									target="_blank"
+									rel="noopener noreferrer"
+									>momo.joq.dev</a
+								>
+							</li>
+							<li>
+								<a
+									href="https://github.com/jcospina/momo"
+									target="_blank"
+									rel="noopener noreferrer"
+									>github.com/jcospina/momo</a
+								>
+							</li>
+						</Typography>
+					</div>
+
+					<div class="about-project">
+						<Typography
+							as="h3"
+							variant="2xl"
+							family="title"
+							weight="semibold"
+							><a
+								href="https://github.com/jcospina/aluna"
+								target="_blank"
+								rel="noopener noreferrer"
+								>Aluna</a
+							></Typography
+						>
+						<Typography
+							as="p"
+							variant="lg"
+							weight="semibold"
+							class="about-project-tagline"
+							>A PoC on malleable software.</Typography
+						>
+						<Typography
+							as="p"
+							variant="md"
+							>This was my take at reimagining what software could look like in the age of AI. Aluna
+							is an app that starts mostly empty and all its features are built on demand via a
+							prompt bar. An AI builds the feature (I call them capabilities) and delivers it
+							immediately without any redeploy or restart from the server. It wasn't tought as a
+							consumer product but more like a lab to experiment with AI.</Typography
+						>
+						<ChipList
+							items={["TypeScript", "Bun", "Hono", "htmx", "Alpine.js", "SQLite"]}
+							label="Technologies"
+							class="about-project-stack"
+						/>
+						<Typography
+							as="ul"
+							variant="sm"
+							family="code"
+							class="about-project-links"
+						>
+							<li>
+								<a
+									href="https://github.com/jcospina/aluna"
+									target="_blank"
+									rel="noopener noreferrer"
+									>github.com/jcospina/aluna</a
+								>
+							</li>
+							<li>
+								<a
+									href="https://jcospina.github.io/aluna/"
+									target="_blank"
+									rel="noopener noreferrer"
+									>See how Aluna works</a
+								>
+							</li>
+							<li>
+								<a
+									href="https://youtu.be/JnA5snkqRck"
+									target="_blank"
+									rel="noopener noreferrer"
+									>Watch the demo</a
+								>
+							</li>
+						</Typography>
+					</div>
+				</section>
+
+				<section class="about-section">
+					<Typography
+						as="h2"
+						variant="2xl"
+						family="title"
+						weight="semibold"
+						>Away from the keyboard</Typography
+					>
+					<Typography
+						as="div"
+						variant="lg"
+						class="about-body"
+					>
+						<p>
+							Away from the keyboard I love spending time with my family, baking and collecting
+							stories either from books, audiobooks or videogames. Below you can find a picture of a
+							tarta vasca I baked for my wife’s birthday and some of the fantasy books I’ve read
+							over the last couple of years.
+						</p>
+					</Typography>
+					<div class="about-enclosed">
+						<Snap
+							photo={tarta}
+							opens
+						/>
+						<Snap
+							photo={stories}
+							opens
+						/>
+					</div>
+				</section>
+
+				<div class="about-section">
+					<Typography
+						as="div"
+						variant="lg"
+						class="about-body"
+					>
+						<p>
+							In this space I will be sharing experiments, articles, recipes, reviews and general
+							opinions about things I like.
+						</p>
+					</Typography>
+					<div class="about-signature">
+						<Typography
+							as="p"
+							variant="lg"
+							>Un abrazo,</Typography
+						>
+						<Typography
+							as="p"
+							variant="4xl"
+							family="hand"
+							weight="semibold"
+							class="about-signature-name"
+							>Juan Ospina</Typography
+						>
+					</div>
+				</div>
 			</div>
-			<div class="about-enclosed">
-				<Snap
-					photo={tarta}
-					opens
-					loading="eager"
-				/>
-				<Snap
-					photo={stories}
-					opens
-					loading="eager"
-				/>
-			</div>
-			<Letterhead />
 		</div>
 	</article>
 </Window>

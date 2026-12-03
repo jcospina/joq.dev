@@ -243,6 +243,37 @@ it("supports keyboard geometry, maximizing and focus fallback", async () => {
 	api.dispatch({ type: "close", id: activeId(api) });
 	expect(api.getState().windows.find((w) => w.id === api.getState().active)?.path).toBe("/a/");
 });
+it("lets apps place again the windows a visitor never moved", async () => {
+	const chosen = { x: 60, y: 70, width: 600, height: 500 };
+	const { api, desktop } = fixture({
+		initialState: {
+			windows: [
+				{ id: "window-1", path: "/a/", maximized: false, rect: { ...chosen, x: 40 } },
+				{ id: "window-2", path: "/b/", maximized: false, rect: chosen, custom: true },
+			],
+			active: "window-2",
+			sequence: 2,
+		},
+	});
+	await settle();
+	const win = (id: string) => api.getState().windows.find((item) => item.id === id);
+	expect(win("window-1")).toMatchObject({ rect: { x: 0, y: 0, width: 290, height: 230 } });
+	expect(win("window-2")).toMatchObject({ rect: chosen, custom: true });
+	const handle = query('[data-instance="window-1"] [data-drag]', desktop);
+	const press = (key: string) =>
+		handle.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+	press("ArrowLeft");
+	expect(win("window-1")?.custom).toBeUndefined();
+	press("ArrowRight");
+	expect(win("window-1")?.custom).toBe(true);
+});
+it("treats bounds the host remembers as the visitor's", async () => {
+	const chosen = { x: 60, y: 70, width: 600, height: 500 };
+	const { api } = fixture({ preferredRect: () => chosen });
+	api.open("/a/");
+	await settle();
+	expect(api.getState().windows[0]).toMatchObject({ rect: chosen, custom: true });
+});
 describe("maximized address parameter", () => {
 	const full = { history: true, maximizedParam: "full", historySearch: "?lab=true" } as const;
 	const address = () => `${location.pathname}${location.search}`;

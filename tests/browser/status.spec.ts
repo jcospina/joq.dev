@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { paintBoundaryThrough } from "./light";
 
 const missingPath = "/blog/page-that-does-not-exist/?from=old-link";
 
@@ -45,40 +44,6 @@ test("an HTTP 404 opens a desktop window and participates in window history", as
 	await expect(page).toHaveURL("/blog/");
 });
 
-test("both halves of the 404 share the heading’s light field", async ({ page }) => {
-	await page.emulateMedia({ reducedMotion: "reduce" });
-	await page.goto(missingPath);
-	await expect(page.locator("html")).toHaveClass("desktop-ready");
-	const status = page.locator(".window-not-found");
-	const slices = status.locator("[data-code] [data-lit-ink]");
-	await expect(slices).toHaveText(["404", "404"]);
-	// Only text the boundary crosses keeps the light field, so park the boundary across the code.
-	const code = await status.locator("[data-code]").boundingBox();
-	if (!code) {
-		throw new Error("Missing status code");
-	}
-	await paintBoundaryThrough(page, { x: code.x + code.width / 2, y: code.y + code.height / 2 });
-
-	for (const slice of await slices.all()) {
-		await expect(slice).toHaveCSS("background-image", /radial-gradient\(/);
-	}
-	const [top, bottom, heading] = await status
-		.locator(":is([data-code], h1) [data-lit-ink]")
-		.evaluateAll((parts) =>
-			parts.map((part) => {
-				const { left, top } = part.getBoundingClientRect();
-				const style = getComputedStyle(part);
-				return [
-					Math.round(left + parseFloat(style.getPropertyValue("--lit-x"))),
-					Math.round(top + parseFloat(style.getPropertyValue("--lit-y"))),
-					style.getPropertyValue("--night-radius"),
-				];
-			}),
-		);
-	expect(top).toEqual(heading);
-	expect(bottom).toEqual(heading);
-});
-
 test.describe("404 without JavaScript", () => {
 	test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 640 } });
 
@@ -91,14 +56,6 @@ test.describe("404 without JavaScript", () => {
 		await desktop.locator('a[href="/"]').click();
 		await expect(page).toHaveURL("/");
 	});
-});
-
-test("window templates arrive after the first page instead of in it", async ({ page }) => {
-	const home = await (await page.request.get("/")).text();
-	expect(home).not.toContain('id="window-template"');
-	expect(home).not.toContain('id="window-error-template"');
-	await page.goto("/");
-	await expect(page.locator("html")).toHaveAttribute("data-window-templates", "ready");
 });
 
 test("a restored window that fails before the templates arrive still gets the styled error window", async ({

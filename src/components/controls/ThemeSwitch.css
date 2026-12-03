@@ -4,8 +4,14 @@
  * Everything here follows the checked state on fast-start curves, so it answers on the first frame;
  * --light-progress eases in too slowly for that, and only the page around the switch follows it.
  */
+/* The dial already shows the theme, so on keeps the dock's plain well (Dock.desktop.css), not the amber selection. */
 .switch-track:has(> .theme-dial) {
 	border-radius: 16px;
+	--track-day: var(--control-well-day);
+	--track-night: var(--control-well-night);
+}
+.switch-track:has(> .theme-dial):has(.switch-input:checked) > .switch-surface {
+	box-shadow: var(--inset-shadow);
 }
 .switch-track:has(> .theme-dial) > .switch-input {
 	width: 64px;

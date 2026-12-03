@@ -1,8 +1,8 @@
 ---
 import "./View.css";
 import { Image } from "astro:assets";
+import ChipList from "../../components/ChipList.astro";
 import Window from "../../components/desktop/Window.astro";
-import TagList from "../../components/TagList.astro";
 import Typography from "../../components/Typography.astro";
 import { getPublishedArticles } from "../../site/publishing/articles";
 import type { AppViewProps } from "../types";
@@ -56,7 +56,7 @@ const cover = {
 							<Typography as="p" variant="md">
 								{data.description}
 							</Typography>
-							{data.tags.length > 0 && <TagList tags={data.tags} />}
+							{data.tags.length > 0 && <ChipList items={data.tags} label="Tags" />}
 							<Typography as="small" variant="xs" family="code" class="writing-date">
 								<time datetime={data.published.toISOString().slice(0, 10)}>
 									{dates.format(data.published)}

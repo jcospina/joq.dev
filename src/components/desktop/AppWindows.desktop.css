@@ -8,10 +8,12 @@
 		--page-width: 470px;
 	}
 }
-.frosted-glass .window-about {
-	left: 0;
+.frosted-glass :is(.window-about, .window-writing, .window-article) {
 	top: 0;
 	height: 100%;
+}
+.frosted-glass .window-about {
+	left: 0;
 }
 /* About keeps a letter's measure on wide desks; the Blog grid uses the room. */
 @media (min-width: 1600px) {
@@ -20,10 +22,7 @@
 	}
 }
 .frosted-glass .window-writing {
-	--writing-inset: var(--space-8);
-	left: calc(100% - var(--page-width) - var(--writing-inset));
-	top: var(--writing-inset);
-	height: calc(100% - var(--writing-inset) * 2);
+	left: calc(100% - var(--page-width) - var(--space-8));
 }
 .frosted-glass .window-experiments {
 	left: 5%;
@@ -55,9 +54,7 @@
 .frosted-glass .window-article {
 	--reader-frame-width: calc(1030px + 2 * var(--content-gutter));
 	width: min(var(--reader-frame-width), 94%);
-	height: 81%;
 	left: max(3%, calc((100% - var(--reader-frame-width)) / 2));
-	top: 3.5%;
 }
 
 /* The reader scrolls its article, not the pane, so in full screen the article clears the topbar

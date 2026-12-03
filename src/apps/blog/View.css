@@ -22,7 +22,7 @@
 .writing-index {
 	display: grid;
 	grid-template-areas: "cover";
-	min-height: clamp(20rem, 64cqi, 30rem);
+	min-height: clamp(20rem, 64cqi, 21.25rem);
 	overflow: hidden;
 	isolation: isolate;
 	border-radius: var(--space-4);
@@ -66,7 +66,7 @@
 	margin: 0;
 	line-height: 1.5;
 }
-.writing-entry .tag-list {
+.writing-entry .chip-list {
 	margin-top: var(--space-1);
 }
 .writing-date {

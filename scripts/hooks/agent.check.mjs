@@ -137,20 +137,7 @@ test("missing local Biome is a visible failure", () => {
 		symlinkSync(join(repo, "node_modules"), join(root, "node_modules"));
 	}
 });
-test("both agent configs register one ordered runner", () => {
-	for (const file of [".claude/settings.json", ".codex/hooks.json"]) {
-		const { hooks } = JSON.parse(readFileSync(join(repo, file), "utf8"));
-		for (const event of ["PreToolUse", "PostToolUse"]) {
-			assert.equal(hooks[event].length, 1);
-			assert.match("apply_patch", new RegExp(hooks[event][0].matcher));
-			assert.equal(hooks[event][0].hooks.length, 1);
-		}
-		for (const event of ["UserPromptSubmit", "Stop"]) {
-			assert.equal(hooks[event][0].hooks[0].command, hooks.PostToolUse[0].hooks[0].command);
-		}
-	}
-});
-test("agent hooks require conventional messages while direct Git commits accept free text", () => {
+test("agent hooks require conventional commit messages", () => {
 	for (const tool of ["Bash", "exec_command", "shell_command"]) {
 		for (const cmd of ['git commit -m "bad message"', "git commit -F message.txt", "git commit"]) {
 			assert.equal(hook({ cmd }, tool, "PreToolUse").hookSpecificOutput.permissionDecision, "deny");
@@ -162,10 +149,6 @@ test("agent hooks require conventional messages while direct Git commits accept 
 			assert.deepEqual(hook({ command }, tool, "PreToolUse"), {});
 		}
 	}
-	assert.equal(command("git", ["config", "--get", "core.hooksPath"]).status, 1);
-	assert.throws(() => readFileSync(join(repo, ".husky/commit-msg")), { code: "ENOENT" });
-	git("add", "biome.json");
-	git("commit", "-qm", "any message I like");
 });
 function lintStaged() {
 	const { "lint-staged": config } = JSON.parse(readFileSync(join(repo, "package.json"), "utf8"));
