@@ -21,6 +21,18 @@ export function lightNow(page: Page) {
 		}));
 }
 
+/** The clip-path keyframes of the theme switch's circle reveal, while one runs. */
+export function revealClip(page: Page) {
+	return page.evaluate(() =>
+		document.getAnimations().flatMap((animation) => {
+			const effect = animation.effect as KeyframeEffect;
+			return effect.pseudoElement === "::view-transition-new(root)"
+				? effect.getKeyframes().map((frame) => frame.clipPath)
+				: [];
+		}),
+	);
+}
+
 /**
  * Paints one frame of the theme switch's animation at `value` (0 day, 100 night), as light.ts does:
  * the palette and progress on the desktop root, then the change event the light controller follows.

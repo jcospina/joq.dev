@@ -1,0 +1,19 @@
+/* The light reveal (light.ts): the new light opens over a still snapshot of the old one. While it
+   runs, Chromium and WebKit send presses to the root and no engine scrolls the page; the keyboard
+   still reaches the focused switch. Gecko lets presses through with the rule below. */
+::view-transition {
+	pointer-events: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+/* The pressed control answers at once on its own layer, ahead of the light. */
+::view-transition-group(light-control),
+::view-transition-new(light-control) {
+	animation: none;
+}
+::view-transition-old(light-control) {
+	display: none;
+}

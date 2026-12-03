@@ -9,6 +9,9 @@ interface LightControl {
 	select?: (target: number) => void;
 }
 
+/** light-reveal.css keeps the layer of this name live and above the reveal. */
+const liveLayer = "light-control";
+
 function paintPalette(world: HTMLElement, value: number) {
 	for (const [key, color] of Object.entries(paletteAt(value))) {
 		world.style.setProperty(`--${key}`, color);
@@ -32,35 +35,53 @@ function bindRestore(signal: AbortSignal, restore: (value: number) => void) {
 	);
 }
 
+/** The new light, already painted, opens as a circle from the light origin over the old one. */
+function openCircle() {
+	const { originOffset, boundaryOverscan, transitionMs } = lightConfig;
+	const at = `at ${-originOffset}px ${-originOffset}px`;
+	const radius =
+		Math.hypot(innerWidth + originOffset, innerHeight + originOffset) + boundaryOverscan;
+	document.documentElement.animate(
+		{ clipPath: [`circle(0px ${at})`, `circle(${radius}px ${at})`] },
+		{ duration: transitionMs, easing: "ease-in-out", pseudoElement: "::view-transition-new(root)" },
+	);
+}
+
 export function mountLight(world: HTMLElement, control: LightControl) {
 	const abort = new AbortController();
 	const { signal } = abort;
 	const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-	let value = 0;
-	let frame = 0;
+	let reveal: ViewTransition | undefined;
+	let live: HTMLElement | undefined;
 	function paint(next: number) {
-		value = next;
 		paintPalette(world, next);
 		control.paint?.(next);
 	}
-	function animate(to: number) {
+	function hold(el: HTMLElement | undefined) {
+		live?.style.removeProperty("view-transition-name");
+		live = el;
+		live?.style.setProperty("view-transition-name", liveLayer);
+	}
+	// The page turns in one frame under a snapshot, so no step of the reveal restyles or repaints it;
+	// `pressed` keeps its own live layer and answers at once.
+	function animate(to: number, pressed?: HTMLElement) {
 		control.select?.(to);
-		cancelAnimationFrame(frame);
 		writePreference(lightKey, to);
-		if (reduced.matches) {
+		if (reduced.matches || !("startViewTransition" in document)) {
 			paint(to);
 			return;
 		}
-		const from = value;
-		const start = performance.now();
-		function tick(now: number) {
-			const p = Math.min(1, (now - start) / Math.max(1, lightConfig.transitionMs));
-			paint(from + (to - from) * (p * p * (3 - 2 * p)));
-			if (p < 1) {
-				frame = requestAnimationFrame(tick);
-			}
-		}
-		frame = requestAnimationFrame(tick);
+		hold(pressed);
+		const transition = document.startViewTransition(() => paint(to));
+		reveal = transition;
+		transition.ready.then(openCircle, () => {});
+		transition.finished
+			.catch(() => {})
+			.then(() => {
+				if (reveal === transition) {
+					hold(undefined);
+				}
+			});
 	}
 	const restore = (initial: number) => {
 		control.select?.(initial);
@@ -68,19 +89,19 @@ export function mountLight(world: HTMLElement, control: LightControl) {
 	};
 	restore(Number(document.documentElement.dataset.initialLight ?? 0));
 	bindRestore(signal, (saved) => {
-		cancelAnimationFrame(frame);
+		reveal?.skipTransition();
 		restore(saved);
 	});
 	return {
 		animate,
 		set(next: number) {
-			cancelAnimationFrame(frame);
 			restore(next);
 			writePreference(lightKey, next);
 		},
 		signal,
 		destroy() {
-			cancelAnimationFrame(frame);
+			reveal?.skipTransition();
+			hold(undefined);
 			abort.abort();
 		},
 	};

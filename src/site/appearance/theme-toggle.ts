@@ -52,11 +52,14 @@ export function mountThemeToggle(world: HTMLElement) {
 	});
 	button?.addEventListener(
 		"click",
-		() => light.animate(button.getAttribute("aria-pressed") === "true" ? 0 : 100),
+		() => light.animate(button.getAttribute("aria-pressed") === "true" ? 0 : 100, button),
 		{ signal: light.signal },
 	);
 	for (const toggle of toggles) {
-		const turn = () => light.animate(toggle.checked ? 100 : 0);
+		// The dial, not the glass track: a layer of its own would lose the frost behind it.
+		const dial =
+			toggle.parentElement?.querySelector<HTMLElement>(":scope > .theme-dial") ?? undefined;
+		const turn = () => light.animate(toggle.checked ? 100 : 0, dial);
 		toggle.addEventListener("change", turn, { signal: light.signal });
 		turnOnPress(toggle, turn, light.signal);
 	}

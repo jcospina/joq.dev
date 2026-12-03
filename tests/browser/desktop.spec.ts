@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { expect, type Page, test } from "@playwright/test";
-import { lightNow, setTheme } from "./light";
+import { lightConfig } from "../../src/site/appearance/light-config";
+import { lightNow, revealClip, setTheme } from "./light";
 
 for (const [width, height] of [
 	[1440, 900],
@@ -154,6 +155,26 @@ test("production apps retain routes and dock actions", async ({ page }) => {
 	await expect(page.locator(".window-about [data-drag]")).toBeFocused();
 	await expect(page).toHaveURL(/\/about\/$/);
 	expect(errors).toEqual([]);
+});
+
+test("the theme switch opens the new light as a circle while its dial answers at once", async ({
+	page,
+}) => {
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await page.goto("/");
+	const toggle = page.locator(".header-status").getByRole("switch", { name: "Dark theme" });
+	const dial = page.locator(".header-status .theme-dial");
+	await toggle.click();
+	const at = `at ${-lightConfig.originOffset}px ${-lightConfig.originOffset}px`;
+	await expect
+		.poll(() => revealClip(page))
+		.toEqual([
+			`circle(0px ${at})`,
+			expect.stringMatching(new RegExp(`^circle\\([\\d.]+px ${at}\\)$`)),
+		]);
+	await expect(dial).toHaveCSS("view-transition-name", "light-control");
+	await expect(dial).toHaveCSS("view-transition-name", "none");
+	expect(await lightNow(page)).toMatchObject({ end: "night", progress: "1" });
 });
 
 test("the theme switch turns the light at once under reduced motion and keeps it on reload", async ({
