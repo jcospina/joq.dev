@@ -13,6 +13,17 @@ test("the cover ships its byline inside the article without JavaScript", async (
 	await page.close();
 });
 
+test("a phone without JavaScript keeps the contents inside the article", async ({ browser }) => {
+	const page = await browser.newPage({
+		javaScriptEnabled: false,
+		viewport: { width: 390, height: 844 },
+	});
+	await page.goto(articlePath);
+	await expect(reader(page).locator(".article-outline")).toBeVisible();
+	await expect(reader(page).getByRole("button", { name: "Contents" })).toBeHidden();
+	await page.close();
+});
+
 test("Waypoints progress follows reading and the reader controls show", async ({ page }) => {
 	await page.goto(articlePath);
 	const sample = reader(page);

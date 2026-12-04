@@ -8,6 +8,10 @@
 /llms.txt
   X-Robots-Tag: noindex
 
+# Built assets are named by their content hash, so a returning visitor never has to re-check them.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
 # The production pages.dev host duplicates joq.dev. Pages already marks preview deployments.
 https://:project.pages.dev/*
   X-Robots-Tag: noindex

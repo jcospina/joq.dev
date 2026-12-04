@@ -357,13 +357,6 @@
 		display: inline-flex;
 		margin: 0;
 	}
-	.reader-corner:not([hidden])
-		~ .article-opening:not(:has(.article-hero))
-		.opening-copy
-		> :first-child {
-		padding-inline-end: calc(var(--space-1) * 13);
-		min-height: 1.9rem;
-	}
 	.reader-corner .corner-dot {
 		display: block;
 		width: 0.68rem;
@@ -630,13 +623,17 @@
 	--station: var(--index-night);
 }
 @container app (width <= 1024px) {
-	.window-article:is([data-client-state="loading"], [data-client-state="ready"])
+	/* The reader makes Contents a flyout, so a scripted page paints it that way before the reader loads. */
+	:root[data-scripted] .window-article:not([data-client-state="error"]) {
 		.action[data-contents] {
-		display: inline-flex;
-	}
-	/* Reserve the layout while Back restores a cached article's scroll position. */
-	.window-article[data-client-state="loading"] .article-outline {
-		display: none;
+			display: inline-flex;
+		}
+		&:not([data-client-state="ready"]) .action[data-contents] {
+			visibility: hidden;
+		}
+		.article-outline:not(:popover-open) {
+			display: none;
+		}
 	}
 }
 .window-article .article-outline > span {

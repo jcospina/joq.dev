@@ -100,6 +100,31 @@ for (const width of [390, 768]) {
 	});
 }
 
+// 1100px is a desktop whose article window is narrow enough for the compact reading layout.
+for (const width of [390, 768, 1100]) {
+	test(`the article keeps its first-paint layout when the reader mounts at ${width}px`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width, height: 844 });
+		const release = await holdScripts(page);
+		await page.goto("/blog/the-craft-still-lives/", { waitUntil: "commit" });
+		const article = page.locator(".window-article");
+		await expect(article.getByRole("heading", { level: 1 })).toBeVisible();
+		await page.evaluate(() => document.fonts.ready);
+		const items = [
+			".article-hero img",
+			".article-opening h1",
+			"[data-byline]",
+			".article-body > p",
+			".article-body h2",
+		];
+		const first = await layout(page, items);
+		await release();
+		await expect(article).toHaveAttribute("data-client-state", "ready");
+		await expectSameLayout(page, items, first);
+	});
+}
+
 test("the desktop window keeps its first-paint layout and the bar fades in once live", async ({
 	page,
 }) => {

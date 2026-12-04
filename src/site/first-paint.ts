@@ -18,6 +18,8 @@ export function prepareFirstPaint({
 	mobileViewport,
 }: FirstPaintConfig) {
 	const html = document.documentElement;
+	// Styles lay out what the app scripts will settle, so mounting them moves nothing.
+	html.dataset.scripted = "";
 	const phone = matchMedia(mobileViewport).matches;
 	const search = new URLSearchParams(location.search);
 	html.toggleAttribute("data-lab", search.get("lab") === "true");

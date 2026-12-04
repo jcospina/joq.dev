@@ -60,6 +60,21 @@ html[data-live-site] {
 		overflow: visible;
 	}
 
+	/* The reader's corner appears as it mounts (reading-controls.ts), so a scripted page makes room first. */
+	&[data-scripted] .window-article:not([data-client-state="error"]) {
+		.article-opening:not(:has(.article-hero)) .opening-copy > :first-child {
+			padding-inline-end: calc(var(--space-1) * 13);
+			min-height: 1.9rem;
+		}
+		/* Over a cover the corner takes Contents, so the byline never holds it. */
+		&:not([data-client-state="ready"])
+			.article-opening:has(.article-hero)
+			.article-meta
+			> [data-contents] {
+			display: none;
+		}
+	}
+
 	.mobile-page-inset {
 		padding: var(--mobile-gutter);
 	}
